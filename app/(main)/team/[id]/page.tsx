@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   ChevronLeft,
+  ChevronRight,
   Mail,
   Calendar,
   Edit,
@@ -18,13 +19,24 @@ import {
   Loader2,
   BarChart3,
 } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as RechartsTooltip,
+  Legend,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+} from "recharts";
 import EditTeamModal from "@/components/team/EditTeamModal";
 import DeleteConfirmDialog from "@/components/team/DeleteConfirmDialog";
 import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
 import { TeamMember, UserStatus, UserRole } from "@/lib/types";
 import { toast } from "sonner";
-import { Label } from "@/components/ui/label"; // Tambahkan Label
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -53,6 +65,12 @@ export default function TeamDetailPage({
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  // --- 1. STATE UNTUK CHART DATE RANGE ---
+  // Default: Mulai dari Januari tahun ini
+  const [chartStartDate, setChartStartDate] = useState(
+    new Date(new Date().getFullYear(), 0, 1)
+  );
 
   // Ambil data member
   const {
@@ -85,6 +103,19 @@ export default function TeamDetailPage({
     }
   };
 
+  // HANDLER NAVIGASI CHART (GESER BULAN)
+  const handlePrevMonth = () => {
+    const newDate = new Date(chartStartDate);
+    newDate.setMonth(newDate.getMonth() - 1);
+    setChartStartDate(newDate);
+  };
+
+  const handleNextMonth = () => {
+    const newDate = new Date(chartStartDate);
+    newDate.setMonth(newDate.getMonth() + 1);
+    setChartStartDate(newDate);
+  };
+
   if (isLoading)
     return (
       <div className="p-6 flex justify-center items-center h-screen">
@@ -101,8 +132,10 @@ export default function TeamDetailPage({
       ? member.skills
       : [];
 
-  // Cek apakah member ini adalah SALES
   const isSales = member.role === UserRole.SALES;
+
+  // SAFE ACCESS: Buat variabel aman untuk leads
+  const safeLeads = member.assignedLeads || [];
 
   return (
     <div className="p-6">
@@ -202,6 +235,7 @@ export default function TeamDetailPage({
                     <Briefcase className="w-4 h-4 mr-2" />
                     Deals
                     <Badge variant="secondary" className="ml-2">
+                      {/* FIX: Gunakan safe access ?. */}
                       {member.assignedLeads?.length || 0}
                     </Badge>
                   </TabsTrigger>
@@ -269,7 +303,7 @@ export default function TeamDetailPage({
                 </div>
               </TabsContent>
 
-              {/* Deals Tab (Bisa juga menampilkan leads di sini jika mau) */}
+              {/* Deals Tab */}
               <TabsContent value="deals" className="p-6">
                 {isSales ? (
                   <div>
@@ -278,10 +312,10 @@ export default function TeamDetailPage({
                     </h4>
 
                     <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-80 overflow-y-auto">
-                      {member.assignedLeads &&
-                      member.assignedLeads.length > 0 ? (
+                      {/* FIX: Gunakan safeLeads yang sudah didefinisikan */}
+                      {safeLeads.length > 0 ? (
                         <ul className="space-y-2">
-                          {member.assignedLeads.map((lead) => (
+                          {safeLeads.map((lead: any) => (
                             <li
                               key={lead.id}
                               className="flex items-center justify-between bg-white p-3 rounded-md border border-gray-100 hover:shadow-sm transition-shadow"
@@ -324,9 +358,306 @@ export default function TeamDetailPage({
 
               {/* Performance Tab */}
               <TabsContent value="performance" className="p-6">
-                <div className="text-center py-12">
-                  <p className="text-gray-500">Performance data coming soon</p>
-                </div>
+                {/* FIX: Cek safeLeads.length > 0 */}
+                {isSales && safeLeads.length > 0 ? (
+                  (() => {
+                    // Helper Format Rupiah
+                    const formatIDR = (val: number) =>
+                      new Intl.NumberFormat("id-ID", {
+                        style: "currency",
+                        currency: "IDR",
+                        maximumFractionDigits: 0,
+                      }).format(val);
+
+                    const formatAxisIDR = (val: number) => {
+                      if (val === 0) return "0";
+                      if (val >= 1000000000)
+                        return (val / 1000000000).toFixed(1) + "M";
+                      if (val >= 1000000)
+                        return (val / 1000000).toFixed(0) + "jt";
+                      return val.toString();
+                    };
+
+                    // --- LOGIC GENERATE DATA ---
+                    const chartData = Array.from({ length: 12 }).map((_, i) => {
+                      const currentPointer = new Date(chartStartDate);
+                      currentPointer.setMonth(chartStartDate.getMonth() + i);
+
+                      const pMonth = currentPointer.getMonth();
+                      const pYear = currentPointer.getFullYear();
+
+                      const label = currentPointer.toLocaleString("default", {
+                        month: "short",
+                        year: "2-digit",
+                      });
+
+                      const dataPoint = {
+                        name: label,
+                        Won: 0,
+                        WonVal: 0,
+                        Lost: 0,
+                        LostVal: 0,
+                        InProgress: 0,
+                        InProgressVal: 0,
+                        TotalVal: 0,
+                      };
+
+                      // FIX: Gunakan safeLeads.forEach agar tidak error
+                      safeLeads.forEach((lead: any) => {
+                        // Pastikan createdAt ada sebelum akses
+                        if (!lead.createdAt) return;
+                        
+                        const leadDate = new Date(lead.createdAt);
+                        if (
+                          leadDate.getMonth() === pMonth &&
+                          leadDate.getFullYear() === pYear
+                        ) {
+                          const val = Number(lead.value) || 0;
+                          dataPoint.TotalVal += val;
+
+                          if (lead.status === "WON") {
+                            dataPoint.Won += 1;
+                            dataPoint.WonVal += val;
+                          } else if (lead.status === "LOST") {
+                            dataPoint.Lost += 1;
+                            dataPoint.LostVal += val;
+                          } else {
+                            dataPoint.InProgress += 1;
+                            dataPoint.InProgressVal += val;
+                          }
+                        }
+                      });
+                      return dataPoint;
+                    });
+
+                    // Tooltip
+                    const ValueTooltip = ({ active, payload, label }: any) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-white p-3 border border-gray-100 shadow-lg rounded-lg text-xs z-50">
+                            <p className="font-bold text-gray-700 mb-2">
+                              {label}
+                            </p>
+                            {payload.map((entry: any, index: number) => (
+                              <div
+                                key={index}
+                                className="flex items-center gap-2 mb-1"
+                              >
+                                <div
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: entry.color }}
+                                />
+                                <span className="text-gray-500 w-24">
+                                  {entry.name}:
+                                </span>
+                                <span className="font-semibold">
+                                  {formatIDR(entry.value)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      }
+                      return null;
+                    };
+
+                    const rangeLabel = `${chartData[0].name} - ${chartData[11].name}`;
+
+                    return (
+                      <div className="space-y-8">
+                        {/* CHART 1: VOLUME */}
+                        <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                          <div className="flex items-center justify-between mb-6">
+                            <div>
+                              <h4 className="text-sm font-semibold text-gray-700">
+                                Lead Volume
+                              </h4>
+                              <p className="text-xs text-gray-400 mt-1">
+                                Period: {rangeLabel}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={handlePrevMonth}
+                              >
+                                <ChevronLeft className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={handleNextMonth}
+                              >
+                                <ChevronRight className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="h-64 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <BarChart
+                                data={chartData}
+                                margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                              >
+                                <CartesianGrid
+                                  strokeDasharray="3 3"
+                                  vertical={false}
+                                  stroke="#f3f4f6"
+                                />
+                                <XAxis
+                                  dataKey="name"
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fontSize: 11, fill: "#9ca3af" }}
+                                  dy={10}
+                                />
+                                <YAxis
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fontSize: 12, fill: "#9ca3af" }}
+                                  allowDecimals={false}
+                                />
+                                <RechartsTooltip
+                                  cursor={{ fill: "#f9fafb" }}
+                                  contentStyle={{
+                                    borderRadius: "8px",
+                                    border: "none",
+                                  }}
+                                />
+                                <Legend
+                                  iconType="circle"
+                                  wrapperStyle={{ paddingTop: "20px" }}
+                                />
+                                <Bar
+                                  name="Won"
+                                  dataKey="Won"
+                                  stackId="a"
+                                  fill="#22c55e"
+                                  radius={[0, 0, 0, 0]}
+                                  barSize={20}
+                                />
+                                <Bar
+                                  name="In Progress"
+                                  dataKey="InProgress"
+                                  stackId="a"
+                                  fill="#3b82f6"
+                                  barSize={20}
+                                />
+                                <Bar
+                                  name="Lost"
+                                  dataKey="Lost"
+                                  stackId="a"
+                                  fill="#ef4444"
+                                  radius={[0, 0, 0, 0]}
+                                  barSize={20}
+                                />
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+
+                        {/* CHART 2: REVENUE */}
+                        <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+                          <div className="flex items-center justify-between mb-6">
+                            <div>
+                              <h4 className="text-sm font-semibold text-gray-700">
+                                Revenue Trend
+                              </h4>
+                              <p className="text-xs text-gray-400 mt-1">
+                                Period: {rangeLabel}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={handlePrevMonth}
+                              >
+                                <ChevronLeft className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={handleNextMonth}
+                              >
+                                <ChevronRight className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                          <div className="h-64 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <LineChart
+                                data={chartData}
+                                margin={{ top: 10, right: 30, left: 10, bottom: 0 }}
+                              >
+                                <CartesianGrid
+                                  strokeDasharray="3 3"
+                                  vertical={false}
+                                  stroke="#f3f4f6"
+                                />
+                                <XAxis
+                                  dataKey="name"
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fontSize: 11, fill: "#9ca3af" }}
+                                  dy={10}
+                                />
+                                <YAxis
+                                  axisLine={false}
+                                  tickLine={false}
+                                  tick={{ fontSize: 12, fill: "#9ca3af" }}
+                                  tickFormatter={formatAxisIDR}
+                                />
+                                <RechartsTooltip content={<ValueTooltip />} />
+                                <Legend
+                                  iconType="circle"
+                                  wrapperStyle={{ paddingTop: "20px" }}
+                                />
+
+                                <Line
+                                  type="monotone"
+                                  dataKey="TotalVal"
+                                  name="Total Estimation"
+                                  stroke="#94a3b8"
+                                  strokeWidth={2}
+                                  strokeDasharray="5 5"
+                                  dot={false}
+                                />
+                                <Line
+                                  type="monotone"
+                                  dataKey="WonVal"
+                                  name="Won Revenue"
+                                  stroke="#22c55e"
+                                  strokeWidth={3}
+                                  dot={{ r: 4, strokeWidth: 2, fill: "#fff" }}
+                                  activeDot={{ r: 6 }}
+                                />
+                                <Line
+                                  type="monotone"
+                                  dataKey="LostVal"
+                                  name="Lost Opportunity"
+                                  stroke="#ef4444"
+                                  strokeWidth={2}
+                                  dot={{ r: 4, strokeWidth: 2, fill: "#fff" }}
+                                />
+                              </LineChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div className="text-center py-12">
+                    <p className="text-gray-500">
+                      Not enough data for performance chart.
+                    </p>
+                  </div>
+                )}
               </TabsContent>
             </Tabs>
           </Card>
@@ -338,7 +669,7 @@ export default function TeamDetailPage({
         open={isEditModalOpen}
         onOpenChange={setIsEditModalOpen}
         member={member}
-        onTeamUpdated={mutate} // Kirim mutate
+        onTeamUpdated={mutate}
       />
 
       {/* Delete Confirmation */}
