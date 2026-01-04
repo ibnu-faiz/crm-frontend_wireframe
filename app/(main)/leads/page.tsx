@@ -301,37 +301,42 @@ export default function LeadsPage() {
 
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-white border border-gray-200 rounded-full p-1 shadow-sm">
-              <button
-                onClick={() => changeViewMode("grid")}
-                // UBAH rounded-md JADI rounded-full DI SINI
-                className={`p-2 rounded-full transition-all ${
-                  viewMode === "grid"
-                    ? "bg-gray-800 text-white shadow-md"
-                    : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
-                }`}
-              >
-                <LayoutGrid className="w-4 h-4" />
-              </button>
+            {/* 1. Tambahkan h-9 pada container grid/list view */}
+            <div className="flex items-center h-9 bg-white border border-gray-200 rounded-full p-0.5 shadow-sm">
+  
+  {/* GRID BUTTON */}
+  <button
+    onClick={() => changeViewMode("grid")}
+    // Tetap gunakan w-8 h-8 (32px). 
+    // Karena container h-9 (36px) dikurang padding 4px (total) = 32px, maka tombol akan pas full.
+    className={`w-10 h-8 flex items-center justify-center rounded-full transition-all ${
+      viewMode === "grid"
+        ? "bg-gray-800 text-white shadow-md"
+        : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+    }`}
+  >
+    <LayoutGrid className="w-4 h-4" />
+  </button>
 
-              <button
-                onClick={() => changeViewMode("list")}
-                // UBAH rounded-md JADI rounded-full DI SINI
-                className={`p-2 rounded-full transition-all ${
-                  viewMode === "list"
-                    ? "bg-gray-800 text-white shadow-md"
-                    : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
-                }`}
-              >
-                <List className="w-4 h-4" />
-              </button>
-            </div>
+  {/* LIST BUTTON */}
+  <button
+    onClick={() => changeViewMode("list")}
+    className={`w-10 h-8 flex items-center justify-center rounded-full transition-all ${
+      viewMode === "list"
+        ? "bg-gray-800 text-white shadow-md"
+        : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+    }`}
+  >
+    <List className="w-4 h-4" />
+  </button>
+</div>
 
+            {/* ARCHIVE BUTTON */}
             <Button
               variant="outline"
-              // size="sm"
               onClick={() => setShowArchived(!showArchived)}
-              className={`gap-2 ${
+              // 4. Tambahkan h-9 di sini untuk memastikan tingginya sama persis dengan container di sebelah
+              className={`h-9 gap-2 ${
                 showArchived
                   ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
                   : ""
@@ -346,7 +351,7 @@ export default function LeadsPage() {
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className={`gap-2 ${
+                  className={`h-9 gap-2 ${
                     selectedTimeFilters.length > 0 || showUnassignedOnly
                       ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
                       : ""
