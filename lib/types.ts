@@ -80,6 +80,8 @@ export interface TeamMember {
     title: string;
     company?: string | null;
     status: string;
+    createdAt: Date | string; 
+    value?: number;
   }[];
 }
 
