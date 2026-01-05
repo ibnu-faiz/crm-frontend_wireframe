@@ -80,9 +80,9 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
 
   return (
     <>
-      <Card className="hover:shadow-md transition-shadow w-full max-w-[350px] mx-auto">
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between mb-8">
+      <Card className="hover:shadow-md transition-shadow w-full max-w-[350px] mx-auto py-2">
+        <CardContent className="p-3">
+          <div className="flex items-start justify-between mb-3">
             <Badge className={statusColors[member.status]}>
               {statusLabels[member.status]}
             </Badge>
@@ -111,9 +111,9 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
             </DropdownMenu>
           </div>
 
-          <div className="flex flex-col items-center mb-4">
+          <div className="flex flex-col items-center mb-3">
             <div className="relative">
-              <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-2 ring-gray-100">
+              <Avatar className="w-24 h-24 border-3 border-white shadow-xl ring-1 ring-gray-100">
                 <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl font-bold">
                   {member.name
                     .split(" ")
@@ -121,13 +121,6 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
                     .join("")}
                 </AvatarFallback>
               </Avatar>
-              <div className="absolute bottom-1 right-1">
-                <div
-                  className={`w-5 h-5 ${
-                    statusDotColors[member.status]
-                  } rounded-full border-4 border-white shadow-sm`}
-                ></div>
-              </div>
             </div>
 
             <h3
@@ -153,10 +146,15 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
           <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
             <span>
               Joined at{" "}
-              {new Date(member.joinedAt || member.createdAt).toLocaleDateString(
-                "en-US",
-                { dateStyle: "medium" }
-              )}
+              {/* Bungkus tanggal di dalam span baru dan beri class font-semibold */}
+              <span className="font-semibold text-gray-900">
+                {new Date(
+                  member.joinedAt || member.createdAt
+                ).toLocaleDateString(
+                  "en-GB", // Saran: Gunakan "en-GB" karena "en-UK" bukan standar resmi, atau "id-ID" untuk format Indo
+                  { dateStyle: "medium" }
+                )}
+              </span>
             </span>
             <button
               onClick={handleViewDetails}

@@ -155,20 +155,20 @@ export default function TeamDetailPage({
       {/* Profile Card & Tabs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Left: Profile Info */}
-        <Card>
+        <Card className="py-0">
           <CardContent className="p-6">
             <div className="flex flex-col items-center text-center">
-              <Avatar className="w-24 h-24 mb-4">
-                <AvatarFallback className="bg-gray-300 text-gray-700 text-2xl font-semibold">
+              <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-1 ring-gray-100 mb-5 mt-5">
+                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl font-bold">
                   {member.name
                     .split(" ")
                     .map((n) => n[0])
                     .join("")}
                 </AvatarFallback>
               </Avatar>
-              <h2 className="text-xl font-bold text-gray-900 mb-1">
+              <h3 className="text-lg font-bold text-gray-900 mb-1">
                 {member.name}
-              </h2>
+              </h3>
               <p className="text-sm text-gray-500 mb-3">{member.role}</p>
               <div className="flex items-center gap-2 mb-6">
                 <Badge className="bg-gray-600">
@@ -217,20 +217,20 @@ export default function TeamDetailPage({
 
         {/* Right: Tabs Content */}
         <div className="lg:col-span-2">
-          <Card>
+          <Card className="py-0">
             <Tabs defaultValue="overview" className="w-full">
-              <div className="border-b">
-                <TabsList className="w-full justify-start rounded-none border-b-0 bg-transparent p-0 h-auto">
+              <div>
+                <TabsList className="w-full justify-start rounded-none border-b-2 bg-transparent p-0 h-15">
                   <TabsTrigger
                     value="overview"
-                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
+                    className="rounded-none h-15 border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
                   >
                     <User className="w-4 h-4 mr-2" />
                     Overview
                   </TabsTrigger>
                   <TabsTrigger
                     value="deals"
-                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
+                    className="rounded-none h-15 border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
                   >
                     <Briefcase className="w-4 h-4 mr-2" />
                     Deals
@@ -241,7 +241,7 @@ export default function TeamDetailPage({
                   </TabsTrigger>
                   <TabsTrigger
                     value="performance"
-                    className="rounded-none border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
+                    className="rounded-none h-15 border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
                   >
                     <BarChart3 className="w-4 h-4 mr-2" />
                     Performance
@@ -253,11 +253,11 @@ export default function TeamDetailPage({
               <TabsContent value="overview" className="p-6">
                 <div className="space-y-6">
                   <div>
-                    <h3 className="font-semibold text-lg mb-4">About</h3>
+                    <h2 className="font-semibold text-lg mb-4">About</h2>
                     <div className="space-y-4">
                       {/* Bio */}
                       <div>
-                        <h4 className="text-sm font-medium text-gray-500 mb-1">
+                        <h4 className="text-sm font-semibold text-gray-900 mb-1">
                           Bio
                         </h4>
                         <p className="text-gray-700">
@@ -267,7 +267,7 @@ export default function TeamDetailPage({
 
                       {/* Skills */}
                       <div>
-                        <h4 className="text-sm font-medium text-gray-500 mb-2">
+                        <h4 className="text-sm font-semibold text-gray-900 mb-2">
                           Skills
                         </h4>
                         <div className="flex flex-wrap gap-2">
@@ -282,7 +282,7 @@ export default function TeamDetailPage({
                               </Badge>
                             ))
                           ) : (
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-gray-900">
                               No skills added.
                             </p>
                           )}
@@ -291,7 +291,7 @@ export default function TeamDetailPage({
 
                       {/* Reports To */}
                       <div>
-                        <h4 className="text-sm font-medium text-gray-500 mb-1">
+                        <h4 className="text-sm font-semibold text-gray-900 mb-1">
                           Reports To
                         </h4>
                         <p className="text-gray-700">
@@ -307,9 +307,9 @@ export default function TeamDetailPage({
               <TabsContent value="deals" className="p-6">
                 {isSales ? (
                   <div>
-                    <h4 className="text-sm font-medium text-gray-700 mb-3">
+                    <h2 className="font-semibold text-lg mb-4">
                       Assigned Leads
-                    </h4>
+                    </h2>
 
                     <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-80 overflow-y-auto">
                       {/* FIX: Gunakan safeLeads yang sudah didefinisikan */}
@@ -358,6 +358,11 @@ export default function TeamDetailPage({
 
               {/* Performance Tab */}
               <TabsContent value="performance" className="p-6">
+                <div className="space-y-6">
+                  <div>
+                    <h2 className="font-semibold text-lg mb-4">Performance</h2>
+                    </div>
+                    </div>
                 {/* FIX: Cek safeLeads.length > 0 */}
                 {isSales && safeLeads.length > 0 ? (
                   (() => {
