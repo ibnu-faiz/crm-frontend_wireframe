@@ -613,7 +613,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
   return (
     <Card className="shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full bg-white">
       {/* Header: Search */}
-      <div className="p-3 border-b border-gray-100 bg-white">
+      <div className="ml-3 mr-3 bg-white">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
@@ -627,51 +627,52 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
       </div>
 
       {/* Header: Tabs */}
-      <div className="flex w-full border-b border-gray-200 bg-white h-11 px-2">
-        {tabs.map((tab) => {
-          const count = getTabCount(tab.id);
-          const isActive = activeTab === tab.id;
+      <div className="w-full bg-white h-11 px-4">
+        <div className="flex w-full h-11 border-b-2 border-gray-200">
+          {tabs.map((tab) => {
+            const count = getTabCount(tab.id);
+            const isActive = activeTab === tab.id;
 
-          return (
-            <button
-              key={tab.id}
-              onClick={() => {
-                setActiveTab(tab.id);
-                setSearchQuery("");
-                setSelectedTypes([]);
-                setSelectedStatuses([]);
-                setDateFilter("all");
-              }}
-              className={`
-          flex-1 flex items-center justify-center gap-2 h-full text-sm transition-all whitespace-nowrap
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setSearchQuery("");
+                  setSelectedTypes([]);
+                  setSelectedStatuses([]);
+                  setDateFilter("all");
+                }}
+                className={`
+          group flex-1 flex items-center justify-center gap-2 h-11 text-sm transition-all whitespace-nowrap
           ${
             isActive
               ? "text-gray-900 border-b-2 border-gray-900 font-semibold"
-              : "text-gray-500 hover:text-gray-700 border-b-2 border-transparent hover:bg-gray-50 font-medium"
+              : "text-gray-500 hover:text-gray-800 border-b-2 border-transparent font-medium"
           }
         `}
-            >
-              {tab.label}
-
-              {count !== null && count > 0 && (
-                <Badge
-                  variant="secondary"
-                  className={`h-5 px-1.5 text-[10px] rounded-full transition-colors ${
-                    isActive
-                      ? "bg-gray-100 text-gray-900"
-                      : "bg-gray-100 text-gray-500"
-                  }`}
-                >
-                  {count}
-                </Badge>
-              )}
-            </button>
-          );
-        })}
+              >
+                {tab.label}
+                {count !== null && count > 0 && (
+                  <Badge
+                    variant="secondary"
+                    className={`h-5 px-1.5 text-[10px] rounded-full transition-colors ${
+                      isActive
+                        ? "bg-gray-200 text-gray-900 font-semibold"
+                        : "bg-gray-100 text-gray-500 group-hover:text-gray-800 group-hover:bg-gray-200"
+                    }`}
+                  >
+                   {count}
+                  </Badge>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Header: Toolbar (Rata Kiri) */}
-      <div className="flex items-center justify-start gap-2 p-3 border-b border-gray-100 bg-white">
+      <div className="flex items-center justify-start gap-3 pl-4 pb-3 border-b border-gray-100 bg-white">
         <Popover>
           <PopoverTrigger asChild>
             <Button

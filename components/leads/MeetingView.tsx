@@ -272,7 +272,7 @@ export default function MeetingView({
 
                     {/* Outcome */}
                     {outcome && (
-                      <div className="mb-4">
+                      <div className="mb-3">
                         <p className="text-sm font-medium text-gray-700 mb-1">
                           Outcome
                         </p>

@@ -76,7 +76,7 @@ export default function LeadListItem({ lead, onArchive, isDragDisabled }: LeadLi
       draggable={!isDragDisabled}
       onDragStart={handleDragStart}
       onClick={handleClick}
-      className={`grid grid-cols-12 gap-4 px-6 py-4 hover:bg-gray-50/80 transition-all cursor-pointer group relative items-center ${
+      className={`grid grid-cols-12 gap-3 px-6 py-4 hover:bg-gray-50/80 transition-all cursor-pointer group relative items-center ${
         lead.isArchived ? "opacity-60 grayscale bg-gray-50" : ""
       }`}
     >

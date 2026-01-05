@@ -150,7 +150,7 @@ export default function LeadsKanban({
   // =========================================================
   if (viewMode === "list") {
     return (
-      <div className="px-1 pb-20 space-y-6">
+      <div className="px-1 pb-20 space-y-4">
         {stageConfig.map((stage) => {
           const { leads: originalLeads, isCompletedStage } = getStageLeadsOnly(
             stage.id
