@@ -26,10 +26,12 @@ export default function MainLayout({
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden transition-all duration-300 ease-in-out">
         {/* 4. Oper fungsi 'onToggleSidebar' dan state 'isSidebarOpen' ke Navbar */}
+        <header className="w-full relative z-50 flex-none">
         <Navbar 
           onToggleSidebar={toggleSidebar} 
           isSidebarOpen={isSidebarOpen}
         />
+        </header>
         
         <main className="flex-1 overflow-y-auto p-4">
           {children}

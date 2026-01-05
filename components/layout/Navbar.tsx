@@ -43,6 +43,7 @@ import { TeamMember } from "@/lib/types";
 import LogoutConfirmDialog from "./LogoutConfirmDialog";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import GlobalSearch from "@/components/layout/GlobalSearch";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -177,14 +178,7 @@ export default function Navbar({
           </div>
 
           {/* C. SEARCH BAR */}
-          <div className="relative w-40 md:w-64 transition-all">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-            <Input
-              type="search"
-              placeholder="Search..."
-              className="pl-9 bg-gray-50 border-gray-200 h-9 text-sm rounded-full focus-visible:ring-1"
-            />
-          </div>
+          <GlobalSearch />
         </div>
 
         {/* === AREA TENGAH: LOGO === */}
