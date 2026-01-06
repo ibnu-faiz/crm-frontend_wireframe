@@ -95,10 +95,10 @@ export default function ProfilePage() {
 
         {/* --- RIGHT COLUMN: TABS CONTENT --- */}
         <div className="lg:col-span-8">
-          <Card className="border-gray-200 shadow-sm bg-white min-h-[600px]">
+          <Card className="border-gray-200 shadow-sm bg-white min-h-[600px] py-0 overflow-hidden">
             <Tabs defaultValue="profile" className="w-full">
               {/* Tabs Header Navigation */}
-              <div className="w-full border-b-2 h-11 border-gray-200 bg-white">
+              <div className="w-full border-b-2 h-15 border-gray-200 bg-white">
                 {/* Tambahkan items-end agar tab menempel ke bawah */}
                 <TabsList className="flex w-full h-full p-0 bg-transparent justify-start items-end">
                   <TabsTrigger value="profile" className={leadTabStyle}>
