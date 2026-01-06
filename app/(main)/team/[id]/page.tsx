@@ -40,6 +40,37 @@ import { toast } from "sonner";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+const leadTabStyle = `
+  flex-1 h-full 
+  flex items-center justify-center gap-2
+  text-sm font-medium
+  transition-all
+  cursor-pointer
+  
+  /* RESET DEFAULT */
+  !ring-0 !ring-offset-0 !outline-none 
+  focus:!ring-0 focus:!ring-offset-0 focus:!outline-none 
+  rounded-none !shadow-none !bg-transparent 
+  
+  /* BORDER LOGIC */
+  border-b-2 
+  border-transparent 
+  data-[state=active]:border-gray-900 
+  
+  /* COLOR */
+  text-gray-500 
+  data-[state=active]:text-gray-900 
+  data-[state=active]:font-semibold
+  
+  /* HOVER */
+  hover:text-gray-900
+  hover:bg-gray-50
+
+  /* --- PERBAIKAN UTAMA DI SINI --- */
+  /* Agar garis hitam "turun" sedikit dan menutupi garis abu-abu parent */
+  -mb-[2px]
+`;
+
 const statusColors: Record<string, string> = {
   [UserStatus.ACTIVE]: "bg-emerald-600 hover:bg-emerald-700 text-white",
   [UserStatus.INACTIVE]: "bg-gray-600 hover:bg-gray-700 text-white",
@@ -217,20 +248,20 @@ export default function TeamDetailPage({
 
         {/* Right: Tabs Content */}
         <div className="lg:col-span-2">
-          <Card className="py-0">
+          <Card className="py-0 overflow-hidden">
             <Tabs defaultValue="overview" className="w-full">
-              <div>
-                <TabsList className="w-full justify-start rounded-none border-b-2 bg-transparent p-0 h-15">
+              <div className="w-full border-b-2 h-15 border-gray-200 bg-white">
+                <TabsList className="flex w-full h-full p-0 bg-transparent justify-start items-end">
                   <TabsTrigger
                     value="overview"
-                    className="rounded-none h-15 border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
+                    className={leadTabStyle}
                   >
                     <User className="w-4 h-4 mr-2" />
                     Overview
                   </TabsTrigger>
                   <TabsTrigger
                     value="deals"
-                    className="rounded-none h-15 border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
+                    className={leadTabStyle}
                   >
                     <Briefcase className="w-4 h-4 mr-2" />
                     Deals
@@ -241,7 +272,7 @@ export default function TeamDetailPage({
                   </TabsTrigger>
                   <TabsTrigger
                     value="performance"
-                    className="rounded-none h-15 border-b-2 border-transparent data-[state=active]:border-gray-900 data-[state=active]:bg-transparent px-6 py-4"
+                    className={leadTabStyle}
                   >
                     <BarChart3 className="w-4 h-4 mr-2" />
                     Performance
