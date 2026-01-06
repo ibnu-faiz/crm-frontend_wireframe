@@ -862,7 +862,7 @@ export default function ActivityList() {
               View All Activities
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-6xl h-[85vh] flex flex-col">
+          <DialogContent className="sm:max-w-4xl max-h-[85vh] flex flex-col">
             <DialogHeader>
               <DialogTitle>Global Activity History</DialogTitle>
             </DialogHeader>

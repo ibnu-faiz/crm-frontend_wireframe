@@ -8,7 +8,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import {
@@ -18,35 +17,35 @@ import {
   StickyNote,
   ReceiptText,
   Calendar,
-  ArrowUpRight,
   CheckCircle2,
   XCircle,
+  FileX,
 } from "lucide-react";
 import { LeadActivity, ActivityType } from "@/lib/types";
+import { useMemo } from "react";
 
 interface GlobalActivityTableProps {
   activities: LeadActivity[] | undefined;
   loading?: boolean;
 }
 
-// --- HELPERS ---
-const formatDate = (dateStr: string) => {
-  return new Date(dateStr).toLocaleString("id-ID", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
-
-const getIcon = (type: string) => {
+// --- ICON HELPER ---
+const ActivityIcon = ({ type }: { type: string }) => {
+  const iconProps = { className: "w-4 h-4" };
+  
   switch (type) {
-    case ActivityType.MEETING: return <Video className="w-4 h-4 text-blue-500" />;
-    case ActivityType.CALL: return <Phone className="w-4 h-4 text-green-500" />;
-    case ActivityType.EMAIL: return <Mail className="w-4 h-4 text-indigo-500" />;
-    case ActivityType.INVOICE: return <ReceiptText className="w-4 h-4 text-slate-700" />;
-    case ActivityType.NOTE: return <StickyNote className="w-4 h-4 text-yellow-600" />;
-    default: return <Calendar className="w-4 h-4 text-gray-500" />;
+    case ActivityType.MEETING:
+      return <div className="p-2 rounded-full bg-blue-100 text-blue-600"><Video {...iconProps} /></div>;
+    case ActivityType.CALL:
+      return <div className="p-2 rounded-full bg-green-100 text-green-600"><Phone {...iconProps} /></div>;
+    case ActivityType.EMAIL:
+      return <div className="p-2 rounded-full bg-indigo-100 text-indigo-600"><Mail {...iconProps} /></div>;
+    case ActivityType.INVOICE:
+      return <div className="p-2 rounded-full bg-slate-100 text-slate-700"><ReceiptText {...iconProps} /></div>;
+    case ActivityType.NOTE:
+      return <div className="p-2 rounded-full bg-yellow-100 text-yellow-700"><StickyNote {...iconProps} /></div>;
+    default:
+      return <div className="p-2 rounded-full bg-gray-100 text-gray-600"><Calendar {...iconProps} /></div>;
   }
 };
 
@@ -54,136 +53,147 @@ const getInitials = (name: string) => {
   return name ? name.split(" ").map((n) => n[0]).join("").toUpperCase().substring(0, 2) : "??";
 };
 
-export default function GlobalActivityTable({ activities, loading }: GlobalActivityTableProps) {
-  
+export default function GlobalActivityTable({
+  activities,
+  loading,
+}: GlobalActivityTableProps) {
+
+  // Logic Sorting (Terbaru -> Terlama)
+  const sortedActivities = useMemo(() => {
+    if (!activities) return [];
+    return [...activities].sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }, [activities]);
+
   if (loading) {
-    return <div className="p-8 text-center text-gray-500">Loading data...</div>;
+    return (
+      <div className="flex flex-col items-center justify-center h-full w-full p-12 text-gray-500 animate-pulse space-y-3">
+         <div className="w-10 h-10 bg-gray-200 rounded-full" />
+         <div className="h-4 w-40 bg-gray-200 rounded" />
+      </div>
+    );
   }
 
-  if (!activities || activities.length === 0) {
+  if (sortedActivities.length === 0) {
     return (
-      <div className="p-12 text-center border rounded-lg bg-gray-50">
-        <p className="text-gray-500">No activities found.</p>
+      <div className="flex flex-col items-center justify-center h-full w-full p-16 bg-gray-50/50">
+        <FileX className="w-10 h-10 text-gray-300 mb-3" />
+        <p className="text-gray-900 font-medium">No activity history found</p>
       </div>
     );
   }
 
   return (
-    <div className="border rounded-md">
-      <Table>
-        <TableHeader className="bg-gray-50">
-          <TableRow>
-            <TableHead className="w-[180px]">Date</TableHead>
-            <TableHead className="w-[50px] text-center">Type</TableHead>
-            <TableHead className="min-w-[250px]">Activity Detail</TableHead>
-            <TableHead className="w-[200px]">Lead / Company</TableHead>
-            <TableHead className="w-[150px]">PIC (Sales)</TableHead>
-            <TableHead className="w-[120px] text-right">Status</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {activities.map((activity) => {
-            const meta = activity.meta || {};
-            // Menggunakan 'title' (schema baru) atau fallback ke 'content'
-            const title = activity.title || activity.content || "(No Title)";
-            
-            // Mengambil info Lead (Pastikan backend mengirim include: { lead: true })
-            const lead = (activity as any).lead;
+    <div className="flex flex-col h-full w-full bg-white">
+      
+    
+      <div className="flex-1 overflow-auto custom-scrollbar">
+        <Table className="relative w-full min-w-[600px]">
+          
+          <TableHeader className="sticky top-0 z-20 bg-gray-50 shadow-sm">
+            <TableRow className="hover:bg-gray-50 border-b border-gray-200">
+              <TableHead className="w-[60px] text-center font-semibold text-gray-700">Type</TableHead>
+              {/* min-w dikurangi jadi 200px agar lebih fleksibel */}
+              <TableHead className="min-w-[200px] font-semibold text-gray-700">Details</TableHead> 
+              <TableHead className="min-w-[150px] font-semibold text-gray-700">Lead / Company</TableHead>
+              <TableHead className="w-[140px] text-right font-semibold text-gray-700 pr-4">Date</TableHead>
+              <TableHead className="w-[50px]"></TableHead>
+            </TableRow>
+          </TableHeader>
+          
+          <TableBody>
+            {sortedActivities.map((activity) => {
+              const meta = activity.meta || {};
+              const title = activity.title || activity.content || "(No Title)";
+              const lead = (activity as any).lead;
+              const dateObj = new Date(activity.createdAt);
 
-            return (
-              <TableRow key={activity.id} className="hover:bg-gray-50/50">
-                {/* 1. Date */}
-                <TableCell className="text-xs text-gray-600 font-medium">
-                  {formatDate(activity.createdAt)}
-                </TableCell>
+              return (
+                <TableRow key={activity.id} className="group hover:bg-blue-50/30 transition-colors border-b border-gray-100">
+                  
+                 
+                  <TableCell className="align-top py-4 text-center">
+                     <div className="flex justify-center">
+                        <ActivityIcon type={activity.type} />
+                     </div>
+                  </TableCell>
 
-                {/* 2. Type Icon */}
-                <TableCell className="text-center">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-gray-100 mx-auto">
-                    {getIcon(activity.type)}
-                  </div>
-                </TableCell>
-
-                {/* 3. Activity Detail */}
-                <TableCell>
-                  <div className="flex flex-col">
-                    <span className="font-semibold text-sm text-gray-900 line-clamp-1">
-                      {title}
-                    </span>
-                    <span className="text-xs text-gray-500 line-clamp-1 mt-0.5">
-                      {/* Deskripsi singkat berdasarkan tipe */}
-                      {activity.type === ActivityType.NOTE && (activity.description || activity.content)}
-                      {activity.type === ActivityType.MEETING && meta.description}
-                      {activity.type === ActivityType.CALL && `Result: ${meta.callResult || '-'}`}
-                      {activity.type === ActivityType.EMAIL && `Subject: ${meta.subject || '-'}`}
-                      {activity.type === ActivityType.INVOICE && `Total: IDR ${(meta.totalAmount || 0).toLocaleString('id-ID')}`}
-                    </span>
-                  </div>
-                </TableCell>
-
-                {/* 4. Lead Name (Link ke Detail) */}
-                <TableCell>
-                  {lead ? (
-                    <Link 
-                      href={`/leads/${lead.id}`} 
-                      className="group flex items-center gap-1.5 text-blue-600 hover:text-blue-800 transition-colors w-fit"
-                    >
-                      <span className="font-medium text-sm line-clamp-1">
-                        {lead.company || lead.contacts || "Unknown Lead"}
+                 
+                  <TableCell className="align-top py-4">
+                    <div className="flex flex-col gap-1.5 pr-2">
+                      <span className="font-semibold text-sm text-gray-900 line-clamp-2">
+                        {title}
                       </span>
-                      <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </Link>
-                  ) : (
-                    <span className="text-gray-400 text-xs italic">Deleted Lead</span>
-                  )}
-                </TableCell>
-
-                {/* 5. PIC (Sales) */}
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <Avatar className="w-6 h-6">
-                      <AvatarImage src={activity.createdBy?.avatar} />
-                      <AvatarFallback className="text-[10px] bg-gray-200">
-                        {getInitials(activity.createdBy?.name || "")}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="text-xs text-gray-700 font-medium truncate max-w-[100px]">
-                      {activity.createdBy?.name || "System"}
-                    </span>
-                  </div>
-                </TableCell>
-
-                {/* 6. Status Badge */}
-                <TableCell className="text-right">
-                  {/* Custom Badge Logic based on Type */}
-                  {activity.type === ActivityType.INVOICE && (
-                    <Badge variant={meta.status === 'paid' ? 'default' : 'outline'} className="text-[10px] capitalize">
-                      {meta.status || 'Draft'}
-                    </Badge>
-                  )}
-                  {activity.type === ActivityType.CALL && (
-                    <div className="flex justify-end">
-                       {meta.callStatus === 'missed' ? (
-                         <Badge variant="destructive" className="text-[10px]">Missed</Badge>
-                       ) : (
-                         <Badge variant="secondary" className="text-[10px] bg-green-100 text-green-700 hover:bg-green-100">Completed</Badge>
-                       )}
+                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                        {activity.type === ActivityType.NOTE && (activity.description || activity.content)}
+                        {activity.type === ActivityType.MEETING && (meta.description || "No notes.")}
+                        {activity.type === ActivityType.CALL && `Result: ${meta.callResult || "-"}`}
+                        {activity.type === ActivityType.EMAIL && `Subject: ${meta.subject || "-"}`}
+                        {activity.type === ActivityType.INVOICE && `Total: IDR ${(meta.totalAmount || 0).toLocaleString("id-ID")}`}
+                      </p>
+                      
+                    
+                      <div className="flex items-center gap-1.5 mt-1">
+                         <Avatar className="w-4 h-4">
+                            <AvatarImage src={activity.createdBy?.avatar} />
+                            <AvatarFallback className="text-[8px] bg-gray-200">{getInitials(activity.createdBy?.name || "")}</AvatarFallback>
+                         </Avatar>
+                         <span className="text-[10px] text-gray-400">
+                            by {activity.createdBy?.name?.split(" ")[0] || "System"}
+                         </span>
+                      </div>
                     </div>
-                  )}
-                  {activity.type === ActivityType.MEETING && (
-                     <span className="text-xs text-gray-500">
-                        {meta.startTime ? new Date(meta.startTime).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'}) : '-'}
-                     </span>
-                  )}
-                  {activity.type === ActivityType.NOTE && (
-                    <span className="text-xs text-gray-400 italic">Log</span>
-                  )}
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </TableBody>
-      </Table>
+                  </TableCell>
+
+                 
+                  <TableCell className="align-top py-4">
+                    {lead ? (
+                      <Link href={`/leads/${lead.id}`} className="block group/link">
+                        <div className="text-sm font-medium text-blue-600 group-hover/link:underline truncate max-w-[140px]">
+                          {lead.company || lead.title}
+                        </div>
+                        <div className="text-xs text-gray-400 truncate max-w-[140px] mt-0.5">
+                          {lead.contacts || "No Contact"}
+                        </div>
+                      </Link>
+                    ) : (
+                      <span className="text-xs text-gray-400 italic">Deleted Lead</span>
+                    )}
+                  </TableCell>
+
+                 
+                  <TableCell className="align-top py-4 whitespace-nowrap text-right pr-4">
+                      <div className="flex flex-col items-end gap-0.5">
+                          <span className="text-xs font-semibold text-gray-700">
+                             {dateObj.toLocaleDateString("id-ID", { day: 'numeric', month: 'short' })}
+                          </span>
+                          <span className="text-[10px] text-gray-400">
+                             {dateObj.toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                      </div>
+                  </TableCell>
+
+                 
+                  <TableCell className="align-top py-4 text-center">
+                      {activity.type === ActivityType.INVOICE && meta.status === 'paid' && (
+                         <div title="Paid">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto" />
+                         </div>
+                      )}
+                      {activity.type === ActivityType.CALL && meta.callStatus === 'missed' && (
+                         <div title="Missed Call">
+                            <XCircle className="w-4 h-4 text-red-400 mx-auto" />
+                         </div>
+                      )}
+                  </TableCell>
+
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
