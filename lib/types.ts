@@ -83,6 +83,16 @@ export interface TeamMember {
     createdAt: Date | string; 
     value?: number;
   }[];
+  leadsCreated?: {
+    id: string;
+    title: string;
+    company?: string | null;
+    status: string;
+    createdAt: Date | string;
+    value?: number;
+    // Wajib ada karena dipakai di Frontend untuk menampilkan Avatar
+    assignedUsers?: { name: string; avatar?: string | null }[];
+  }[];
 }
 
 export type LeadActivity = {
