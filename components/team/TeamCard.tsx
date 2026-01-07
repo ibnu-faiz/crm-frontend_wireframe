@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -114,6 +114,7 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
           <div className="flex flex-col items-center mb-3">
             <div className="relative">
               <Avatar className="w-24 h-24 border-3 border-white shadow-xl ring-1 ring-gray-100">
+                <AvatarImage src={member.avatar || undefined} className="object-cover" />
                 <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl font-bold">
                   {member.name
                     .split(" ")

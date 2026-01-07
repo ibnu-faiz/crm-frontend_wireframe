@@ -66,8 +66,7 @@ const leadTabStyle = `
   hover:text-gray-900
   hover:bg-gray-50
 
-  /* --- PERBAIKAN UTAMA DI SINI --- */
-  /* Agar garis hitam "turun" sedikit dan menutupi garis abu-abu parent */
+  /* FIX: Agar garis hitam turun sedikit */
   -mb-[2px]
 `;
 
@@ -96,20 +95,30 @@ export default function TeamDetailPage({
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-
-  // --- 1. STATE UNTUK CHART DATE RANGE ---
-  // Default: Mulai dari Januari tahun ini
   const [chartStartDate, setChartStartDate] = useState(
     new Date(new Date().getFullYear(), 0, 1)
   );
 
-  // Ambil data member
+  // 1. FETCH MEMBER DATA
   const {
     data: member,
     error,
     isLoading,
     mutate,
   } = useSWR<TeamMember>(id ? `${API_URL}/team/${id}` : null, fetcher);
+
+  const isSales = member?.role === UserRole.SALES;
+
+  // 2. FETCH GLOBAL LEADS (KHUSUS ADMIN/MONITORING)
+  // Hanya fetch jika member sudah load & role BUKAN sales
+
+  // 3. TENTUKAN DATA YANG DITAMPILKAN
+  // Jika Sales -> Pakai assignedLeads dia sendiri
+  // Jika Admin -> Pakai allLeadsData (Global)
+  const safeLeads = member?.assignedLeads || [];
+  const leadsToDisplay = isSales 
+    ? (member?.assignedLeads || []) 
+    : (member?.leadsCreated || []);
 
   const handleBack = () => {
     router.push("/team");
@@ -134,7 +143,6 @@ export default function TeamDetailPage({
     }
   };
 
-  // HANDLER NAVIGASI CHART (GESER BULAN)
   const handlePrevMonth = () => {
     const newDate = new Date(chartStartDate);
     newDate.setMonth(newDate.getMonth() - 1);
@@ -162,11 +170,6 @@ export default function TeamDetailPage({
       : Array.isArray(member.skills)
       ? member.skills
       : [];
-
-  const isSales = member.role === UserRole.SALES;
-
-  // SAFE ACCESS: Buat variabel aman untuk leads
-  const safeLeads = member.assignedLeads || [];
 
   return (
     <div className="p-6">
@@ -252,28 +255,19 @@ export default function TeamDetailPage({
             <Tabs defaultValue="overview" className="w-full">
               <div className="w-full border-b-2 h-15 border-gray-200 bg-white">
                 <TabsList className="flex w-full h-full p-0 bg-transparent justify-start items-end">
-                  <TabsTrigger
-                    value="overview"
-                    className={leadTabStyle}
-                  >
+                  <TabsTrigger value="overview" className={leadTabStyle}>
                     <User className="w-4 h-4 mr-2" />
                     Overview
                   </TabsTrigger>
-                  <TabsTrigger
-                    value="deals"
-                    className={leadTabStyle}
-                  >
+                  <TabsTrigger value="deals" className={leadTabStyle}>
                     <Briefcase className="w-4 h-4 mr-2" />
                     Deals
                     <Badge variant="secondary" className="ml-2">
-                      {/* FIX: Gunakan safe access ?. */}
-                      {member.assignedLeads?.length || 0}
+                      {/* Tampilkan jumlah leads sesuai role */}
+                      {leadsToDisplay.length}
                     </Badge>
                   </TabsTrigger>
-                  <TabsTrigger
-                    value="performance"
-                    className={leadTabStyle}
-                  >
+                  <TabsTrigger value="performance" className={leadTabStyle}>
                     <BarChart3 className="w-4 h-4 mr-2" />
                     Performance
                   </TabsTrigger>
@@ -335,69 +329,126 @@ export default function TeamDetailPage({
               </TabsContent>
 
               {/* Deals Tab */}
-              <TabsContent value="deals" className="p-6">
-                {isSales ? (
-                  <div>
-                    <h2 className="font-semibold text-lg mb-4">
-                      Assigned Leads
-                    </h2>
+            <TabsContent value="deals" className="p-6">
+              <div>
+                {/* Header Dinamis */}
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="font-semibold text-lg">
+                    {isSales ? "Assigned Leads" : "Leads Created by User"}
+                  </h2>
+                  {/* Badge khusus untuk Admin/Non-Sales agar tahu ini riwayat input */}
+                  {!isSales && (
+                    <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                      Input History
+                    </span>
+                  )}
+                </div>
 
-                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-80 overflow-y-auto">
-                      {/* FIX: Gunakan safeLeads yang sudah didefinisikan */}
-                      {safeLeads.length > 0 ? (
-                        <ul className="space-y-2">
-                          {safeLeads.map((lead: any) => (
-                            <li
-                              key={lead.id}
-                              className="flex items-center justify-between bg-white p-3 rounded-md border border-gray-100 hover:shadow-sm transition-shadow"
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-[400px] overflow-y-auto">
+                  {leadsToDisplay.length > 0 ? (
+                    <ul className="space-y-3">
+                      {leadsToDisplay.map((lead: any) => (
+                        <li
+                          key={lead.id}
+                          className="bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors shadow-sm"
+                        >
+                          {/* Row 1: Judul & Value */}
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex-1 min-w-0 pr-4">
+                              <p className="text-sm font-bold text-gray-900 truncate">
+                                {lead.title}
+                              </p>
+                              <p className="text-xs text-gray-500 truncate">
+                                {lead.company || "No Company"}
+                              </p>
+                            </div>
+                            <div className="text-right flex-shrink-0">
+                              <p className="text-sm font-semibold text-green-600">
+                                {new Intl.NumberFormat("id-ID", {
+                                  style: "currency",
+                                  currency: "IDR",
+                                  maximumFractionDigits: 0,
+                                }).format(lead.value || 0)}
+                              </p>
+                              <p className="text-[10px] text-gray-400">
+                                Est. Value
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="h-px bg-gray-100 my-2" />
+
+                          {/* Row 2: Status & Handled By */}
+                          <div className="flex items-center justify-between">
+                            <Badge
+                              className={`text-xs ${
+                                lead.status === "WON"
+                                  ? "bg-green-100 text-green-700 hover:bg-green-200"
+                                  : lead.status === "LOST"
+                                  ? "bg-red-100 text-red-700 hover:bg-red-200"
+                                  : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                              }`}
                             >
-                              <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-gray-900 truncate">
-                                  {lead.title}
-                                </p>
-                                <p className="text-xs text-gray-500 truncate">
-                                  {lead.company || "No Company"}
-                                </p>
-                              </div>
+                              {lead.status.replace("_", " ")}
+                            </Badge>
 
-                              <Badge
-                                variant="outline"
-                                className="text-xs ml-3 flex-shrink-0"
-                              >
-                                {lead.status.replace("_", " ")}
-                              </Badge>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <div className="text-center py-8">
-                          <p className="text-sm text-gray-400">
-                            No leads assigned yet.
-                          </p>
-                        </div>
-                      )}
+                            {/* Bagian Handled By - Muncul untuk Sales & Admin */}
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] text-gray-400">
+                                Handled by:
+                              </span>
+                              {lead.assignedUsers &&
+                              lead.assignedUsers.length > 0 ? (
+                                <div className="flex -space-x-2">
+                                  {lead.assignedUsers.map(
+                                    (user: any, idx: number) => (
+                                      <div
+                                        key={idx}
+                                        className="h-6 w-6 rounded-full bg-blue-100 border-2 border-white flex items-center justify-center text-[9px] font-bold text-blue-600"
+                                        title={user.name}
+                                      >
+                                        {user.name
+                                          ? user.name.charAt(0).toUpperCase()
+                                          : "?"}
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              ) : (
+                                <Badge
+                                  variant="destructive"
+                                  className="text-[10px] h-5 px-1.5"
+                                >
+                                  Unassigned
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="text-center py-12">
+                      <p className="text-sm text-gray-400">
+                        {isSales
+                          ? "No leads assigned yet."
+                          : "No leads created by this user."}
+                      </p>
                     </div>
-                  </div>
-                ) : (
-                  <div className="text-center py-12">
-                    <p className="text-gray-500">
-                      No deals information available.
-                    </p>
-                  </div>
-                )}
-              </TabsContent>
+                  )}
+                </div>
+              </div>
+            </TabsContent>
 
               {/* Performance Tab */}
               <TabsContent value="performance" className="p-6">
                 <div className="space-y-6">
                   <div>
                     <h2 className="font-semibold text-lg mb-4">Performance</h2>
-                    </div>
-                    </div>
-                {/* FIX: Cek safeLeads.length > 0 */}
+                  </div>
+                </div>
                 {isSales && safeLeads.length > 0 ? (
                   (() => {
-                    // Helper Format Rupiah
                     const formatIDR = (val: number) =>
                       new Intl.NumberFormat("id-ID", {
                         style: "currency",
@@ -414,14 +465,11 @@ export default function TeamDetailPage({
                       return val.toString();
                     };
 
-                    // --- LOGIC GENERATE DATA ---
                     const chartData = Array.from({ length: 12 }).map((_, i) => {
                       const currentPointer = new Date(chartStartDate);
                       currentPointer.setMonth(chartStartDate.getMonth() + i);
-
                       const pMonth = currentPointer.getMonth();
                       const pYear = currentPointer.getFullYear();
-
                       const label = currentPointer.toLocaleString("default", {
                         month: "short",
                         year: "2-digit",
@@ -438,11 +486,8 @@ export default function TeamDetailPage({
                         TotalVal: 0,
                       };
 
-                      // FIX: Gunakan safeLeads.forEach agar tidak error
                       safeLeads.forEach((lead: any) => {
-                        // Pastikan createdAt ada sebelum akses
                         if (!lead.createdAt) return;
-                        
                         const leadDate = new Date(lead.createdAt);
                         if (
                           leadDate.getMonth() === pMonth &&
@@ -450,7 +495,6 @@ export default function TeamDetailPage({
                         ) {
                           const val = Number(lead.value) || 0;
                           dataPoint.TotalVal += val;
-
                           if (lead.status === "WON") {
                             dataPoint.Won += 1;
                             dataPoint.WonVal += val;
@@ -466,8 +510,11 @@ export default function TeamDetailPage({
                       return dataPoint;
                     });
 
-                    // Tooltip
-                    const ValueTooltip = ({ active, payload, label }: any) => {
+                    const ValueTooltip = ({
+                      active,
+                      payload,
+                      label,
+                    }: any) => {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-white p-3 border border-gray-100 shadow-lg rounded-lg text-xs z-50">
@@ -501,7 +548,6 @@ export default function TeamDetailPage({
 
                     return (
                       <div className="space-y-8">
-                        {/* CHART 1: VOLUME */}
                         <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
                           <div className="flex items-center justify-between mb-6">
                             <div>
@@ -535,7 +581,12 @@ export default function TeamDetailPage({
                             <ResponsiveContainer width="100%" height="100%">
                               <BarChart
                                 data={chartData}
-                                margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                                margin={{
+                                  top: 10,
+                                  right: 30,
+                                  left: 0,
+                                  bottom: 0,
+                                }}
                               >
                                 <CartesianGrid
                                   strokeDasharray="3 3"
@@ -555,13 +606,7 @@ export default function TeamDetailPage({
                                   tick={{ fontSize: 12, fill: "#9ca3af" }}
                                   allowDecimals={false}
                                 />
-                                <RechartsTooltip
-                                  cursor={{ fill: "#f9fafb" }}
-                                  contentStyle={{
-                                    borderRadius: "8px",
-                                    border: "none",
-                                  }}
-                                />
+                                <RechartsTooltip content={<ValueTooltip />} />
                                 <Legend
                                   iconType="circle"
                                   wrapperStyle={{ paddingTop: "20px" }}
@@ -594,7 +639,6 @@ export default function TeamDetailPage({
                           </div>
                         </div>
 
-                        {/* CHART 2: REVENUE */}
                         <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
                           <div className="flex items-center justify-between mb-6">
                             <div>
@@ -628,7 +672,12 @@ export default function TeamDetailPage({
                             <ResponsiveContainer width="100%" height="100%">
                               <LineChart
                                 data={chartData}
-                                margin={{ top: 10, right: 30, left: 10, bottom: 0 }}
+                                margin={{
+                                  top: 10,
+                                  right: 30,
+                                  left: 10,
+                                  bottom: 0,
+                                }}
                               >
                                 <CartesianGrid
                                   strokeDasharray="3 3"
@@ -653,7 +702,6 @@ export default function TeamDetailPage({
                                   iconType="circle"
                                   wrapperStyle={{ paddingTop: "20px" }}
                                 />
-
                                 <Line
                                   type="monotone"
                                   dataKey="TotalVal"
@@ -690,7 +738,7 @@ export default function TeamDetailPage({
                 ) : (
                   <div className="text-center py-12">
                     <p className="text-gray-500">
-                      Not enough data for performance chart.
+                      Not enough data for performance chart (Admin view or no data).
                     </p>
                   </div>
                 )}
@@ -700,7 +748,6 @@ export default function TeamDetailPage({
         </div>
       </div>
 
-      {/* Edit Modal */}
       <EditTeamModal
         open={isEditModalOpen}
         onOpenChange={setIsEditModalOpen}
@@ -708,7 +755,6 @@ export default function TeamDetailPage({
         onTeamUpdated={mutate}
       />
 
-      {/* Delete Confirmation */}
       <DeleteConfirmDialog
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
