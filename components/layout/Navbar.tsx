@@ -44,6 +44,7 @@ import LogoutConfirmDialog from "./LogoutConfirmDialog";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import GlobalSearch from "@/components/layout/GlobalSearch";
+import NotificationBell from "@/components/layout/NotificationBell";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -196,13 +197,7 @@ export default function Navbar({
 
         {/* === AREA KANAN === */}
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            className="relative hidden sm:flex group rounded-full"
-          >
-            <Bell className="w-5 h-5 text-gray-700 transition-transform hover:-rotate-12" />
-          </Button>
+          <NotificationBell />
           <Button
             variant="outline"
             size="icon"
