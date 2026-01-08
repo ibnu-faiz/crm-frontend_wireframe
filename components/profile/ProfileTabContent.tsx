@@ -22,7 +22,11 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 // Helper date
 const formatToDate = (isoString?: string | null) => {
   if (!isoString) return "";
-  return new Date(isoString).toISOString().split("T")[0];
+  return new Date(isoString).toLocaleDateString("en-UK", {
+    year: "numeric",
+    month: "long",   // Ini kuncinya (long = Oktober, short = Oct, numeric = 10)
+    day: "numeric",
+  });
 };
 
 interface Props {
@@ -263,7 +267,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Joined Date</Label>
                 <Input
-                  type="date"
+                  type="text"
                   value={formatToDate(user.joinedAt || user.createdAt)}
                   disabled
                   className={`

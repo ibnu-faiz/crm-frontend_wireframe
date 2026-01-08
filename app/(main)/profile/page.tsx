@@ -90,7 +90,7 @@ export default function ProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
         {/* --- LEFT COLUMN: SIDEBAR --- */}
         <div className="lg:col-span-4">
-          <ProfileSidebar user={user} />
+          <ProfileSidebar user={user} mutate={mutate} />
         </div>
 
         {/* --- RIGHT COLUMN: TABS CONTENT --- */}
