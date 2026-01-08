@@ -4,7 +4,7 @@ import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -193,6 +193,7 @@ export default function TeamDetailPage({
           <CardContent className="p-6">
             <div className="flex flex-col items-center text-center">
               <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-1 ring-gray-100 mb-5 mt-5">
+                <AvatarImage src={member.avatar || undefined} className="object-cover" />
                 <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl font-bold">
                   {member.name
                     .split(" ")
@@ -223,7 +224,7 @@ export default function TeamDetailPage({
                     Joined at{" "}
                     {new Date(
                       member.joinedAt || member.createdAt
-                    ).toLocaleDateString("en-US", { dateStyle: "medium" })}
+                    ).toLocaleDateString("en-UK", { dateStyle: "medium" })}
                   </span>
                 </div>
               </div>
@@ -445,9 +446,17 @@ export default function TeamDetailPage({
                 <div className="space-y-6">
                   <div>
                     <h2 className="font-semibold text-lg mb-4">Performance</h2>
+                    {/* Opsional: Tambahkan keterangan kecil */}
+                    {!isSales && (
+                      <p className="text-sm text-gray-500 mb-4">
+                        Performance analysis based on leads inputted by this user.
+                      </p>
+                    )}
                   </div>
                 </div>
-                {isSales && safeLeads.length > 0 ? (
+
+                {/* PERBAIKAN: Hapus pengecekan 'isSales'. Gunakan 'leadsToDisplay' agar Admin juga bisa lihat chart */}
+                {leadsToDisplay.length > 0 ? (
                   (() => {
                     const formatIDR = (val: number) =>
                       new Intl.NumberFormat("id-ID", {
@@ -486,7 +495,8 @@ export default function TeamDetailPage({
                         TotalVal: 0,
                       };
 
-                      safeLeads.forEach((lead: any) => {
+                      // PERBAIKAN: Loop menggunakan 'leadsToDisplay' (bukan safeLeads)
+                      leadsToDisplay.forEach((lead: any) => {
                         if (!lead.createdAt) return;
                         const leadDate = new Date(lead.createdAt);
                         if (
@@ -548,6 +558,7 @@ export default function TeamDetailPage({
 
                     return (
                       <div className="space-y-8">
+                        {/* CHART 1: VOLUME */}
                         <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
                           <div className="flex items-center justify-between mb-6">
                             <div>
@@ -639,6 +650,7 @@ export default function TeamDetailPage({
                           </div>
                         </div>
 
+                        {/* CHART 2: REVENUE */}
                         <div className="bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
                           <div className="flex items-center justify-between mb-6">
                             <div>
@@ -738,7 +750,7 @@ export default function TeamDetailPage({
                 ) : (
                   <div className="text-center py-12">
                     <p className="text-gray-500">
-                      Not enough data for performance chart (Admin view or no data).
+                      Not enough data for performance chart.
                     </p>
                   </div>
                 )}
