@@ -185,7 +185,7 @@ export default function NotificationTabContent() {
                 <div className="flex items-center justify-between py-2">
                     <div>
                         <p className="font-medium text-sm text-gray-900">Unassigned Leads</p>
-                        <p className="text-xs text-gray-500">When a new lead arrives without an assigned Salesperson.</p>
+                        <p className="text-xs text-gray-500">When a new lead arrives without an assigned Sales person.</p>
                     </div>
                     <Switch 
                         checked={prefs.notifyNewLead} 
