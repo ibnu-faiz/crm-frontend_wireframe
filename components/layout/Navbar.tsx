@@ -91,7 +91,7 @@ export default function Navbar({
     return name
       .split(" ")
       .map((n) => n[0])
-      .join("")
+      .join("");
   };
 
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -246,6 +246,12 @@ export default function Navbar({
                 <Link href="/profile" className="flex items-center">
                   <User className="w-4 h-4 mr-2" />
                   Profile
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link href="/help" className="flex items-center">
+                  <HelpCircle className="w-4 h-4 mr-2" />
+                  Get Help
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="cursor-pointer">
