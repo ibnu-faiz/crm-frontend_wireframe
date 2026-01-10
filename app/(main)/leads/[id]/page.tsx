@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
+import { LeadDetailSkeleton } from "@/components/leads/LeadsSkeletons";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -108,11 +109,7 @@ export default function LeadDetailPage({
   };
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <LeadDetailSkeleton />;
   }
 
   if (error || !lead) {

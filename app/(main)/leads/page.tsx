@@ -14,6 +14,7 @@ import {
   Loader2,
   UserX,
   Check,
+  FileSpreadsheet,
 } from "lucide-react";
 import LeadsKanban from "@/components/leads/LeadsKanban";
 import CreateLeadModal from "@/components/leads/CreateLeadModal";
@@ -21,6 +22,7 @@ import DeleteLeadDialog from "@/components/leads/DeleteLeadDialog";
 import WonConfirmDialog from "@/components/leads/WonConfirmDialog";
 import LostConfirmDialog from "@/components/leads/LostConfirmDialog";
 import LeadsDropZone from "@/components/leads/LeadsDropZone"; // Import DropZone
+import SalesReportModal from "@/components/leads/SalesReportModal";
 import { useLeadsByStatus } from "@/hooks/useLeads";
 import { LeadStatus, Lead, LeadPriority } from "@/lib/types";
 import { Toaster, toast } from "sonner";
@@ -37,12 +39,14 @@ import {
   isWithinInterval,
 } from "date-fns";
 import { Separator } from "@/components/ui/separator";
+import { LeadsLoadingState } from "@/components/leads/LeadsSkeletons";
 
 export default function LeadsPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isViewInitialized, setIsViewInitialized] = useState(false);
   const [isAIChatOpen, setIsAIChatOpen] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
 
   // Hook Data
@@ -292,6 +296,13 @@ export default function LeadsPage() {
             <Button
               variant="outline"
               className="gap-2"
+              onClick={() => setIsReportOpen(true)}
+            >
+              <FileSpreadsheet className="w-4 h-4" /> Report
+            </Button>
+            <Button
+              variant="outline"
+              className="gap-2"
               onClick={() => setIsAIChatOpen(!isAIChatOpen)}
             >
               <Sparkles className="w-4 h-4" /> AI Chat
@@ -523,17 +534,21 @@ export default function LeadsPage() {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <LeadsKanban
-          grouped={filteredGrouped}
-          hasActiveFilters={
-            selectedTimeFilters.length > 0 || showUnassignedOnly
-          }
-          stats={stats}
-          loading={loading}
-          onUpdateLead={updateLead}
-          onArchiveLead={handleArchiveLead}
-          viewMode={viewMode}
-        />
+        {loading ? (
+           <LeadsLoadingState viewMode={viewMode} />
+        ) : (
+           <LeadsKanban
+             grouped={filteredGrouped}
+             hasActiveFilters={
+               selectedTimeFilters.length > 0 || showUnassignedOnly
+             }
+             stats={stats}
+             // loading={loading} // You can remove this prop from LeadsKanban now if it was only used for internal loading
+             onUpdateLead={updateLead}
+             onArchiveLead={handleArchiveLead}
+             viewMode={viewMode}
+           />
+        )}
       </div>
 
       {/* POSISI TERPISAH: Di luar scroll container, tapi di dalam div utama (relative) 
@@ -544,6 +559,10 @@ export default function LeadsPage() {
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
+      />
+      <SalesReportModal
+        isOpen={isReportOpen}
+        onClose={() => setIsReportOpen(false)}
       />
 
       <CreateLeadModal
