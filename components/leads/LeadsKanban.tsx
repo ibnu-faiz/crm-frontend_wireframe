@@ -10,7 +10,6 @@ import { UpdateLeadData } from "@/lib/api/leads";
 interface LeadsKanbanProps {
   grouped: Record<string, Lead[]>;
   stats: Array<{ status: string; count: number; totalValue: number }>; // Kita tetap butuh stats untuk loading/default, tapi bukan untuk display utama
-  loading: boolean;
   onUpdateLead: (id: string, data: UpdateLeadData) => Promise<any>;
   onArchiveLead: (id: string) => void;
   viewMode?: "grid" | "list";
@@ -70,7 +69,6 @@ const stageConfig = [
 
 export default function LeadsKanban({
   grouped,
-  loading,
   onUpdateLead,
   onArchiveLead,
   viewMode = "grid",
@@ -121,29 +119,6 @@ export default function LeadsKanban({
 
     return { leads, isCompletedStage };
   };
-
-  if (loading) {
-    return (
-      <div className="flex gap-6 h-full pb-4 overflow-x-auto px-6">
-        {stageConfig.map((stage) => (
-          <div
-            key={stage.id}
-            className="flex-shrink-0 w-80 flex flex-col gap-4"
-          >
-            <div className="h-[72px] bg-white rounded-xl border border-gray-200 animate-pulse" />
-            <div className="flex-1 space-y-3">
-              {[1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="w-full h-32 bg-gray-100 rounded-lg animate-pulse"
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
 
   // =========================================================
   // VIEW MODE: LIST
