@@ -12,6 +12,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { Loader2, FolderOpen } from 'lucide-react';
+import { ChartSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -56,23 +57,21 @@ export default function LeadsChart({ year }: LeadsChartProps) {
     fetchData();
   }, [year]); // <- Dependency Array: Re-run kalau tahun berubah
 
-  // --- LOGIKA CEK KOSONG ---
-  const isDataEmpty = !loading && data.every(item => item.total === 0);
+  if (loading) {
+    // Tampilkan kerangka chart saat loading
+    return <ChartSkeleton className="bg-white" />;
+  }
+
+ const isDataEmpty = data.every(item => item.total === 0);
 
   return (
     <Card className="bg-white hover:shadow-md transition-shadow">
       <CardHeader className="pb-4 text-center">
         <CardTitle className="text-lg font-bold text-gray-800">Total Leads by Months</CardTitle>
-        {/* 4. Subtitle Dinamis */}
         <p className="text-sm text-gray-500">Performance for {year}</p>
       </CardHeader>
       <CardContent>
-        {loading ? (
-          <div className="h-[350px] flex items-center justify-center text-gray-400">
-            <Loader2 className="w-6 h-6 animate-spin mr-2" />
-            Loading chart...
-          </div>
-        ) : isDataEmpty ? (
+        {isDataEmpty ? (
           <div className="h-[350px] flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-100 rounded-lg bg-gray-50/50">
             <FolderOpen className="w-12 h-12 mb-3 opacity-20" />
             <p className="font-medium text-gray-500">No data available for {year}</p>
