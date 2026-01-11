@@ -117,6 +117,7 @@ export type LeadActivity = {
   meta: any;              // Data JSON (Invoice items, Email details, dll)
   
   createdAt: string;
+  updatedAt?: string;
   
   // Relasi (Opsional tergantung include di backend)
   createdBy?: {
