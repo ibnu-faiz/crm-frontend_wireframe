@@ -18,6 +18,7 @@ import ProfileSidebar from "@/components/profile/ProfileSidebar";
 import ProfileTabContent from "@/components/profile/ProfileTabContent";
 import AccountTabContent from "@/components/profile/AccountTabContent";
 import NotificationTabContent from "@/components/profile/NotificationTabContent";
+import ProfileSkeleton from "@/components/profile/ProfileSkeleton";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -62,11 +63,7 @@ export default function ProfilePage() {
 
   // Loading State
   if (isLoading) {
-    return (
-      <div className="h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="animate-spin text-gray-400 w-8 h-8" />
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   // Error State
