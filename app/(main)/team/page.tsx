@@ -3,12 +3,16 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, Search, Loader2 } from 'lucide-react';
-import TeamCard from '@/components/team/TeamCard';
-import AddTeamModal from '@/components/team/AddTeamModal';
+import { Plus, Search } from 'lucide-react';
 import useSWR from 'swr';
 import { fetcher } from '@/lib/fetcher';
 import { TeamMember, UserStatus } from '@/lib/types';
+
+// Import Component & Skeleton
+import TeamCard from '@/components/team/TeamCard';
+import AddTeamModal from '@/components/team/AddTeamModal';
+import { Skeleton } from '@/components/ui/skeleton';
+import { TeamPageSkeleton } from "@/components/team/TeamSkeletons";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -45,13 +49,12 @@ export default function TeamPage() {
     return matchesSearch && matchesStatus;
   });
 
-  if (error) return <div className="p-6">Failed to load team data</div>
-  if (isLoading) return (
-    <div className="p-6 flex justify-center items-center h-64">
-      <Loader2 className="w-8 h-8 animate-spin" />
-    </div>
-  );
+  if (error) return <div className="p-6 text-red-500">Failed to load team data</div>;
 
+  // 👇👇 LOADER DISINI (EARLY RETURN SKELETON) 👇👇
+  if (isLoading) return <TeamPageSkeleton />;
+
+  // 👇👇 KONTEN UTAMA (Hanya dirender jika tidak loading) 👇👇
   return (
     <div className="p-6">
       {/* Header */}
@@ -87,7 +90,7 @@ export default function TeamPage() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <Input 
               placeholder="Search team..." 
-              className="pl-9 bg-gray-50 border-gray-200 h-9 text-sm rounded-full focus-visible:ring-1"
+              className="pl-9 bg-gray-50 border-gray-200 h-9 text-sm rounded-full focus-visible:ring-1 w-64"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />

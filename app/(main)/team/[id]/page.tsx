@@ -37,6 +37,7 @@ import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
 import { TeamMember, UserStatus, UserRole } from "@/lib/types";
 import { toast } from "sonner";
+import TeamDetailSkeleton from "@/components/team/TeamDetailSkeleton";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -116,9 +117,9 @@ export default function TeamDetailPage({
   // Jika Sales -> Pakai assignedLeads dia sendiri
   // Jika Admin -> Pakai allLeadsData (Global)
   const safeLeads = member?.assignedLeads || [];
-  const leadsToDisplay = isSales 
-    ? (member?.assignedLeads || []) 
-    : (member?.leadsCreated || []);
+  const leadsToDisplay = isSales
+    ? member?.assignedLeads || []
+    : member?.leadsCreated || [];
 
   const handleBack = () => {
     router.push("/team");
@@ -155,12 +156,7 @@ export default function TeamDetailPage({
     setChartStartDate(newDate);
   };
 
-  if (isLoading)
-    return (
-      <div className="p-6 flex justify-center items-center h-screen">
-        <Loader2 className="w-8 h-8 animate-spin" />
-      </div>
-    );
+  if (isLoading) return <TeamDetailSkeleton />;
   if (error || !member)
     return <div className="p-6">Gagal memuat data anggota tim.</div>;
 
@@ -193,7 +189,10 @@ export default function TeamDetailPage({
           <CardContent className="p-6">
             <div className="flex flex-col items-center text-center">
               <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-1 ring-gray-100 mb-5 mt-5">
-                <AvatarImage src={member.avatar || undefined} className="object-cover" />
+                <AvatarImage
+                  src={member.avatar || undefined}
+                  className="object-cover"
+                />
                 <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl font-bold">
                   {member.name
                     .split(" ")
@@ -330,116 +329,118 @@ export default function TeamDetailPage({
               </TabsContent>
 
               {/* Deals Tab */}
-            <TabsContent value="deals" className="p-6">
-              <div>
-                {/* Header Dinamis */}
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="font-semibold text-lg">
-                    {isSales ? "Assigned Leads" : "Leads Created by User"}
-                  </h2>
-                  {/* Badge khusus untuk Admin/Non-Sales agar tahu ini riwayat input */}
-                  {!isSales && (
-                    <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                      Input History
-                    </span>
-                  )}
+              <TabsContent value="deals" className="p-6">
+                <div>
+                  {/* Header Dinamis */}
+                  <div className="flex justify-between items-center mb-4">
+                    <h2 className="font-semibold text-lg">
+                      {isSales ? "Assigned Leads" : "Leads Created by User"}
+                    </h2>
+                    {/* Badge khusus untuk Admin/Non-Sales agar tahu ini riwayat input */}
+                    {!isSales && (
+                      <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                        Input History
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-[400px] overflow-y-auto">
+                    {leadsToDisplay.length > 0 ? (
+                      <ul className="space-y-3">
+                        {leadsToDisplay.map((lead: any) => (
+                          <li
+                            key={lead.id}
+                            className="bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors shadow-sm"
+                          >
+                            {/* Row 1: Judul & Value */}
+                            <div className="flex justify-between items-start mb-2">
+                              <div className="flex-1 min-w-0 pr-4">
+                                <p className="text-sm font-bold text-gray-900 truncate">
+                                  {lead.title}
+                                </p>
+                                <p className="text-xs text-gray-500 truncate">
+                                  {lead.company || "No Company"}
+                                </p>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <p className="text-sm font-semibold text-green-600">
+                                  {new Intl.NumberFormat("id-ID", {
+                                    style: "currency",
+                                    currency: "IDR",
+                                    maximumFractionDigits: 0,
+                                  }).format(lead.value || 0)}
+                                </p>
+                                <p className="text-[10px] text-gray-400">
+                                  Est. Value
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="h-px bg-gray-100 my-2" />
+
+                            {/* Row 2: Status & Handled By */}
+                            <div className="flex items-center justify-between">
+                              <Badge
+                                className={`text-xs ${
+                                  lead.status === "WON"
+                                    ? "bg-green-100 text-green-700 hover:bg-green-200"
+                                    : lead.status === "LOST"
+                                    ? "bg-red-100 text-red-700 hover:bg-red-200"
+                                    : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                                }`}
+                              >
+                                {lead.status.replace("_", " ")}
+                              </Badge>
+
+                              {/* Bagian Handled By - Muncul untuk Sales & Admin */}
+                              <div className="flex items-center gap-2">
+                                <span className="text-[10px] text-gray-400">
+                                  Handled by:
+                                </span>
+                                {lead.assignedUsers &&
+                                lead.assignedUsers.length > 0 ? (
+                                  <div className="flex -space-x-2">
+                                    {lead.assignedUsers.map(
+                                      (user: any, idx: number) => (
+                                        <Avatar
+                                          key={idx}
+                                          className="w-6 h-6 border-2 border-white"
+                                        >
+                                          <AvatarImage
+                                            src={user.avatar || undefined}
+                                          />
+                                          <AvatarFallback className="text-[9px] bg-gray-900 text-white font-medium">
+                                            {user.name.charAt(0).toUpperCase()}
+                                          </AvatarFallback>
+                                        </Avatar>
+                                      )
+                                    )}
+                                  </div>
+                                ) : (
+                                  <Badge
+                                    variant="outline"
+                                    className="text-[10px] h-5 px-1.5"
+                                  >
+                                    Unassigned
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="text-center py-12">
+                        <p className="text-sm text-gray-400">
+                          {isSales
+                            ? "No leads assigned yet."
+                            : "No leads created by this user."}
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
-
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-[400px] overflow-y-auto">
-                  {leadsToDisplay.length > 0 ? (
-                    <ul className="space-y-3">
-                      {leadsToDisplay.map((lead: any) => (
-                        <li
-                          key={lead.id}
-                          className="bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors shadow-sm"
-                        >
-                          {/* Row 1: Judul & Value */}
-                          <div className="flex justify-between items-start mb-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <p className="text-sm font-bold text-gray-900 truncate">
-                                {lead.title}
-                              </p>
-                              <p className="text-xs text-gray-500 truncate">
-                                {lead.company || "No Company"}
-                              </p>
-                            </div>
-                            <div className="text-right flex-shrink-0">
-                              <p className="text-sm font-semibold text-green-600">
-                                {new Intl.NumberFormat("id-ID", {
-                                  style: "currency",
-                                  currency: "IDR",
-                                  maximumFractionDigits: 0,
-                                }).format(lead.value || 0)}
-                              </p>
-                              <p className="text-[10px] text-gray-400">
-                                Est. Value
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="h-px bg-gray-100 my-2" />
-
-                          {/* Row 2: Status & Handled By */}
-                          <div className="flex items-center justify-between">
-                            <Badge
-                              className={`text-xs ${
-                                lead.status === "WON"
-                                  ? "bg-green-100 text-green-700 hover:bg-green-200"
-                                  : lead.status === "LOST"
-                                  ? "bg-red-100 text-red-700 hover:bg-red-200"
-                                  : "bg-blue-50 text-blue-700 hover:bg-blue-100"
-                              }`}
-                            >
-                              {lead.status.replace("_", " ")}
-                            </Badge>
-
-                            {/* Bagian Handled By - Muncul untuk Sales & Admin */}
-                            <div className="flex items-center gap-2">
-                              <span className="text-[10px] text-gray-400">
-                                Handled by:
-                              </span>
-                              {lead.assignedUsers &&
-                              lead.assignedUsers.length > 0 ? (
-                                <div className="flex -space-x-2">
-                                  {lead.assignedUsers.map(
-                                    (user: any, idx: number) => (
-                                      <div
-                                        key={idx}
-                                        className="h-6 w-6 rounded-full bg-blue-100 border-2 border-white flex items-center justify-center text-[9px] font-bold text-blue-600"
-                                        title={user.name}
-                                      >
-                                        {user.name
-                                          ? user.name.charAt(0).toUpperCase()
-                                          : "?"}
-                                      </div>
-                                    )
-                                  )}
-                                </div>
-                              ) : (
-                                <Badge
-                                  variant="destructive"
-                                  className="text-[10px] h-5 px-1.5"
-                                >
-                                  Unassigned
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="text-center py-12">
-                      <p className="text-sm text-gray-400">
-                        {isSales
-                          ? "No leads assigned yet."
-                          : "No leads created by this user."}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </TabsContent>
+              </TabsContent>
 
               {/* Performance Tab */}
               <TabsContent value="performance" className="p-6">
@@ -449,7 +450,8 @@ export default function TeamDetailPage({
                     {/* Opsional: Tambahkan keterangan kecil */}
                     {!isSales && (
                       <p className="text-sm text-gray-500 mb-4">
-                        Performance analysis based on leads inputted by this user.
+                        Performance analysis based on leads inputted by this
+                        user.
                       </p>
                     )}
                   </div>
@@ -520,11 +522,7 @@ export default function TeamDetailPage({
                       return dataPoint;
                     });
 
-                    const ValueTooltip = ({
-                      active,
-                      payload,
-                      label,
-                    }: any) => {
+                    const ValueTooltip = ({ active, payload, label }: any) => {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-white p-3 border border-gray-100 shadow-lg rounded-lg text-xs z-50">
