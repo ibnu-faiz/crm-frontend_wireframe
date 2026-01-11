@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import puppeteer from 'puppeteer';
-import { generateInvoiceHTML } from '@/lib/invoice-template';
+// Pastikan path import ini sesuai dengan lokasi file Anda
+import { generateInvoiceHTML } from '@/lib/invoice-template'; 
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  // 👇 PERUBAHAN 1: Definisikan params sebagai Promise
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const invoiceId = params.id;
+    // 👇 PERUBAHAN 2: Wajib await params sebelum dipakai
+    const resolvedParams = await params;
+    const invoiceId = resolvedParams.id;
     
     // Ambil leadId dan token dari URL Query Params
     const { searchParams } = new URL(req.url);
@@ -22,7 +26,6 @@ export async function GET(
     }
 
     // 1. Fetch Data Invoice dari Backend (Server-to-Server)
-    // Kita gunakan token yang dikirim dari frontend untuk otentikasi ke Backend
     const res = await fetch(`${API_URL}/leads/${leadId}/invoices/${invoiceId}`, {
       method: 'GET',
       headers: {
@@ -54,25 +57,27 @@ export async function GET(
     // Cetak ke PDF
     const pdfBuffer = await page.pdf({
       format: 'A4',
-      printBackground: true, // Agar background warna tercetak
+      printBackground: true,
       margin: { top: '20px', right: '20px', bottom: '20px', left: '20px' }
     });
 
     await browser.close();
 
     // 4. Return PDF Stream ke Browser User
-    // Menggunakan 'as any' untuk menghindari error tipe BodyInit pada TypeScript
+    // Gunakan nama file dari invoiceData (misal: INV-2025-001) atau fallback ke ID
+    const filename = `Invoice-${invoiceData.title || invoiceData.content || invoiceId}.pdf`;
+
     return new NextResponse(pdfBuffer as any, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="Invoice-${invoiceData.content || 'document'}.pdf"`,
+        'Content-Disposition': `attachment; filename="${filename}"`,
       },
     });
 
   } catch (error) {
     console.error('PDF Generation Error:', error);
     return NextResponse.json(
-      { error: 'Failed to generate PDF. Make sure puppeteer is installed and backend is reachable.' }, 
+      { error: 'Failed to generate PDF. Make sure puppeteer is installed.' }, 
       { status: 500 }
     );
   }

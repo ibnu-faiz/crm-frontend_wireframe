@@ -3,6 +3,7 @@ import { LeadActivity } from "@/lib/types";
 export const generateInvoiceHTML = (invoice: LeadActivity) => {
   const meta = invoice.meta || {};
   const items = meta.items || [];
+  const invoiceNumber = invoice.title || invoice.content || '-';
   
   // Helpers
   const formatCurrency = (amount: number) => {
@@ -29,7 +30,7 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
     <html>
     <head>
       <meta charset="utf-8" />
-      <title>Download ${invoice.content}</title>
+      <title>Download ${invoiceNumber}</title>
       <style>
         /* RESET & BASE */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -193,7 +194,7 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
         <div class="header">
           <div>
             <h1 class="font-bold text-[#000000]">Invoice</h1>
-            <p class="text-gray-600 font-medium">${invoice.content}</p>
+            <p class="text-gray-600 font-medium">${invoiceNumber}</p>
           </div>
           <div class="text-right">
             <h2 class="font-extrabold text-[#1f2937]">CRM cmlabs</h2>
