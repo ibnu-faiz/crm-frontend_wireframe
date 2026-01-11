@@ -81,9 +81,11 @@ const formatMeetingDate = (startStr: string, endStr?: string) => {
 };
 
 const getInitials = (name: string) => {
-  if (!name) return "??";
+  if (!name) return "";
   return name
+    .trim()
     .split(" ")
+    .slice(0, 2)
     .map((n) => n[0])
     .join("")
     .toUpperCase();
@@ -94,27 +96,6 @@ export default function ActivityTimelineView({
   error,
   teamMembers = [],
 }: ActivityTimelineViewProps) {
-  
-  // --- HELPER UNTUK MENDAPATKAN DETAIL USER ---
-  const getAttendeeDetails = (attendeesInput: any) => {
-    if (!attendeesInput) return [];
-
-    // Pastikan jadi array
-    const ids = Array.isArray(attendeesInput)
-      ? attendeesInput
-      : [attendeesInput];
-
-    // Map ID ke User Object
-    return ids.map((idOrName: string) => {
-      // Cari di teamMembers
-      const user = teamMembers.find((u) => u.id === idOrName);
-      // Jika tidak ketemu, tandai sebagai unknown agar tidak menampilkan ID sebagai nama
-      return (
-        user || { id: idOrName, name: idOrName, avatar: null, isUnknown: true }
-      );
-    });
-  };
-
   if (error) {
     return <div className="text-red-500 p-4">Failed to load activity</div>;
   }
@@ -126,9 +107,6 @@ export default function ActivityTimelineView({
           <Activity className="w-6 h-6 text-gray-400" />
         </div>
         <p className="text-gray-900 font-medium">No activity logged yet</p>
-        <p className="text-sm text-gray-500 mt-1 max-w-xs">
-          Activity logs will appear here.
-        </p>
       </div>
     );
   }
@@ -138,83 +116,110 @@ export default function ActivityTimelineView({
 
     switch (activity.type) {
       case ActivityType.MEETING:
-        // Ambil objek user berdasarkan ID yang ada di meta.attendees
-        const attendeesObjects = getAttendeeDetails(meta.attendees);
+        let rawAttendees =
+          (activity as any).attendees ||
+          (activity as any).assignedUsers ||
+          meta.attendees ||
+          [];
+
+        // 2. NORMALISASI & LOOKUP (PENCARIAN NAMA)
+        const attendees = Array.isArray(rawAttendees)
+          ? rawAttendees.map((item: any) => {
+              // KASUS A: Backend kirim String ID ("2e72...")
+              if (typeof item === "string") {
+                // Cari detail user di teamMembers
+                const foundUser = teamMembers.find((t) => t.id === item);
+                if (foundUser) {
+                  return foundUser; // Ketemu! Pakai data lengkapnya
+                }
+                // Tidak ketemu (mungkin user sudah dihapus)
+                return { id: item, name: "Unknown", avatar: null };
+              }
+
+              // KASUS B: Backend kirim Object ({id, name, avatar})
+              // Tetap kita cek kalau namanya null/kosong
+              return {
+                id: item.id,
+                name: item.name || "Unknown",
+                avatar: item.avatar || null,
+              };
+            })
+          : [];
 
         return (
           <div className="mt-3 bg-gray-50 p-3 rounded-md text-sm space-y-3 border border-gray-100">
+            {/* Waktu */}
             <div className="flex items-center gap-2 text-gray-700">
               <Clock className="w-4 h-4 text-blue-500" />
               <span className="font-medium">
-                {formatMeetingDate(meta.startTime, meta.endTime)}
+                {formatMeetingDate(activity.scheduledAt || meta.startTime)}
               </span>
             </div>
 
+            {/* Lokasi */}
             <div className="flex items-center gap-2 text-gray-700">
               <MapPin className="w-4 h-4 text-red-500" />
               <span className="font-medium">
-                {/* Tampilkan Lokasi, atau 'Online', atau 'Location not set' */}
-                {meta.location ||
+                {activity.location ||
+                  meta.location ||
                   (meta.linkMeeting ? "Online" : "Location not set")}
-
-                {/* Tombol Link */}
                 {meta.linkMeeting && (
                   <a
                     href={meta.linkMeeting}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-500 underline ml-1 hover:text-blue-700"
+                    className="text-blue-500 underline ml-1"
                   >
-                    (Link Meeting)
+                    (Link)
                   </a>
                 )}
               </span>
             </div>
 
-            {/* Tampilkan Attendees (Avatar Stack) */}
-            {attendeesObjects.length > 0 && (
+            {/* TAMPILAN ATTENDEES (FIXED) */}
+            {attendees.length > 0 ? (
               <div className="flex items-start gap-3">
                 <Users className="w-4 h-4 text-green-500 mt-0.5" />
-                <div>
-                  <div
-                    className="flex -space-x-2 overflow-hidden"
-                    data-no-navigate
-                  >
-                    {attendeesObjects.map((user: any, idx: number) =>
-                      idx < 3 ? (
-                        <Avatar
-                          key={user.id || idx}
-                          className="w-6 h-6 border-2 border-white"
-                        >
-                          <AvatarImage src={user.avatar || undefined} />
-                          <AvatarFallback className="text-[9px] bg-gray-900 text-white font-medium">
-                            {user.isUnknown
-                              ? "?"
-                              : user.name
-                              ? user.name.charAt(0).toUpperCase()
-                              : "?"}
-                          </AvatarFallback>
-                        </Avatar>
-                      ) : null
-                    )}
+                <div className="flex -space-x-2 overflow-hidden items-center">
+                  {attendees.map((user: any, idx: number) =>
+                    idx < 5 ? (
+                      <Avatar
+                        key={user.id || idx}
+                        className="w-6 h-6 border-1 border-white ring-1 ring-gray-100 bg-gray-200"
+                      >
+                        <AvatarImage src={user.avatar} />
+                        <AvatarFallback className="bg-gray-700 text-white flex items-center justify-center text-[9px]">
+                          {getInitials(user.name) || (
+                            <Users className="w-3 h-3 text-gray-300" />
+                          )}
+                        </AvatarFallback>
+                      </Avatar>
+                    ) : null
+                  )}
 
-                    {attendeesObjects.length > 3 && (
-                      <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white text-[9px] text-gray-600 font-medium z-10">
-                        +{attendeesObjects.length - 3}
-                      </div>
-                    )}
-                  </div>
+                  {attendees.length > 5 && (
+                    <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white text-[9px] text-gray-600 font-medium z-10">
+                      +{attendees.length - 5}
+                    </div>
+                  )}
                 </div>
               </div>
+            ) : (
+              // 👇 PERBAIKAN DI SINI (Disamakan strukturnya) 👇
+              <div className="flex items-center gap-2 text-gray-700">
+                {/* Icon disamakan ukurannya (w-4 h-4) dan margin-top (mt-0.5) dengan yang atas */}
+                <Users className="w-4 h-4 text-green-500" />
+
+                {/* Teks sejajar dengan avatar */}
+                <span className="font-medium">
+                  All Team
+                </span>
+              </div>
             )}
-            {meta.description && (
+            {/* Deskripsi */}
+            {(activity.description || meta.description) && (
               <p className="text-gray-600 mt-1 border-t border-gray-200 pt-2 font-medium">
-                Description: {meta.description}
-              </p>
-            )}
-            {meta.outcome && (
-              <p className="text-gray-600 pt-1 font-medium">
-                Outcome: {meta.outcome}
+                {activity.description || meta.description}
               </p>
             )}
           </div>
@@ -364,9 +369,10 @@ export default function ActivityTimelineView({
 
         // --- TENTUKAN JUDUL (Title atau Fallback) ---
         let displayTitle = activity.title || activity.content || "Activity Log";
-        
+
         if (activity.type === ActivityType.NOTE) displayTitle = "Note Added";
-        if (activity.type === ActivityType.INVOICE) displayTitle = "Invoice Created";
+        if (activity.type === ActivityType.INVOICE)
+          displayTitle = "Invoice Created";
 
         return (
           <div key={activity.id} className="relative flex gap-4">
@@ -399,6 +405,9 @@ export default function ActivityTimelineView({
                       {activity.createdBy?.name || "User"}
                     </span>
                     <Avatar className="w-6 h-6">
+                      <AvatarImage
+                        src={activity.createdBy?.avatar || undefined}
+                      />
                       <AvatarFallback className="bg-gray-900 text-white text-[10px]">
                         {getInitials(activity.createdBy?.name || "")}
                       </AvatarFallback>

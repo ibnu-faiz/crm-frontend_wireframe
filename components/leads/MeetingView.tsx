@@ -131,8 +131,22 @@ export default function MeetingView({
             const link = meta.linkMeeting;
             const description = meta.description;
             const outcome = meta.outcome;
-            const attendees = meta.attendees || [];
-            const attendeeNames = getAttendeeNames(attendees);
+
+            let attendeeNames = "-";
+            const participants = (meeting as any).attendees; // Cast 'any' karena type mungkin belum update
+
+            if (
+              participants &&
+              Array.isArray(participants) &&
+              participants.length > 0
+            ) {
+              // A. Cara Baru (Backend sudah kirim nama)
+              attendeeNames = participants.map((u: any) => u.name).join(", ");
+            } else {
+              // B. Cara Lama (Fallback ke meta ID + salesTeam lookup)
+              const legacyIds = meta.attendees || [];
+              attendeeNames = getAttendeeNames(legacyIds);
+            }
 
             // Cek apakah item ini yang harus di-highlight
             const isHighlighted = highlightId === meeting.id;
@@ -165,9 +179,7 @@ export default function MeetingView({
                           <h4 className="font-semibold text-gray-900 flex items-center gap-2">
                             {title}
                             {isHighlighted && (
-                              <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold animate-pulse">
-                              
-                              </span>
+                              <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold animate-pulse"></span>
                             )}
                           </h4>
                           <p className="text-sm text-gray-500">
@@ -246,13 +258,35 @@ export default function MeetingView({
                           </p>
                         </div>
                       </div>
-                      {/* Siapa */}
+                      {/* Siapa (Attendees) */}
                       <div className="flex items-start gap-3">
                         <Users className="w-5 h-5 text-gray-500 mt-1" />
                         <div>
                           <p className="text-sm font-medium">Attendees</p>
                           <p className="text-sm text-gray-600">
-                            {attendeeNames}
+                            {(() => {
+                              // 1. Ambil data peserta (Schema Baru atau Lama)
+                              const participants =
+                                (meeting as any).attendees ||
+                                meta.attendees ||
+                                [];
+
+                              // 2. LOGIC: Jika ada isinya tampilkan nama, jika kosong "All Team"
+                              if (participants.length > 0) {
+                                // Cek apakah datanya Object (Baru) atau String ID (Lama)
+                                return participants
+                                  .map((p: any) => {
+                                    // Jika object, ambil .name. Jika string ID, biarkan ID (atau "Unknown")
+                                    return typeof p === "object"
+                                      ? p.name || "Unknown"
+                                      : "Unknown User";
+                                  })
+                                  .join(", ");
+                              } else {
+                                // 3. OPSI KOSONG = ALL TEAM
+                                return "All Team";
+                              }
+                            })()}
                           </p>
                         </div>
                       </div>

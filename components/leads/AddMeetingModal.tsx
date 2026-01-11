@@ -53,10 +53,10 @@ const formatToDateInput = (isoString?: string) => {
 
 // Mengambil HH:MM dari ISO String (dalam zona waktu LOKAL)
 const formatToTimeInput = (isoString?: string) => {
-  if (!isoString) return "09:00"; 
+  if (!isoString) return "09:00";
   const date = new Date(isoString);
   date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-  return date.toISOString().slice(11, 16); 
+  return date.toISOString().slice(11, 16);
 };
 // ---
 
@@ -72,11 +72,11 @@ export default function AddMeetingModal({
   // --- State ---
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [date, setDate] = useState(""); 
-  const [startTime, setStartTime] = useState("09:00"); 
-  const [endTime, setEndTime] = useState("10:00"); 
+  const [date, setDate] = useState("");
+  const [startTime, setStartTime] = useState("09:00");
+  const [endTime, setEndTime] = useState("10:00");
   const [timezone, setTimezone] = useState("Asia/Jakarta");
-  const [attendees, setAttendees] = useState<string[]>([]); 
+  const [attendees, setAttendees] = useState<string[]>([]);
   const [location, setLocation] = useState("");
   const [linkMeeting, setLinkMeeting] = useState("");
   const [reminder, setReminder] = useState("15min");
@@ -105,22 +105,28 @@ export default function AddMeetingModal({
         try {
           const data = (await fetcher(
             `${API_URL}/leads/${leadId}/meetings/${meetingId}`
-          )) as LeadActivity;
+          )) as any;
 
           const meta = data.meta || {};
-          
+
           // --- FIX 1: Ambil Title dari schema baru ---
           setTitle(data.title || data.content || "");
-          
+
           setDescription(meta.description || "");
-          
+
           // Fallback waktu: scheduledAt (baru) atau meta.startTime (lama)
           const timeSource = data.scheduledAt || meta.startTime;
-          
+
+          if (data.attendees && Array.isArray(data.attendees)) {
+            setAttendees(data.attendees.map((user: any) => user.id));
+          } else {
+            // Fallback ke meta (cara lama)
+            setAttendees(meta.attendees || []);
+          }
           setDate(formatToDateInput(timeSource));
           setStartTime(formatToTimeInput(timeSource));
           setEndTime(formatToTimeInput(meta.endTime));
-          
+
           setTimezone(meta.timezone || "Asia/Jakarta");
           setAttendees(meta.attendees || []);
           setLocation(meta.location || "");
@@ -137,7 +143,7 @@ export default function AddMeetingModal({
         // Reset form jika mode create
         setTitle("");
         setDescription("");
-        setDate(new Date().toISOString().split("T")[0]); 
+        setDate(new Date().toISOString().split("T")[0]);
         setStartTime("09:00");
         setEndTime("10:00");
         setTimezone("Asia/Jakarta");
@@ -158,7 +164,7 @@ export default function AddMeetingModal({
     setError("");
 
     const token = localStorage.getItem("token");
-    
+
     // Kalkulasi Waktu
     const finalStartTime = combineDateTime(date, startTime);
     const finalEndTime = combineDateTime(date, endTime);
@@ -166,22 +172,24 @@ export default function AddMeetingModal({
     // Siapkan body untuk API
     const body = {
       type: ActivityType.MEETING,
-      
+
       // --- FIX 2: Payload Schema Baru ---
-      title: title,         // Masuk ke kolom 'title'
+      title: title, // Masuk ke kolom 'title'
       description: description, // Masuk ke kolom 'description'
       scheduledAt: finalStartTime, // Masuk ke kolom 'scheduledAt' (PENTING BUAT KALENDER)
-      location: location,   // Masuk ke kolom 'location'
-      
+      location: location, // Masuk ke kolom 'location'
+
       // Legacy Fallback
-      content: title, 
+      content: title,
+
+      attendees: attendees,
 
       meta: {
         description,
         startTime: finalStartTime,
         endTime: finalEndTime,
         timezone,
-        attendees,
+        attendees, // Biarkan tetap di sini juga tidak apa-apa (untuk data cadangan/legacy)
         location,
         linkMeeting,
         reminder,
@@ -215,8 +223,8 @@ export default function AddMeetingModal({
           ? "Meeting successfully updated"
           : "Meeting successfully created"
       );
-      onMeetingAdded(); 
-      onOpenChange(false); 
+      onMeetingAdded();
+      onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "There is an error");
       toast.error(err instanceof Error ? err.message : "There is an error");
@@ -289,7 +297,7 @@ export default function AddMeetingModal({
                       ? "Failed to load team"
                       : !salesTeam
                       ? "Loading team..."
-                      : "Choose team..."
+                      : "Leave empty if all team"
                   }
                   className="w-full"
                   disabled={loading || !!teamError || !salesTeam}

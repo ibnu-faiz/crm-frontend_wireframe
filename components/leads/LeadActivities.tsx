@@ -147,7 +147,6 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/invoices`, fetcher);
   const {
     data: salesTeam,
-    error: salesTeamError,
     isLoading: salesTeamLoading,
   } = useSWR<TeamMember[]>(`${API_URL}/sales`, fetcher);
 
@@ -334,45 +333,79 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
     }
   };
 
-  const handleUpdateCall = async (callId: string, updateData: any) => {
-    if (!calls) return;
+  // LeadActivities.tsx
 
-    const call = calls.find((c) => c.id === callId);
-    if (!call) return;
+const handleUpdateCall = async (callId: string, updateData: any) => {
+  if (!calls) return;
 
-    const newMeta = { ...call.meta, ...updateData };
+  const call = calls.find((c) => c.id === callId);
+  if (!call) return;
 
-    mutateCalls(
-      calls.map((c) => (c.id === callId ? { ...c, meta: newMeta } : c)),
-      false
-    );
+  // 1. GABUNGKAN DATA LAMA + BARU
+  // Di sini kita pastikan data yang dikirim selengkap Modal
+  const currentMeta = call.meta || {};
+  const newMeta = { ...currentMeta, ...updateData };
+
+  // --- OPTIMISTIC UPDATE UI (Supaya cepat) ---
+  mutateCalls(
+    calls.map((c) => (c.id === callId ? { ...c, meta: newMeta } : c)),
+    false
+  );
+  if (activities) {
     mutateActivities(
-      activities?.map((a) => (a.id === callId ? { ...a, meta: newMeta } : a)),
-      false
+       activities.map((a) => (a.id === callId ? { ...a, meta: newMeta } : a)),
+       false
     );
+  }
 
-    try {
-      const token = localStorage.getItem("token");
-      const res = await fetch(`${API_URL}/leads/${leadId}/calls/${callId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ content: call.content, meta: newMeta }),
-      });
+  try {
+    const token = localStorage.getItem("token");
+    
+    // GANTI URL KE ENDPOINT ACTIVITY (YANG SAMA DENGAN MODAL)
+    // Modal pakai: `${API_URL}/leads/${leadId}/calls/${callId}` (Jika edit)
+    // TAPI TADI ANDA BILANG URL ITU MUNGKIN SALAH?
+    // Mari kita pakai URL yang SAMA PERSIS dengan di Modal Edit Mode:
+    const endpoint = `${API_URL}/leads/${leadId}/calls/${callId}`;
 
-      if (!res.ok) throw new Error("Failed to update server");
+    // --- BENTUK PAYLOAD SUPAYA MIRIP MODAL ---
+    const payload = {
+      // Field wajib yang mungkin dicek backend
+      type: call.type, 
+      title: call.title || call.content,
+      content: call.content || call.title,
+      description: call.description, 
+      scheduledAt: call.scheduledAt, 
+      
+      // Meta yang sudah diupdate
+      meta: newMeta
+    };
 
-      toast.success("Call updated");
-      mutateCalls();
-      mutateActivities();
-    } catch (err) {
-      toast.error("Failed to update call");
-      mutateCalls();
-      mutateActivities();
+    const res = await fetch(endpoint, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+       // Debugging error agar jelas
+       const text = await res.text();
+       console.error("Server Error:", text);
+       throw new Error("Server rejected update");
     }
-  };
+
+    toast.success("Call updated");
+    mutateCalls();     // Refresh data asli dari server
+    mutateActivities();
+  } catch (err) {
+    console.error("Update failed:", err);
+    toast.error("Failed to update call");
+    mutateCalls();      // Rollback jika gagal
+    mutateActivities();
+  }
+};
 
   const handleUpdateInvoiceStatus = async (
     invoiceId: string,
@@ -595,6 +628,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
           <ActivityTimelineView
             activities={getFilteredData(activities)}
             error={activitiesError}
+            teamMembers={salesTeam}
           />
         );
     }
