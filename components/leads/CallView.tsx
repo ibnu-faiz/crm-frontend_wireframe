@@ -203,11 +203,12 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                         <div className="grid gap-1.5">
                           <Label>Status</Label>
                           <Select
-                            value={callStatus}
-                            onValueChange={(newStatus) => {
-                              onUpdateCall(call.id, { callStatus: newStatus });
-                            }}
-                          >
+                        value={callStatus}
+                        onValueChange={(newStatus) => {
+                          const updatedMeta = { ...meta, callStatus: newStatus };
+                          onUpdateCall(call.id, updatedMeta); 
+                        }}
+                      >
                             <SelectTrigger>
                               <SelectValue placeholder="Set status..." />
                             </SelectTrigger>
@@ -222,11 +223,12 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                         <div className="grid gap-1.5">
                           <Label>Result</Label>
                           <Select
-                            value={callResult}
-                            onValueChange={(newResult) => {
-                              onUpdateCall(call.id, { callResult: newResult });
-                            }}
-                          >
+                        value={callResult}
+                        onValueChange={(newResult) => {
+                          const updatedMeta = { ...meta, callResult: newResult };
+                          onUpdateCall(call.id, updatedMeta);
+                        }}
+                      >
                             <SelectTrigger>
                               <SelectValue placeholder="Set result..." />
                             </SelectTrigger>
