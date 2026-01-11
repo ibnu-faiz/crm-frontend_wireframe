@@ -179,14 +179,13 @@ export default function RegisterPage() {
 
                 <select
                   name="role"
-                  value={formData.role}
+                  value={formData.  role}
                   onChange={handleInputChange}
                   className="w-full px-6 py-3 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-gray-800 appearance-none cursor-pointer"
                   required
                 >
                   <option value="viewer">Viewer</option>
                   <option value="sales">Sales</option>
-                  <option value="admin">Admin</option>
                 </select>
             </div>
             
