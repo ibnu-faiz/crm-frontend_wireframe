@@ -4,34 +4,54 @@ import { Card } from "@/components/ui/card";
 // 1. SKELETON FOR KANBAN COLUMN (GRID VIEW)
 export function KanbanColumnSkeleton() {
   return (
-    <div className="flex-shrink-0 w-80 flex flex-col h-full bg-gray-100/50 rounded-xl p-3 border border-gray-200">
-      {/* Header Column */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-           <Skeleton className="h-4 w-4 rounded-full" /> {/* Dot Indicator */}
-           <Skeleton className="h-5 w-24" /> {/* Status Title */}
-           <Skeleton className="h-5 w-8 rounded-full" /> {/* Count Badge */}
+    <div className="flex-shrink-0 w-80 flex flex-col gap-4">
+      {/* 1. HEADER SKELETON */}
+      {/* Mengikuti style header kanban: bg-white rounded-xl border shadow-sm */}
+      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
+        <div className="flex flex-col gap-2">
+           <Skeleton className="h-5 w-24" /> {/* Title (misal: Lead In) */}
+           <Skeleton className="h-3 w-32" /> {/* Subtitle (IDR... • Leads) */}
         </div>
-        <Skeleton className="h-8 w-8 rounded-md" /> {/* Button Option */}
+        
+        {/* Icon Plus Bulat di kanan */}
+        <Skeleton className="h-8 w-8 rounded-full" />
       </div>
 
-      {/* Cards inside Column */}
-      <div className="space-y-3 flex-1 overflow-hidden">
+      {/* 2. CARDS CONTAINER */}
+      <div className="flex-1 flex flex-col space-y-3">
         {[1, 2, 3].map((i) => (
-          <Card key={i} className="p-4 space-y-3 bg-white shadow-sm border-gray-200">
-            <div className="flex justify-between items-start">
-               <div className="space-y-2 w-full">
-                  <Skeleton className="h-4 w-16" /> {/* Badge Priority */}
-                  <Skeleton className="h-5 w-3/4" /> {/* Title */}
-                  <Skeleton className="h-3 w-1/2" /> {/* Company */}
+          <div key={i} className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm space-y-3">
+            
+            {/* Header Card: Title & Company */}
+            <div className="space-y-1.5">
+               <Skeleton className="h-5 w-3/4 rounded-md" /> {/* Lead Title */}
+               <Skeleton className="h-3 w-1/2" /> {/* Company Name */}
+            </div>
+
+            {/* Value (Besar) */}
+            <Skeleton className="h-6 w-28 rounded-md" />
+
+            {/* Tags (Priority & Client) */}
+            <div className="flex items-center gap-2">
+               <Skeleton className="h-5 w-20 rounded-full" />
+               <Skeleton className="h-5 w-16 rounded-full" />
+            </div>
+
+            {/* Footer: Date & Avatar */}
+            <div className="pt-3 border-t border-gray-100 flex items-center justify-between mt-auto">
+               <div className="flex items-center gap-2">
+                  <Skeleton className="h-3 w-3 rounded-full" /> {/* Icon Date */}
+                  <Skeleton className="h-3 w-16" /> {/* Text Date */}
                </div>
-               <Skeleton className="h-8 w-8 rounded-full" /> {/* Avatar */}
+               
+               {/* Avatar Group */}
+               <div className="flex -space-x-2">
+                  <Skeleton className="h-6 w-6 rounded-full border-2 border-white bg-gray-200" />
+                  <Skeleton className="h-6 w-6 rounded-full border-2 border-white bg-gray-200" />
+               </div>
             </div>
-            <div className="pt-2 border-t flex justify-between items-center">
-               <Skeleton className="h-4 w-20" /> {/* Value */}
-               <Skeleton className="h-4 w-16" /> {/* Date */}
-            </div>
-          </Card>
+
+          </div>
         ))}
       </div>
     </div>
@@ -40,33 +60,86 @@ export function KanbanColumnSkeleton() {
 
 // 2. SKELETON FOR LIST VIEW (TABLE ROWS)
 export function LeadsListSkeleton() {
+  // Kita render 3 blok stage sebagai simulasi (misal: Lead In, Contact Made, Need ID)
   return (
-    <div className="w-full bg-white rounded-lg border shadow-sm overflow-hidden">
-      {/* Table Header */}
-      <div className="flex items-center px-6 py-3 border-b bg-gray-50 gap-4">
-        <Skeleton className="h-4 w-8" />   {/* Checkbox/No */}
-        <Skeleton className="h-4 w-32" />  {/* Lead Name */}
-        <Skeleton className="h-4 w-24" />  {/* Company */}
-        <Skeleton className="h-4 w-24" />  {/* Value */}
-        <Skeleton className="h-4 w-20" />  {/* Status */}
-        <Skeleton className="h-4 w-24 ml-auto" /> {/* Assignee */}
-      </div>
+    <div className="space-y-4 pb-20">
+      {[...Array(3)].map((_, stageIndex) => (
+        <div 
+          key={stageIndex} 
+          className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden"
+        >
+          {/* A. STAGE HEADER (Mirip 'Contact Made' di gambar) */}
+          <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white">
+            <div className="flex items-center gap-4">
+              {/* Indikator Warna Garis Vertikal (Biru/Ungu) */}
+              <Skeleton className="w-1.5 h-10 rounded-full" />
+              
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-5 w-32" /> {/* Judul Stage */}
+                <Skeleton className="h-3 w-40" /> {/* Info IDR & Leads */}
+              </div>
+            </div>
 
-      {/* Table Body Rows */}
-      {[...Array(8)].map((_, i) => (
-        <div key={i} className="flex items-center px-6 py-4 border-b gap-4">
-           <Skeleton className="h-4 w-8" />
-           <div className="space-y-1 w-32">
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-3 w-20" />
-           </div>
-           <Skeleton className="h-4 w-24" />
-           <Skeleton className="h-4 w-24" />
-           <Skeleton className="h-6 w-20 rounded-full" />
-           <div className="flex items-center -space-x-2 ml-auto">
-              <Skeleton className="h-8 w-8 rounded-full border-2 border-white" />
-              <Skeleton className="h-8 w-8 rounded-full border-2 border-white" />
-           </div>
+            {/* Tombol Plus & Chevron di Kanan */}
+            <div className="flex items-center gap-2">
+               <Skeleton className="h-5 w-20 rounded-full" /> {/* Pagination/Filter Badge */}
+               <Skeleton className="h-8 w-8 rounded-full" /> {/* Tombol Plus */}
+            </div>
+          </div>
+
+          {/* B. TABLE HEADER STRIP (Lead Details, Value, dll) */}
+          <div className="bg-gray-50/50 px-6 py-2 border-b border-gray-200">
+             <div className="grid grid-cols-12 gap-4">
+                <div className="col-span-4"><Skeleton className="h-3 w-20" /></div>
+                <div className="col-span-3"><Skeleton className="h-3 w-16" /></div>
+                <div className="col-span-2"><Skeleton className="h-3 w-20" /></div>
+                <div className="col-span-2"><Skeleton className="h-3 w-24" /></div>
+                <div className="col-span-1"><Skeleton className="h-3 w-10 ml-auto" /></div>
+             </div>
+          </div>
+
+          {/* C. ROW ITEMS (Isi Leads) */}
+          <div className="divide-y divide-gray-100">
+            {/* Render 2 baris lead per stage biar tidak terlalu panjang */}
+            {[...Array(2)].map((_, rowIndex) => (
+              <div key={rowIndex} className="grid grid-cols-12 gap-3 px-6 py-4 items-center">
+                 
+                 {/* 1. Lead Details (Judul + PT) */}
+                 <div className="col-span-4 flex flex-col gap-2">
+                    <Skeleton className="h-5 w-3/4 rounded-md" /> 
+                    <Skeleton className="h-3 w-1/2" /> 
+                 </div>
+
+                 {/* 2. Value */}
+                 <div className="col-span-3">
+                    <Skeleton className="h-5 w-24 rounded-md" />
+                 </div>
+
+                 {/* 3. Priority & Label */}
+                 <div className="col-span-2 flex flex-col gap-2 items-start">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                 </div>
+
+                 {/* 4. Dates & Team */}
+                 <div className="col-span-2 flex flex-col gap-2">
+                    <div className="flex items-center gap-2">
+                       <Skeleton className="h-3 w-3 rounded-full" />
+                       <Skeleton className="h-3 w-20" />
+                    </div>
+                    <div className="flex -space-x-2">
+                       <Skeleton className="h-6 w-6 rounded-full border-2 border-white bg-gray-200" />
+                       <Skeleton className="h-6 w-6 rounded-full border-2 border-white bg-gray-200" />
+                    </div>
+                 </div>
+
+                 {/* 5. Action */}
+                 <div className="col-span-1 flex justify-end">
+                    <Skeleton className="h-8 w-8 rounded-full" />
+                 </div>
+              </div>
+            ))}
+          </div>
         </div>
       ))}
     </div>
@@ -82,11 +155,10 @@ export function LeadsLoadingState({ viewMode }: { viewMode: "grid" | "list" }) {
 
   // Grid Mode: Show 4 Kanban Columns side by side
   return (
-    <div className="flex gap-4 h-full overflow-hidden px-6">
-      <KanbanColumnSkeleton />
-      <KanbanColumnSkeleton />
-      <KanbanColumnSkeleton />
-      <KanbanColumnSkeleton />
+    <div className="flex gap-4 overflow-x-auto pb-4">
+      {[...Array(4)].map((_, i) => (
+        <KanbanColumnSkeleton key={i} />
+      ))}
     </div>
   );
 }

@@ -210,7 +210,7 @@ export default function LeadsKanban({
                             })}
                       </span>
                       <button
-                    type="button"
+                        type="button"
                         className="flex items-center justify-center h-5 w-5 rounded-full border  bg-white text-gray-600 transition-all hover:bg-gray-50 hover:border-gray-200 hover:text-gray-900 disabled:cursor-not-allowed"
                         onClick={() => changeMonth(1)}
                         disabled={historyDate > new Date()}
@@ -259,21 +259,23 @@ export default function LeadsKanban({
                     </div>
                   </>
                 ) : isDragOver ? (
-                  <div className="h-24 m-2 rounded-lg border-2 border-dashed border-blue-300 bg-blue-50/50 flex flex-col items-center justify-center text-blue-500 animate-in fade-in">
-                    <span className="font-bold text-sm mb-1">Drop here</span>
-                    <span className="text-xs opacity-80">
+                  <div className="h-30 m-2 rounded-lg border-2 border-dashed border-blue-300 bg-blue-50/50 flex flex-col items-center justify-center text-blue-500 animate-in fade-in">
+                    <span className="font-bold text-sm mb-1 animate-pulse">
+                      Drop here
+                    </span>
+                    <span className="text-xs opacity-90">
                       to move to {stage.title}
                     </span>
                   </div>
                 ) : (
                   <div className="py-6 flex items-center justify-center bg-gray-50/30">
-                    <p className="text-[12px] text-gray-400 italic">
+                    <p className="text-[12px] italic text-gray-600 font-medium px-4 text-center opacity-80">
                       {isCompletedStage && !hasActiveFilters
                         ? `No data in ${historyDate.toLocaleDateString(
                             "en-US",
                             { month: "long" }
                           )}`
-                        : "No leads found in this stage"}
+                        : "No leads in this stage yet"}
                     </p>
                   </div>
                 )}
@@ -388,7 +390,6 @@ export default function LeadsKanban({
                   </div>
                 )}
               </div>
-              <div className="h-4 bg-gradient-to-b from-gray-50/50 to-transparent -mb-4 pointer-events-none" />
             </div>
 
             {/* CARDS */}
@@ -412,29 +413,31 @@ export default function LeadsKanban({
                 ))
               ) : (
                 <div
-                  className={`flex flex-col items-center justify-center flex-1 min-h-[150px] text-xs border-2 border-dashed rounded-xl transition-colors
-                    ${
-                      isDragOver
-                        ? "border-blue-300 bg-blue-100/50 text-blue-600"
-                        : "border-gray-200 bg-gray-50/30 text-gray-400"
-                    }
-                  `}
+                  className={`flex flex-col items-center justify-start pt-10 flex-1 min-h-[150px] text-xs border-2 border-dashed rounded-xl transition-all duration-300
+    ${
+      isDragOver
+        ? "border-blue-400 bg-blue-100/60 text-blue-700 backdrop-blur-sm shadow-[0_0_15px_rgba(59,130,246,0.5)]"
+        : "border-white/40 bg-white/20 backdrop-blur-md text-gray-600 shadow-sm" // Style Kaca "Liquid"
+    }
+  `}
                 >
                   {isDragOver ? (
                     <>
-                      <span className="font-bold text-sm mb-1">Drop here</span>
-                      <span className="text-xs opacity-80">
+                      <span className="font-bold text-sm mb-1 animate-pulse">
+                        Drop here
+                      </span>
+                      <span className="text-xs opacity-90">
                         to move to {stage.title}
                       </span>
                     </>
                   ) : (
-                    <span className="text-[12px] italic text-gray-400">
+                    <span className="text-[12px] italic text-gray-600 font-medium px-4 text-center opacity-80">
                       {isCompletedStage && !hasActiveFilters
                         ? `No data in ${historyDate.toLocaleDateString(
                             "en-US",
                             { month: "long" }
                           )}`
-                        : "No leads found in this stage"}
+                        : "No leads in this stage yet"}
                     </span>
                   )}
                 </div>

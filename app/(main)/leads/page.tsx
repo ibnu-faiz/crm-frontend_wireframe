@@ -254,19 +254,11 @@ export default function LeadsPage() {
     localStorage.setItem("leadsViewMode", mode);
   };
 
-  if (!isViewInitialized) {
-    return (
-      <div className="h-[calc(100vh-65px)] flex items-center justify-center bg-gray-50/30">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-300" />
-      </div>
-    );
-  }
-
   return (
-    <div className="h-[calc(100vh-65px)] flex flex-col bg-gray-50/30 overflow-hidden relative">
+    <div className="h-[calc(100vh-65px)] flex flex-col bg-transparent overflow-hidden relative">
       <Toaster position="top-right" />
 
-      <div className="p-6 pb-0 flex-shrink-0 z-20 bg-gray-50/30">
+      <div className="p-6 pb-0 flex-shrink-0 z-20 bg-transparent">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold text-gray-900">
@@ -288,20 +280,21 @@ export default function LeadsPage() {
           </div>
           <div className="flex items-center gap-3">
             <Button
-              className="bg-gray-800 hover:bg-gray-700 gap-2"
+              variant="brand"
+              className="gap-2"
               onClick={() => setIsCreateModalOpen(true)}
             >
               <Plus className="w-4 h-4" /> Add Lead
             </Button>
             <Button
-              variant="outline"
+              variant="brand"
               className="gap-2"
               onClick={() => setIsReportOpen(true)}
             >
               <FileSpreadsheet className="w-4 h-4" /> Report
             </Button>
             <Button
-              variant="outline"
+              variant="brandOutline"
               className="gap-2"
               onClick={() => setIsAIChatOpen(!isAIChatOpen)}
             >
@@ -321,8 +314,8 @@ export default function LeadsPage() {
                 // Karena container h-9 (36px) dikurang padding 4px (total) = 32px, maka tombol akan pas full.
                 className={`w-10 h-8 flex items-center justify-center rounded-full transition-all ${
                   viewMode === "grid"
-                    ? "bg-gray-800 text-white shadow-md"
-                    : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+                    ? "bg-[#5A4FB5] text-white shadow-md"
+                    : "text-[#5A4FB5]  hover:bg-gray-100"
                 }`}
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -333,8 +326,8 @@ export default function LeadsPage() {
                 onClick={() => changeViewMode("list")}
                 className={`w-10 h-8 flex items-center justify-center rounded-full transition-all ${
                   viewMode === "list"
-                    ? "bg-gray-800 text-white shadow-md"
-                    : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+                    ? "bg-[#5A4FB5] text-white shadow-md"
+                    : "text-[#5A4FB5]  hover:bg-gray-100"
                 }`}
               >
                 <List className="w-4 h-4" />
@@ -343,7 +336,7 @@ export default function LeadsPage() {
 
             {/* ARCHIVE BUTTON */}
             <Button
-              variant="outline"
+              variant="brand"
               onClick={() => setShowArchived(!showArchived)}
               // 4. Tambahkan h-9 di sini untuk memastikan tingginya sama persis dengan container di sebelah
               className={`h-9 gap-2 ${
@@ -360,7 +353,7 @@ export default function LeadsPage() {
             <Popover>
               <PopoverTrigger asChild>
                 <Button
-                  variant="outline"
+                  variant="brand"
                   className={`h-9 gap-2 ${
                     selectedTimeFilters.length > 0 || showUnassignedOnly
                       ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
@@ -496,16 +489,16 @@ export default function LeadsPage() {
           {viewMode === "grid" && (
             <div className="flex items-center gap-2">
               <Button
-                variant="outline"
+                variant="brand"
                 onClick={() => scroll("left")}
-                className="p-2 hover:bg-gray-100 rounded-full active:bg-gray-200"
+                className="p-2 rounded-full"
               >
-                <ChevronLeft className="w-5 h-5 text-gray-600" />
+                <ChevronLeft className="w-5 h-5" />
               </Button>
 
-              <div className="w-64 h-2 bg-gray-200 rounded-full overflow-hidden relative">
+              <div className="w-64 h-2 bg-[#F0F2F5] rounded-full overflow-hidden relative">
                 <div
-                  className="absolute top-0 left-0 h-full bg-gray-800 rounded-full"
+                  className="absolute top-0 left-0 h-full bg-[#5A4FB5] rounded-full"
                   style={{
                     width: "20%",
                     left: `${scrollProgress * 0.8}%`,
@@ -516,10 +509,10 @@ export default function LeadsPage() {
 
               <Button
                 onClick={() => scroll("right")}
-                variant="outline"
-                className="p-2 hover:bg-gray-100 rounded-full active:bg-gray-200"
+                variant="brand"
+                className="p-2 rounded-full"
               >
-                <ChevronRight className="w-5 h-5 text-gray-600" />
+                <ChevronRight className="w-5 h-5" />
               </Button>
             </div>
           )}
@@ -534,25 +527,25 @@ export default function LeadsPage() {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        {loading ? (
-           <LeadsLoadingState viewMode={viewMode} />
+        {(loading || !isViewInitialized) ? (
+          <div className={`w-full h-full transition-opacity duration-200 ${!isViewInitialized ? 'opacity-0' : 'opacity-100'}`}>
+             <LeadsLoadingState viewMode={viewMode} />
+          </div>
         ) : (
-           <LeadsKanban
-             grouped={filteredGrouped}
-             hasActiveFilters={
-               selectedTimeFilters.length > 0 || showUnassignedOnly
-             }
-             stats={stats}
-             // loading={loading} // You can remove this prop from LeadsKanban now if it was only used for internal loading
-             onUpdateLead={updateLead}
-             onArchiveLead={handleArchiveLead}
-             viewMode={viewMode}
-           />
+          <LeadsKanban
+            grouped={filteredGrouped}
+            hasActiveFilters={
+              selectedTimeFilters.length > 0 || showUnassignedOnly
+            }
+            stats={stats}
+            onUpdateLead={updateLead}
+            onArchiveLead={handleArchiveLead}
+            viewMode={viewMode}
+          />
         )}
       </div>
 
-      {/* POSISI TERPISAH: Di luar scroll container, tapi di dalam div utama (relative) 
-          Agar 'absolute bottom-0' menempel di dasar layar */}
+     
       <LeadsDropZone
         isDragging={isDragging}
         dragOverZone={dragOverZone}

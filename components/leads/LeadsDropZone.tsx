@@ -16,12 +16,15 @@ export default function LeadsDropZone({
   onDrop
 }: LeadsDropZoneProps) {
   
-  // Jika tidak sedang drag, jangan render apapun agar tidak memakan tempat layout
   if (!isDragging) return null;
 
   return (
-   <div 
-      className="absolute bottom-0 left-0 w-full z-50 px-6 pb-6 pt-12 bg-gradient-to-t from-white via-white/95 to-transparent animate-in slide-in-from-bottom-10 fade-in duration-200"
+    <div 
+       // 👇 PERUBAHAN DISINI:
+       // Saya hapus 'bg-gradient-to-t from-white...'
+       // Sekarang background container ini 100% transparan.
+       // Padding 'pt-6' cukup untuk jarak, tidak perlu 'pt-12' karena tidak ada gradasi.
+       className="absolute bottom-0 left-0 w-full z-50 px-6 pb-6 pt-6 animate-in slide-in-from-bottom-10 fade-in duration-200"
     >
       <div className="w-full h-full grid grid-cols-3 gap-4 md:gap-6">
         
@@ -29,8 +32,8 @@ export default function LeadsDropZone({
         <div
           className={`border-2 border-dashed rounded-lg p-4 text-center transition-all ${
             dragOverZone === "delete"
-              ? "border-red-600 bg-red-100 scale-105"
-              : "border-gray-300 hover:border-gray-400"
+              ? "border-red-600 bg-red-100 scale-105 shadow-xl" // Shadow lebih tebal saat hover
+              : "border-gray-300 bg-white shadow-lg" // Solid Putih + Shadow agar kontras dengan background belakang
           }`}
           onDragOver={(e) => onDragOver(e, "delete")}
           onDragLeave={onDragLeave}
@@ -49,8 +52,8 @@ export default function LeadsDropZone({
         <div
           className={`border-2 border-dashed rounded-lg p-4 text-center transition-all ${
             dragOverZone === "won"
-              ? "border-green-600 bg-green-100 scale-105"
-              : "border-gray-300 hover:border-gray-400"
+              ? "border-green-600 bg-green-100 scale-105 shadow-xl"
+              : "border-gray-300 bg-white shadow-lg"
           }`}
           onDragOver={(e) => onDragOver(e, "won")}
           onDragLeave={onDragLeave}
@@ -69,8 +72,8 @@ export default function LeadsDropZone({
         <div
           className={`border-2 border-dashed rounded-lg p-4 text-center transition-all ${
             dragOverZone === "lost"
-              ? "border-orange-600 bg-orange-100 scale-105"
-              : "border-gray-300 hover:border-gray-400"
+              ? "border-orange-600 bg-orange-100 scale-105 shadow-xl"
+              : "border-gray-300 bg-white shadow-lg"
           }`}
           onDragOver={(e) => onDragOver(e, "lost")}
           onDragLeave={onDragLeave}
