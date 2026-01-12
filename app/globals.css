@@ -5,6 +5,15 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+
+    --background-image-brand-gradient: linear-gradient(
+    180deg, 
+    #FFFFFF 0%,   /* Start: Putih di paling atas */
+    #FFFFFF 5%,  /* Stop: Tetap Putih sampai 1/4 layar */
+    #A29CD8 100%  /* End: Selesai jadi Ungu di paling bawah */
+  );
+    --background-image-brand-gradient-dark: linear-gradient(180deg, #020617 0%, #2e1065 57.38%);
+  
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -118,7 +127,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
   }
 }
 

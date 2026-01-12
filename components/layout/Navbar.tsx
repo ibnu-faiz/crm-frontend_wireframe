@@ -97,7 +97,7 @@ export default function Navbar({
   const [isDarkMode, setIsDarkMode] = useState(false);
 
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-10 transition-all duration-300">
+    <header className="bg-transparent sticky top-0 z-10 transition-all duration-300 backdrop-blur-sm">
       <div className="flex items-center justify-between px-4 md:px-6 py-4">
         {/* === AREA KIRI === */}
         <div className="flex items-center gap-4">
@@ -166,7 +166,7 @@ export default function Navbar({
                         key={item.href}
                         href={item.href}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+                        className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 transition-colors"
                       >
                         <Icon className="w-5 h-5" />
                         <span>{item.label}</span>
