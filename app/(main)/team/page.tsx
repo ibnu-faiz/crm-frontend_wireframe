@@ -96,7 +96,8 @@ export default function TeamPage() {
             />
           </div>
           <Button 
-            className="bg-gray-800 hover:bg-gray-700 gap-2"
+            variant="brand"
+            className="gap-2"
             onClick={() => setIsAddModalOpen(true)}
           >
             <Plus className="w-4 h-4" />

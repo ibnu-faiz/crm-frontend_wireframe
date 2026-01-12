@@ -159,7 +159,7 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
             </span>
             <button
               onClick={handleViewDetails}
-              className="text-gray-600 hover:text-gray-900"
+              className="text-gray-600 hover:text-gray-900 hover:font-semibold"
             >
               View Details →
             </button>
