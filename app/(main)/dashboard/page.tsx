@@ -111,7 +111,7 @@ export default function DashboardPage() {
         {/* POPOVER FILTER */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" className={`gap-2 ${isCustomFilter ? '"bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800' : ''}`}>
+            <Button variant="brand" className={`gap-2 ${isCustomFilter ? '"bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800' : ''}`}>
               <Filter className="w-4 h-4" />
               <span>
                 {isGlobalAllTime ? 'All Time' : isDefaultView ? 'Filters' : 'Custom Filters'}
