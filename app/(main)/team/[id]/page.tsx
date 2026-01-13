@@ -37,7 +37,7 @@ import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
 import { TeamMember, UserStatus, UserRole } from "@/lib/types";
 import { toast } from "sonner";
-import TeamDetailSkeleton from "@/components/team/TeamDetailSkeleton";
+import TeamDetailSkeleton from "@/components/team/TeamSkeletons";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
