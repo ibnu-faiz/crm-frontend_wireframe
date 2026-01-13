@@ -7,6 +7,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { CheckCircle2, FileText, TrendingUp, Loader2, ArrowRight } from "lucide-react";
 import { fetcher } from "@/lib/fetcher";
 import QuarterSummaryDialog from "./QuarterSummaryDialog"; // Import Modal tadi
+import { QuarterSummaryCardSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -60,6 +61,10 @@ export default function QuarterSummaryCard({ month, year }: QuarterSummaryCardPr
     },
   ];
 
+  if (isLoading) {
+    return <QuarterSummaryCardSkeleton />;
+  }
+
   return (
     <Dialog>
       <Card className="flex flex-col">
@@ -70,11 +75,7 @@ export default function QuarterSummaryCard({ month, year }: QuarterSummaryCardPr
         </CardHeader>
         
         <CardContent className="space-y-3 justify-center">
-          {isLoading ? (
-            <div className="flex items-center justify-center h-[200px]">
-               <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
-            </div>
-          ) : (
+          {(
             stats.map((item, index) => {
               const Icon = item.icon;
               return (

@@ -11,7 +11,7 @@ import QuarterSummary from '@/components/dashboard/QuarterSummary';
 import DashboardStats from '@/components/dashboard/DashboardStats';
 
 import { Button } from '@/components/ui/button';
-import { Filter, RotateCcw } from 'lucide-react';
+import { Filter } from 'lucide-react';
 import {
   Popover,
   PopoverContent,
@@ -111,7 +111,7 @@ export default function DashboardPage() {
         {/* POPOVER FILTER */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="brand" className={`gap-2 ${isCustomFilter ? '"bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800' : ''}`}>
+            <Button variant="brandInverse" className={`gap-2 ${isCustomFilter ? 'bg-[#5A4FB5]/10 backdrop-blur-sm border-[#CAA9FF] text-[#5A4FB5] shadow-sm' : ''}`}>
               <Filter className="w-4 h-4" />
               <span>
                 {isGlobalAllTime ? 'All Time' : isDefaultView ? 'Filters' : 'Custom Filters'}

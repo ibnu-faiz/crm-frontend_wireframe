@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { Loader2, HelpCircle } from 'lucide-react';
+import { SourceChartSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -71,6 +72,11 @@ export default function LeadSourceChart({ month, year, isAllTime }: LeadSourceCh
     );
   };
 
+  if (loading) {
+      // Tampilkan kerangka chart saat loading
+      return <SourceChartSkeleton />;
+    }
+
   return (
     <Card className="flex flex-col">
       <CardHeader className="justify-center">
@@ -78,17 +84,13 @@ export default function LeadSourceChart({ month, year, isAllTime }: LeadSourceCh
       </CardHeader>
       
       <CardContent className="justify-center">
-        {loading ? (
-           <div className="flex justify-center py-10">
-             <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading...
-           </div>
-        ) : isDataEmpty ? (
+        {isDataEmpty ? (
            <div className="h-[250px] flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-100 rounded-lg bg-gray-50/50">
              <HelpCircle className="w-12 h-12 mb-3 opacity-20" />
              <p className="font-medium text-gray-500">No source data</p>
            </div>
         ) : (
-          <div className="h-[250px] w-full">
+          <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie

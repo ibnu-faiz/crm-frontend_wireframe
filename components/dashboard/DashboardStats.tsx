@@ -8,8 +8,7 @@ import { Wallet, CreditCard, Signal } from "lucide-react";
 import { toast } from "sonner";
 import { fetcher } from "@/lib/fetcher";
 import { Lead } from "@/lib/types";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { DashboardStatsSkeleton } from "@/components/dashboard/DashboardSkeletons";
 
 // 1. Tambah prop 'stripIsAllTime' di interface
 interface DashboardStatsProps {
@@ -90,42 +89,7 @@ export default function DashboardStats({
     }).format(val);
 
   if ((loading || isLeadsLoading) && !data) {
-    return (
-      <div className="space-y-3">
-        {/* 1. SKELETON UNTUK 3 KARTU ATAS */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {[1, 2, 3].map((i) => (
-            <Card key={i} className="p-6">
-              <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                {/* Judul Kartu */}
-                <Skeleton className="h-4 w-1/2" />
-                {/* Ikon */}
-                <Skeleton className="h-4 w-4" />
-              </div>
-              <div className="space-y-2 mt-2">
-                {/* Angka Besar (Value) */}
-                <Skeleton className="h-8 w-3/4" />
-                {/* Persentase (Change) */}
-                <Skeleton className="h-3 w-1/4" />
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        {/* 2. SKELETON UNTUK METRICS STRIP BAWAH */}
-        {/* Kita buat kotak panjang yang isinya simulasi 5 metrics kecil */}
-        <Card className="h-24 w-full flex flex-row items-center justify-between px-8">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="flex flex-col gap-2 items-center">
-              {/* Label Metric (Kecil) */}
-              <Skeleton className="h-3 w-16" />
-              {/* Angka Metric (Besar) */}
-              <Skeleton className="h-6 w-8" />
-            </div>
-          ))}
-        </Card>
-      </div>
-    );
+    return <DashboardStatsSkeleton />
   }
 
   return (

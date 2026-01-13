@@ -59,7 +59,7 @@ export default function LeadsChart({ year }: LeadsChartProps) {
 
   if (loading) {
     // Tampilkan kerangka chart saat loading
-    return <ChartSkeleton className="bg-white" />;
+    return <ChartSkeleton />;
   }
 
  const isDataEmpty = data.every(item => item.total === 0);

@@ -12,7 +12,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-import { Loader2, Wallet } from 'lucide-react';
+import { Wallet } from 'lucide-react';
+import { ChartSkeleton } from '@/components/dashboard/DashboardSkeletons' ;
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -72,6 +73,11 @@ export default function RevenueChart({ year }: RevenueChartProps) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
   };
 
+  if (loading) {
+    // Tampilkan kerangka chart saat loading
+    return <ChartSkeleton />;
+  }
+
   return (
     <Card className="bg-white hover:shadow-md transition-shadow">
       <CardHeader className="pb-4 text-center">
@@ -81,12 +87,7 @@ export default function RevenueChart({ year }: RevenueChartProps) {
       </CardHeader>
       <CardContent>
         
-        {loading ? (
-          <div className="h-[350px] flex items-center justify-center text-gray-400">
-             <Loader2 className="w-6 h-6 animate-spin mr-2" />
-             Loading revenue...
-          </div>
-        ) : isDataEmpty ? (
+        {isDataEmpty ? (
           // --- TAMPILAN KOSONG ---
           <div className="h-[350px] flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-100 rounded-lg bg-gray-50/50">
             <Wallet className="w-12 h-12 mb-3 opacity-20" />

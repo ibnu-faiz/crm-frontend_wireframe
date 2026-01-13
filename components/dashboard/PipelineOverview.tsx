@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Kanban } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { PipelineOverviewSkeleton } from '@/components/dashboard/DashboardSkeletons';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -88,6 +89,10 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
 
   const isDataEmpty = !loading && groups.every(g => g.count === 0);
 
+  if (loading) {
+    return <PipelineOverviewSkeleton />;
+  }
+
   return (
     <Card className="h-full bg-white hover:shadow-md transition-shadow flex flex-col">
       <CardHeader className="pb-4 text-center">
@@ -98,11 +103,7 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
       </CardHeader>
       
       <CardContent className="px-3 pb-3 pt-0 flex-1 flex flex-col space-y-4">
-        {loading ? (
-           <div className="flex-1 flex items-center justify-center text-gray-400">
-             <Loader2 className="animate-spin w-5 h-5 mr-2" /> Loading...
-           </div>
-        ) : isDataEmpty ? (
+        {isDataEmpty ? (
            <div className="flex-1 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-100 rounded-lg bg-gray-50/50 py-8">
              <Kanban className="w-12 h-12 mb-3 opacity-20" />
              <p className="font-medium text-gray-500">Pipeline is empty</p>
