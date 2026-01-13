@@ -99,7 +99,7 @@ export default function GlobalSearch() {
           Hanya muncul jika aktif. Warna tetap UNGU.
       */}
       {isActive && (
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5A4FB5] stroke-[2.5] animate-in fade-in duration-200" />
+        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#CAA9FF] stroke-[2.5] animate-in fade-in duration-200" />
       )}
 
       <Input
@@ -108,7 +108,7 @@ export default function GlobalSearch() {
         className={`pr-8 h-9 text-sm rounded-full transition-all duration-200 outline-none focus-visible:ring-0 
           ${
             isActive
-              ? "pl-9 bg-white border-2 !border-[#5A4FB5] placeholder:text-gray-400 text-gray-900"
+              ? "pl-9 bg-white border-2 !border-[#CAA9FF] placeholder:text-gray-400 text-gray-900"
               : "pl-4 bg-[#5A4FB5]/5 border border-[#5A4FB5]/20 backdrop-blur-md placeholder:text-gray-400 text-gray-900" 
           }
         `}

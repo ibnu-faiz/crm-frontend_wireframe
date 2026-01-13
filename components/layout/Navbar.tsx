@@ -21,6 +21,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -217,26 +218,26 @@ export default function Navbar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="gap-2 pl-2">
-                <Avatar className="w-6 h-6">
-                  <AvatarImage src={user?.avatar || undefined} />
-                  <AvatarFallback>
-                    {isLoading ? (
-                      <Loader2 className="w-6 h-6 animate-spin" />
-                    ) : user ? (
-                      getInitials(user.name)
-                    ) : (
-                      "U"
-                    )}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="text-sm font-medium hidden sm:inline-block">
-                  {isLoading
-                    ? "Loading..."
-                    : error
-                    ? "Error"
-                    : user?.name?.split(" ")[0]}
-                </span>
-                <ChevronDown className="w-4 h-4" />
+                {isLoading ? (
+                  <>
+                    <Skeleton className="w-6 h-6 rounded-full bg-black/5 dark:bg-white/10" />
+                    <Skeleton className="h-4 w-12 rounded-md bg-black/5 dark:bg-white/10 hidden sm:block" />
+                  </>
+                ) : (
+                  <>
+                    <Avatar className="w-6 h-6">
+                      <AvatarImage src={user?.avatar || undefined} />
+                      <AvatarFallback>
+                        {user ? getInitials(user.name) : "U"}
+                      </AvatarFallback>
+                    </Avatar>
+
+                    <span className="text-sm font-medium hidden sm:inline-block">
+                      {error ? "Error" : user?.name?.split(" ")[0]}
+                    </span>
+                  </>
+                )}
+                <ChevronDown className="w-4 h-4 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">

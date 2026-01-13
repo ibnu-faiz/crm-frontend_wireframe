@@ -69,11 +69,11 @@ export default function Sidebar({ isOpen }: SidebarProps) {
                   // ACTIVE STATE:
                   // - Background: Putih agak tebal (biar jelas terpilih)
                   // - Teks: Hitam (gray-900) sesuai request
-                  ? "bg-white/80 text-gray-900 font-medium shadow-sm"
+                  ? "bg-white/80 text-black font-medium shadow-sm"
                   // INACTIVE STATE:
                   // - Teks: Abu-abu (gray-600)
                   // - Hover: Background putih tipis + Teks jadi hitam
-                  : "text-gray-600 hover:bg-white/40 hover:text-gray-900"
+                  : "text-gray-600 hover:bg-white/40 hover:text-gray-700 hover:font-medium"
               )}
             >
               <Icon 
@@ -82,7 +82,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
                   // ICON COLOR:
                   // - Active: Hitam
                   // - Inactive: Abu-abu (hover jadi hitam)
-                  isActive ? "text-gray-900" : "text-gray-500 group-hover:text-gray-900"
+                  isActive ? "text-black" : "text-gray-500 group-hover:text-gray-700"
                 )} 
               />
               <span>{item.label}</span>
@@ -104,14 +104,14 @@ export default function Sidebar({ isOpen }: SidebarProps) {
               className={cn(
                 "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group",
                 isActive
-                  ? "bg-white/80 text-gray-900 font-medium shadow-sm"
-                  : "text-gray-600 hover:bg-white/40 hover:text-gray-900"
+                  ? "bg-white/80 text-black font-medium shadow-sm"
+                  : "text-gray-600 hover:bg-white/40 hover:text-gray-700 hover:font-medium"
               )}
             >
               <Icon 
                  className={cn(
                   "w-5 h-5 flex-shrink-0 transition-colors",
-                  isActive ? "text-gray-900" : "text-gray-500 group-hover:text-gray-900"
+                  isActive ? "text-black" : "text-gray-500 group-hover:text-gray-700"
                 )} 
               />
               <span>{item.label}</span>
