@@ -21,7 +21,8 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
 
         // --- 2. VARIAN TAMBAHAN KITA (UNGU CMLABS) ---
-        brand: "bg-[#5A4FB5] text-white shadow hover:bg-[#483F90] active:scale-95 transition-all",
+        brand: "bg-[#5A4FB5] text-white border border-white/20 shadow-sm hover:bg-[#483F90] active:scale-95 transition-all",
+        brandInverse: "bg-white text-[#5A4FB5] border border-[#5A4FB5]/20 shadow-sm hover:bg-[#5A4FB5]/5 active:scale-95 transition-all [&_svg]:stroke-[#5A4FB5]",
         brandOutline: "border border-[#5A4FB5] text-[#5A4FB5] bg-white hover:bg-[#5A4FB5]/10 active:scale-95 transition-all",
       },
       size: {
