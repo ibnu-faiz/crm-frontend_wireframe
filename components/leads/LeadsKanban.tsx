@@ -168,7 +168,7 @@ export default function LeadsKanban({
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, stage.id as LeadStatus)}
               className={`rounded-xl transition-all duration-200 ${
-                isDragOver ? "ring-2 ring-blue-500 ring-offset-2" : ""
+                isDragOver ? "ring-2 ring-[#CAA9FF] ring-offset-2" : ""
               }`}
             >
               {/* HEADER LIST */}
@@ -259,7 +259,7 @@ export default function LeadsKanban({
                     </div>
                   </>
                 ) : isDragOver ? (
-                  <div className="h-30 m-2 rounded-lg border-2 border-dashed border-blue-300 bg-blue-50/50 flex flex-col items-center justify-center text-blue-500 animate-in fade-in">
+                  <div className="h-30 m-2 rounded-lg border-2 border-dashed border-[#5A4FB5]/50 bg-[#5A4FB5]/10 text-[#5A4FB5] backdrop-blur-sm shadow-[0_0_15px_rgba(90,79,181,0.5)] flex flex-col items-center justify-center animate-in fade-in">
                     <span className="font-bold text-sm mb-1 animate-pulse">
                       Drop here
                     </span>
@@ -336,6 +336,11 @@ export default function LeadsKanban({
             <div className="sticky top-0 z-10">
               <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center justify-between">
                 <div className="flex items-center gap-3">
+                  <div
+                    className={`w-1.5 h-10 rounded-full ${
+                      stage.iconColor || stage.color
+                    }`}
+                  ></div>
                   <div>
                     <h2 className="font-bold text-base text-gray-900">
                       {stage.title}
@@ -397,7 +402,7 @@ export default function LeadsKanban({
               className={`flex-1 flex flex-col space-y-3 pr-1 transition-all duration-200 rounded-lg min-h-[150px] h-full
                 ${
                   isDragOver
-                    ? "bg-blue-50 ring-2 ring-blue-400 ring-offset-2 border-blue-200"
+                    ? "bg-blue-50 ring-2 ring-[#CAA9FF] ring-offset-2 border-blue-200"
                     : "border-transparent"
                 }
               `}
@@ -414,12 +419,12 @@ export default function LeadsKanban({
               ) : (
                 <div
                   className={`flex flex-col items-center justify-start pt-10 flex-1 min-h-[150px] text-xs border-2 border-dashed rounded-xl transition-all duration-300
-    ${
-      isDragOver
-        ? "border-blue-400 bg-blue-100/60 text-blue-700 backdrop-blur-sm shadow-[0_0_15px_rgba(59,130,246,0.5)]"
-        : "border-white/40 bg-white/20 backdrop-blur-md text-gray-600 shadow-sm" // Style Kaca "Liquid"
-    }
-  `}
+                  ${
+                    isDragOver
+                      ? "border-[#5A4FB5]/50 bg-[#5A4FB5]/10 text-[#5A4FB5] backdrop-blur-sm shadow-[0_0_15px_rgba(90,79,181,0.5)]"
+                      : "border-white/40 bg-white/20 backdrop-blur-md text-gray-600 shadow-sm" // Style Kaca "Liquid"
+                  }
+                `}
                 >
                   {isDragOver ? (
                     <>

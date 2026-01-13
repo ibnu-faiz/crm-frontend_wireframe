@@ -272,7 +272,7 @@ export default function LeadsPage() {
                   )}`}
               {/* Opsional: Tambahkan indikator visual */}
               {hasActiveFilters && (
-                <span className="ml-2 text-xs text-blue-600 font-medium">
+                <span className="ml-2 text-xs text-[#5A4FB5] font-medium">
                   (Filtered)
                 </span>
               )}
@@ -287,14 +287,14 @@ export default function LeadsPage() {
               <Plus className="w-4 h-4" /> Add Lead
             </Button>
             <Button
-              variant="brand"
+              variant="brandInverse"
               className="gap-2"
               onClick={() => setIsReportOpen(true)}
             >
               <FileSpreadsheet className="w-4 h-4" /> Report
             </Button>
             <Button
-              variant="brandOutline"
+              variant="brandInverse"
               className="gap-2"
               onClick={() => setIsAIChatOpen(!isAIChatOpen)}
             >
@@ -315,7 +315,7 @@ export default function LeadsPage() {
                 className={`w-10 h-8 flex items-center justify-center rounded-full transition-all ${
                   viewMode === "grid"
                     ? "bg-[#5A4FB5] text-white shadow-md"
-                    : "text-[#5A4FB5]  hover:bg-gray-100"
+                    : "text-[#5A4FB5]  hover:bg-[#5A4FB5]/20"
                 }`}
               >
                 <LayoutGrid className="w-4 h-4" />
@@ -327,7 +327,7 @@ export default function LeadsPage() {
                 className={`w-10 h-8 flex items-center justify-center rounded-full transition-all ${
                   viewMode === "list"
                     ? "bg-[#5A4FB5] text-white shadow-md"
-                    : "text-[#5A4FB5]  hover:bg-gray-100"
+                    : "text-[#5A4FB5]  hover:bg-[#5A4FB5]/20"
                 }`}
               >
                 <List className="w-4 h-4" />
@@ -336,12 +336,12 @@ export default function LeadsPage() {
 
             {/* ARCHIVE BUTTON */}
             <Button
-              variant="brand"
+              variant="brandInverse"
               onClick={() => setShowArchived(!showArchived)}
               // 4. Tambahkan h-9 di sini untuk memastikan tingginya sama persis dengan container di sebelah
               className={`h-9 gap-2 ${
                 showArchived
-                  ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
+                  ? "bg-[#5A4FB5]/10 backdrop-blur-sm border-[#CAA9FF] text-[#5A4FB5] shadow-sm"
                   : ""
               }`}
             >
@@ -353,10 +353,10 @@ export default function LeadsPage() {
             <Popover>
               <PopoverTrigger asChild>
                 <Button
-                  variant="brand"
+                  variant="brandInverse"
                   className={`h-9 gap-2 ${
                     selectedTimeFilters.length > 0 || showUnassignedOnly
-                      ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
+                      ? "bg-[#5A4FB5]/10 backdrop-blur-sm border-[#CAA9FF] text-[#5A4FB5] shadow-sm"
                       : ""
                   }`}
                 >
@@ -489,7 +489,7 @@ export default function LeadsPage() {
           {viewMode === "grid" && (
             <div className="flex items-center gap-2">
               <Button
-                variant="brand"
+                variant="brandInverse"
                 onClick={() => scroll("left")}
                 className="p-2 rounded-full"
               >
@@ -509,7 +509,7 @@ export default function LeadsPage() {
 
               <Button
                 onClick={() => scroll("right")}
-                variant="brand"
+                variant="brandInverse"
                 className="p-2 rounded-full"
               >
                 <ChevronRight className="w-5 h-5" />

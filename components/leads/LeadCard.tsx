@@ -94,7 +94,7 @@ export default function LeadCard({
     >
       {/* Header & Archive Button */}
       <div className="flex items-start justify-between mb-3 gap-2">
-        <h4 className="font-bold text-l text-gray-900 line-clamp-2 group-hover:text-blue-600 transition-colors">
+        <h4 className="font-bold text-l text-gray-900 line-clamp-2 group-hover:text-[#5A4FB5] transition-colors">
           {lead.title}
         </h4>
 

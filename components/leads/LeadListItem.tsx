@@ -91,7 +91,7 @@ export default function LeadListItem({ lead, onArchive, isDragDisabled }: LeadLi
 
       {/* 1. Lead Details (COL-SPAN-4) */}
       <div className="col-span-4 flex flex-col justify-center gap-1">
-        <h4 className="font-bold text-l text-gray-900 line-clamp-2 group-hover:text-blue-600 transition-colors">
+        <h4 className="font-bold text-l text-gray-900 line-clamp-2 group-hover:text-[#5A4FB5] transition-colors">
           {lead.title}
         </h4>
         <p className="text-xs text-gray-500 truncate font-medium">
