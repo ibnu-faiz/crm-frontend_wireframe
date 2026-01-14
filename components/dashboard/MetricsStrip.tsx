@@ -4,14 +4,11 @@ import { useEffect, useState, useMemo } from 'react';
 import { 
   TrendingUp, 
   TrendingDown, 
-  Minus, 
-  CheckCircle2, 
-  XCircle, 
-  Globe,
-  Database,
+  Minus,
   ClipboardClock,
   ClipboardCheck
 } from 'lucide-react';
+import { GlobeAltIcon, CheckCircleIcon, XCircleIcon, UserGroupIcon} from '@heroicons/react/24/solid';
 import { cn } from '@/lib/utils';
 import { Lead } from '@/lib/types'; 
 
@@ -110,7 +107,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
   const items = [
     {
       label: 'Total Won',
-      icon: <CheckCircle2 className="w-4 h-4" />,
+      icon: <CheckCircleIcon className="w-5 h-5 text-green-600" />,
       value: stats.visibleWon,
       change: `${stats.winRate}%`, 
       subLabel: "Win Rate",
@@ -119,7 +116,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
     },
     {
       label: 'Total Lost',
-      icon: <XCircle className="w-4 h-4" />,
+      icon: <XCircleIcon className="w-5 h-5 text-red-600" />,
       value: stats.visibleLost,
       change: `${stats.lostRate}%`, 
       subLabel: "Loss Rate",
@@ -128,7 +125,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
     },
     {
       label: 'WIP Leads',
-      icon: <Globe className="w-4 h-4" />,
+      icon: <GlobeAltIcon className="w-5 h-5 text-blue-600" />,
       value: stats.openDealsCount,
       change: `${stats.openRate}%`,
       subLabel: "In Progress",
@@ -137,7 +134,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
     },
     {
       label: 'Total Leads', 
-      icon: <Database className="w-4 h-4" />, 
+      icon: <UserGroupIcon className="w-5 h-5 text-gray-600" />, 
       value: stats.grandTotal,
       change: `${stats.completionRate}%`,
       subLabel: "Completed",
@@ -149,7 +146,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
   // --- 4. RENDER UI ---
   return (
     <div className="bg-gray-100/50 border border-gray-200 rounded-xl">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-gray-200">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/50">
         {items.map((item, index) => {
             let colorClass = "text-gray-500"; 
             let IconComp = Minus;
@@ -167,7 +164,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
             return (
               <div key={index} className="px-4 py-3 flex items-center">
                 <div className="flex w-full items-center justify-center"> 
-                    <span className="flex items-center gap-2 text-sm text-gray-500 font-medium whitespace-nowrap shrink-0">
+                    <span className="flex items-center gap-2 text-sm text-black font-medium whitespace-nowrap shrink-0">
                       {item.icon} {item.label}
                     </span>
                     <span className="text-3xl font-bold text-gray-900 ml-3">

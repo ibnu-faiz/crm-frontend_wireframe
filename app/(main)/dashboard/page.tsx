@@ -10,8 +10,8 @@ import LeadSourceChart from '@/components/dashboard/LeadSourceChart';
 import QuarterSummary from '@/components/dashboard/QuarterSummary';
 import DashboardStats from '@/components/dashboard/DashboardStats';
 
-import { Button } from '@/components/ui/button';
-import { Filter } from 'lucide-react';
+import { Button } from '@/components/ui/button';;
+import { FunnelIcon } from "@heroicons/react/24/solid";
 import {
   Popover,
   PopoverContent,
@@ -112,7 +112,7 @@ export default function DashboardPage() {
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="brandInverse" className={`gap-2 ${isCustomFilter ? 'bg-[#5A4FB5]/10 backdrop-blur-sm border-[#CAA9FF] text-[#5A4FB5] shadow-sm' : ''}`}>
-              <Filter className="w-4 h-4" />
+              <FunnelIcon className="w-4 h-4" />
               <span>
                 {isGlobalAllTime ? 'All Time' : isDefaultView ? 'Filters' : 'Custom Filters'}
               </span>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import useSWR from "swr";
 import StatsCard from "@/components/dashboard/StatsCard";
 import MetricsStrip from "@/components/dashboard/MetricsStrip";
-import { Wallet, CreditCard, Signal } from "lucide-react";
+import { BanknotesIcon, CreditCardIcon, ChartBarIcon } from "@heroicons/react/24/solid";
 import { toast } from "sonner";
 import { fetcher } from "@/lib/fetcher";
 import { Lead } from "@/lib/types";
@@ -101,29 +101,24 @@ export default function DashboardStats({
           value={formatRupiah(data?.pipelineValue.value || 0)}
           change={`${data?.pipelineValue.change}%`}
           isPositive={data?.pipelineValue.isPositive || false}
-          icon={<Wallet className="w-4 h-4" />}
+          icon={<BanknotesIcon className="w-4 h-4" />}
         />
         <StatsCard
           title="Total Opportunities"
           value={data?.activeDeals.value.toString() || "0"}
           change={`${data?.activeDeals.change}%`}
           isPositive={data?.activeDeals.isPositive || false}
-          icon={<CreditCard className="w-4 h-4" />}
+          icon={<CreditCardIcon className="w-4 h-4" />}
         />
         <StatsCard
           title="Avg. Deal Size"
           value={formatRupiah(data?.avgDeal.value || 0)}
           change={`${data?.avgDeal.change}%`}
           isPositive={data?.avgDeal.isPositive || false}
-          icon={<Signal className="w-4 h-4" />}
+          icon={<ChartBarIcon className="w-4 h-4" />}
         />
       </div>
 
-      {/* 3. Metrics Strip Bawah:
-         Menggunakan 'stripIsAllTime' (Operational View).
-         - Saat Reset: stripIsAllTime = TRUE (Semua leads terbaca).
-         - Saat Filter Nov: stripIsAllTime = FALSE (Hanya leads Nov).
-      */}
       <MetricsStrip
         leads={leadsData?.leads || []}
         month={month}

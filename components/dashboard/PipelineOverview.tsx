@@ -14,14 +14,13 @@ interface PipelineGroup {
   label: string;
   count: number;
   percentage: number;
-  color: string;
+  // HAPUS COLOR DARI SINI BIAR GA EROR
 }
 
-// 1. Update Props
 interface PipelineOverviewProps {
   month: number;
   year: number;
-  isAllTime: boolean; // <--- Tambah ini
+  isAllTime: boolean;
 }
 
 export default function PipelineOverview({ month, year, isAllTime }: PipelineOverviewProps) {
@@ -35,7 +34,6 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
         const token = localStorage.getItem('token');
         if (!token) return;
 
-        // 2. Logic URL Pintar
         const queryParams = isAllTime 
             ? `?range=all` 
             : `?month=${month}&year=${year}`;
@@ -62,12 +60,13 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
         const countClosing = (stats['CONTRACT_SEND'] || 0);
         const countCompleted = (stats['WON'] || 0) + (stats['LOST'] || 0);
 
+        // HAPUS COLOR DARI DATA SINI
         const result = [
-            { label: 'Qualification', count: countQualification, color: 'bg-blue-500' },
-            { label: 'Proposal', count: countProposal, color: 'bg-indigo-500' },
-            { label: 'Negotiation', count: countNegotiation, color: 'bg-purple-500' },
-            { label: 'Contract Sent', count: countClosing, color: 'bg-orange-500' },
-            { label: 'Completed', count: countCompleted, color: 'bg-emerald-500' },
+            { label: 'Qualification', count: countQualification },
+            { label: 'Proposal', count: countProposal },
+            { label: 'Negotiation', count: countNegotiation },
+            { label: 'Contract Sent', count: countClosing },
+            { label: 'Completed', count: countCompleted },
         ];
 
         const finalData = result.map(item => ({
@@ -85,7 +84,7 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
     };
 
     fetchPipeline();
-  }, [month, year, isAllTime]); // 3. Dependency update
+  }, [month, year, isAllTime]);
 
   const isDataEmpty = !loading && groups.every(g => g.count === 0);
 
@@ -96,7 +95,7 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
   return (
     <Card className="h-full bg-white hover:shadow-md transition-shadow flex flex-col">
       <CardHeader className="pb-4 text-center">
-        <CardTitle className="text-lg font-bold text-gray-800">Pipeline Overview</CardTitle>
+        <CardTitle className="text-lg font-bold text-black">Pipeline Overview</CardTitle>
         <p className="text-sm text-gray-500">
             {isAllTime ? "All time deals distribution" : "Distribution in selected period"}
         </p>
@@ -104,7 +103,7 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
       
       <CardContent className="px-3 pb-3 pt-0 flex-1 flex flex-col space-y-4">
         {isDataEmpty ? (
-           <div className="flex-1 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-100 rounded-lg bg-gray-50/50 py-8">
+           <div className="flex-1 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-100 rounded-lg bg-gray-50/50 py-6">
              <Kanban className="w-12 h-12 mb-3 opacity-20" />
              <p className="font-medium text-gray-500">Pipeline is empty</p>
              <p className="text-xs text-gray-400 mt-1 max-w-[200px] text-center">No deals found</p>
@@ -112,21 +111,36 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
         ) : (
           <div className="space-y-3 flex-1">
             {groups.map((group, index) => (
-              <div key={index} className="p-4 border border-gray-200 rounded-xl bg-white hover:border-gray-300 transition-colors">
+              <div key={index} className="p-4 border border-gray-200 rounded-xl bg-white backdrop-blur-sm shadow-sm hover:border-[#CAA9FF] transition-colors">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold text-gray-900 text-sm">{group.label}</span>
-                  <span className="text-xs text-gray-500 font-medium bg-gray-50 px-2 py-1 rounded">
+                  <span className="font-semibold text-black text-sm">{group.label}</span>
+                  <span className="text-xs text-gray-600 font-medium bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full">
                     {group.count} deals ({Math.round(group.percentage)}%)
                   </span>
                 </div>
-                <div className="h-4 w-full bg-gray-100 rounded-full overflow-hidden">
-                    <div className={cn("h-full transition-all duration-500 ease-in-out", group.color)} style={{ width: `${group.percentage}%` }} />
+                
+                {/* CONTAINER BAR */}
+                <div className="h-4 w-full bg-gray-100 rounded-full overflow-hidden border border-gray-100 shadow-inner relative">
+                    {/* BAR PUKUL RATA (SEMUA UNGU GLASS) */}
+                    <div 
+                        className={cn(
+                            "h-full transition-all duration-700 ease-out relative",
+                            // Style Seragam: Gradient Ungu + Glow Halus
+                            "bg-gradient-to-r from-[#5A4FB5] to-[#887CE3]",
+                            "shadow-[0_0_12px_rgba(90,79,181,0.4)]"
+                        )} 
+                        style={{ width: `${group.percentage}%` }} 
+                    >
+                         {/* Optional: Efek Kilau/Shine di atas bar */}
+                         <div className="absolute top-0 left-0 right-0 h-[40%] bg-gradient-to-b from-white/30 to-transparent" />
+                    </div>
                 </div>
+
               </div>
             ))}
           </div>
         )}
-        <Button variant="outline" className="w-full mt-auto" asChild>
+        <Button variant="brandInverse" className="w-full mt-auto" asChild>
            <Link href="/leads">View Pipeline Board</Link>
         </Button>
       </CardContent>

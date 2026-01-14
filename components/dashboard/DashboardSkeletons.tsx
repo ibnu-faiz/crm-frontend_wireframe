@@ -65,7 +65,7 @@ export function ChartSkeleton({ className }: { className?: string }) {
       </CardHeader>
       <CardContent>
         {/* Grafik besar */}
-        <Skeleton className={cn("h-[300px] w-full rounded-xl", GLASS_SKELETON)} />
+        <Skeleton className={cn("h-[350px] w-full rounded-xl", GLASS_SKELETON)} />
       </CardContent>
     </Card>
   );
@@ -191,7 +191,7 @@ export function RecentDealsSkeleton() {
       
       <CardContent className="px-4 pb-4 pt-0 flex-1 flex flex-col space-y-4">
         <div className="space-y-4 flex-1">
-          {[1, 2, 3, 4].map((index) => (
+          {[1, 2, 3, 4, 5].map((index) => (
             <div key={index} className="p-4 border border-white/20 rounded-xl flex items-center justify-between bg-white/5">
               <div className="space-y-2 w-full max-w-[60%]">
                 <Skeleton className={cn("h-4 w-3/4", GLASS_SKELETON)} />

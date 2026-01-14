@@ -34,7 +34,7 @@ export default function StatsCard({
       <CardContent>
         {/* HEADER: Icon & Title */}
         <div className="flex items-center justify-center mb-2">
-          <span className="text-sm text-gray-600 flex items-center gap-2">
+          <span className="text-sm text-black flex items-center gap-2">
             {icon}
             {title}
           </span>
@@ -49,7 +49,7 @@ export default function StatsCard({
         <div className="flex items-center justify-center">
           <div
             className={cn(
-              'flex items-center gap-1 text-sm font-medium',
+              'flex items-center gap-1 text-sm font-bold',
               // Logika Warna:
               // Kalau Zero/Invalid -> Abu-abu
               // Kalau Positif -> Hijau
