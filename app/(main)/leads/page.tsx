@@ -16,6 +16,7 @@ import {
   Check,
   FileSpreadsheet,
 } from "lucide-react";
+import { ArchiveBoxIcon, FunnelIcon, SparklesIcon, DocumentTextIcon } from "@heroicons/react/24/solid";
 import LeadsKanban from "@/components/leads/LeadsKanban";
 import CreateLeadModal from "@/components/leads/CreateLeadModal";
 import DeleteLeadDialog from "@/components/leads/DeleteLeadDialog";
@@ -291,14 +292,14 @@ export default function LeadsPage() {
               className="gap-2"
               onClick={() => setIsReportOpen(true)}
             >
-              <FileSpreadsheet className="w-4 h-4" /> Report
+              <DocumentTextIcon className="w-4 h-4" /> Report
             </Button>
             <Button
               variant="brandInverse"
               className="gap-2"
               onClick={() => setIsAIChatOpen(!isAIChatOpen)}
             >
-              <Sparkles className="w-4 h-4" /> AI Chat
+              <SparklesIcon className="w-4 h-4" /> AI Chat
             </Button>
           </div>
         </div>
@@ -345,7 +346,7 @@ export default function LeadsPage() {
                   : ""
               }`}
             >
-              <Archive className="w-4 h-4" />
+              <ArchiveBoxIcon className="w-4 h-4" />
               {showArchived ? "Show Active" : "Archive"}
             </Button>
 
@@ -360,7 +361,7 @@ export default function LeadsPage() {
                       : ""
                   }`}
                 >
-                  <Filter className="w-4 h-4" />
+                  <FunnelIcon className="w-4 h-4" />
                   <span>Filters</span>
 
                   {/* Badge Counter */}
