@@ -3,19 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Home, Users, Globe, User, HelpCircle, Settings } from "lucide-react";
+import { HomeIcon, GlobeAltIcon, UsersIcon, UserIcon, InformationCircleIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
 const menuItems = [
-  { icon: Home, label: "Dashboard", href: "/dashboard" },
-  { icon: Globe, label: "Leads", href: "/leads" },
-  { icon: Users, label: "Team", href: "/team" },
-  { icon: User, label: "Profile", href: "/profile" },
+  { icon: HomeIcon, label: "Dashboard", href: "/dashboard" },
+  { icon: GlobeAltIcon, label: "Leads", href: "/leads" },
+  { icon: UsersIcon, label: "Team", href: "/team" },
+  { icon: UserIcon, label: "Profile", href: "/profile" },
 ];
 
 const bottomItems = [
-  { icon: HelpCircle, label: "Get Help", href: "/help" },
-  { icon: Settings, label: "Settings", href: "/settings" },
+  { icon: InformationCircleIcon, label: "Get Help", href: "/help" },
+  { icon: Cog6ToothIcon, label: "Settings", href: "/settings" },
 ];
 
 interface SidebarProps {
@@ -78,7 +79,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
             >
               <Icon 
                 className={cn(
-                  "w-5 h-5 flex-shrink-0 transition-colors",
+                  "w-6 h-6 flex-shrink-0 transition-colors",
                   // ICON COLOR:
                   // - Active: Hitam
                   // - Inactive: Abu-abu (hover jadi hitam)
@@ -110,7 +111,7 @@ export default function Sidebar({ isOpen }: SidebarProps) {
             >
               <Icon 
                  className={cn(
-                  "w-5 h-5 flex-shrink-0 transition-colors",
+                  "w-6 h-6 flex-shrink-0 transition-colors",
                   isActive ? "text-black" : "text-gray-500 group-hover:text-gray-700"
                 )} 
               />
