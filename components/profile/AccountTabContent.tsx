@@ -111,7 +111,7 @@ export default function AccountTabContent() {
             </div>
             <div>
                 {!isEditing ? (
-                    <Button onClick={() => setIsEditing(true)} variant="ghost" size="sm" className="gap-2">
+                    <Button onClick={() => setIsEditing(true)} variant="brand" size="sm" className="gap-2">
                         <Edit2 className="w-3 h-3" /> Change Password
                     </Button>
                 ) : (
@@ -120,7 +120,7 @@ export default function AccountTabContent() {
                             setIsEditing(false);
                             setCurrentPassword(''); setNewPassword(''); setConfirmPassword('');
                         }} 
-                        variant="ghost" size="sm" className="text-red-500 hover:bg-red-50"
+                        variant="brand" size="sm" className="text-red-500 hover:bg-red-50"
                     >
                         Cancel
                     </Button>

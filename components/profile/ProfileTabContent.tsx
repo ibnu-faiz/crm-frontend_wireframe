@@ -147,7 +147,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           {!isEditing ? (
             <Button
               onClick={() => setIsEditing(true)}
-              variant="ghost"
+              variant="brand"
               size="sm"
               className="gap-2"
             >
@@ -156,7 +156,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           ) : (
             <Button
               onClick={() => setIsEditing(false)}
-              variant="ghost"
+              variant="brand"
               size="sm"
               className="text-red-500 hover:bg-red-50"
             >
