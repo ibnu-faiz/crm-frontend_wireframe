@@ -95,11 +95,11 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 py-10">
-      <div className="bg-white rounded-3xl shadow-xl overflow-hidden w-full max-w-4xl flex flex-col md:flex-row">
+      <div className="bg-transparent backdrop-blur-md rounded-3xl shadow-xl overflow-hidden w-full max-w-4xl flex flex-col md:flex-row">
         {/* Panel Kiri */}
-        <div className="hidden md:flex md:w-1/2 bg-[#5A4FB5] text-white items-center justify-center p-12 relative">
-         <div className="absolute top-0 left-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-[#C7FB00] opacity-50 blur-3xl"></div>
-        <div className="absolute bottom-0 right-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-[#CAA9FF] opacity-50 blur-3xl"></div>
+        <div className="hidden md:flex md:w-1/2 bg-[#5A4FB5] text-white items-center justify-center p-12 relative overflow-hidden">
+         <div className="absolute top-0 left-0 -ml-20 -mt-20 w-64 h-64 rounded-full bg-[#C7FB00] opacity-50 blur-3xl"></div>
+        <div className="absolute bottom-0 right-0 -mr-20 -mb-20 w-64 h-64 rounded-full bg-[#CAA9FF] opacity-50 blur-3xl"></div>
           <div className="text-center relative z-10">
             <h2 className="text-3xl font-bold mb-4">Hello, Cmlabs</h2>
             <p className="text-gray-300 mb-8 leading-relaxed">

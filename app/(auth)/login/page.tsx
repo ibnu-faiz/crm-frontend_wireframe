@@ -82,7 +82,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-xl overflow-hidden w-full max-w-4xl flex flex-col md:flex-row">
+      <div className="bg-transparent backdrop-blur-md rounded-3xl shadow-xl overflow-hidden w-full max-w-4xl flex flex-col md:flex-row">
         {/* Bagian Kiri - Form Login */}
         <div className="w-full md:w-1/2 p-8 md:p-12">
           <h1 className="text-3xl font-bold text-center mb-6">Sign In</h1>
