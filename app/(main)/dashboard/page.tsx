@@ -128,7 +128,7 @@ export default function DashboardPage() {
                 </div>
                 {/* Tombol Reset muncul jika BUKAN default */}
                 {!isDefaultView && (
-                    <Button variant="outline" size="sm" onClick={resetFilter} className="h-7 px-2 text-xs rounded-full border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-300 hover:text-red-800 transition-all">
+                    <Button variant="brandInverse" size="sm" onClick={resetFilter} className="h-7 px-2">
                      Reset to Default
                     </Button>
                 )}
@@ -179,7 +179,7 @@ export default function DashboardPage() {
 
               <div className="pt-2 border-t">
                   <Button 
-                    variant={isGlobalAllTime ? "outline" : "ghost"} 
+                    variant={isGlobalAllTime ? "brandInverse" : "brand"} 
                     className="w-full justify-center text-xs h-8"
                     onClick={() => isGlobalAllTime ? resetFilter() : handleSetAllTime()}
                   >
@@ -211,7 +211,7 @@ export default function DashboardPage() {
           <LeadsChart year={filterDate.year} /> 
           <RevenueChart year={filterDate.year} />
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
              <RecentDeals isAllTime={operationalIsAllTime} month={filterDate.month} year={filterDate.year} />
              <PipelineOverview isAllTime={operationalIsAllTime} month={filterDate.month} year={filterDate.year} />
           </div>

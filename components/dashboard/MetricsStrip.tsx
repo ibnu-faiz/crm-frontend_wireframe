@@ -134,7 +134,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
     },
     {
       label: 'Total Leads', 
-      icon: <UserGroupIcon className="w-5 h-5 text-gray-600" />, 
+      icon: <UserGroupIcon className="w-5 h-5 text-[#5A4FB5]" />, 
       value: stats.grandTotal,
       change: `${stats.completionRate}%`,
       subLabel: "Completed",
@@ -158,7 +158,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
             } else if (item.status === 'neutral') {
                 colorClass = "text-blue-600"; IconComp = ClipboardClock;
             } else { 
-                 colorClass = "text-gray-600"; IconComp = ClipboardCheck; 
+                 colorClass = "text-[#5A4FB5]"; IconComp = ClipboardCheck; 
             }
 
             return (

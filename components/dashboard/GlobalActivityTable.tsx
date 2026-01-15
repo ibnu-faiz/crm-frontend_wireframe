@@ -20,32 +20,37 @@ import {
   CheckCircle2,
   XCircle,
   FileX,
+  ArrowRight
 } from "lucide-react";
 import { LeadActivity, ActivityType } from "@/lib/types";
 import { useMemo } from "react";
+import { cn } from "@/lib/utils";
 
 interface GlobalActivityTableProps {
   activities: LeadActivity[] | undefined;
   loading?: boolean;
 }
 
-// --- ICON HELPER ---
+// --- ICON HELPER (GLASS STYLE) ---
 const ActivityIcon = ({ type }: { type: string }) => {
   const iconProps = { className: "w-4 h-4" };
   
+  // Style dasar: Rounded-xl, glass background, border tipis
+  const baseClass = "p-2.5 rounded-xl border shadow-sm flex items-center justify-center";
+
   switch (type) {
     case ActivityType.MEETING:
-      return <div className="p-2 rounded-full bg-blue-100 text-blue-600"><Video {...iconProps} /></div>;
+      return <div className={cn(baseClass, "bg-blue-50 border-blue-200 text-blue-600")}><Video {...iconProps} /></div>;
     case ActivityType.CALL:
-      return <div className="p-2 rounded-full bg-green-100 text-green-600"><Phone {...iconProps} /></div>;
+      return <div className={cn(baseClass, "bg-green-50 border-green-200 text-green-600")}><Phone {...iconProps} /></div>;
     case ActivityType.EMAIL:
-      return <div className="p-2 rounded-full bg-indigo-100 text-indigo-600"><Mail {...iconProps} /></div>;
+      return <div className={cn(baseClass, "bg-indigo-50 border-indigo-200 text-indigo-600")}><Mail {...iconProps} /></div>;
     case ActivityType.INVOICE:
-      return <div className="p-2 rounded-full bg-slate-100 text-slate-700"><ReceiptText {...iconProps} /></div>;
+      return <div className={cn(baseClass, "bg-purple-50 border-purple-200 text-purple-600")}><ReceiptText {...iconProps} /></div>;
     case ActivityType.NOTE:
-      return <div className="p-2 rounded-full bg-yellow-100 text-yellow-700"><StickyNote {...iconProps} /></div>;
+      return <div className={cn(baseClass, "bg-yellow-50 border-yellow-200 text-yellow-600")}><StickyNote {...iconProps} /></div>;
     default:
-      return <div className="p-2 rounded-full bg-gray-100 text-gray-600"><Calendar {...iconProps} /></div>;
+      return <div className={cn(baseClass, "bg-gray-50 border-gray-200 text-gray-500")}><Calendar {...iconProps} /></div>;
   }
 };
 
@@ -58,7 +63,6 @@ export default function GlobalActivityTable({
   loading,
 }: GlobalActivityTableProps) {
 
-  // Logic Sorting (Terbaru -> Terlama)
   const sortedActivities = useMemo(() => {
     if (!activities) return [];
     return [...activities].sort((a, b) => 
@@ -77,27 +81,28 @@ export default function GlobalActivityTable({
 
   if (sortedActivities.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full w-full p-16 bg-gray-50/50">
-        <FileX className="w-10 h-10 text-gray-300 mb-3" />
-        <p className="text-gray-900 font-medium">No activity history found</p>
+      <div className="flex flex-col items-center justify-center h-full w-full p-16">
+        <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
+            <FileX className="w-8 h-8 text-gray-300" />
+        </div>
+        <p className="text-gray-900 font-bold text-lg">No activities yet</p>
+        <p className="text-gray-500 text-sm">Your activity history will appear here.</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-full w-full bg-white">
+    <div className="flex flex-col h-full w-full bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
       
-    
       <div className="flex-1 overflow-auto custom-scrollbar">
         <Table className="relative w-full min-w-[600px]">
           
-          <TableHeader className="sticky top-0 z-20 bg-gray-50 shadow-sm">
-            <TableRow className="hover:bg-gray-50 border-b border-gray-200">
-              <TableHead className="w-[60px] text-center font-semibold text-gray-700">Type</TableHead>
-              {/* min-w dikurangi jadi 200px agar lebih fleksibel */}
-              <TableHead className="min-w-[200px] font-semibold text-gray-700">Details</TableHead> 
-              <TableHead className="min-w-[150px] font-semibold text-gray-700">Lead / Company</TableHead>
-              <TableHead className="w-[140px] text-right font-semibold text-gray-700 pr-4">Date</TableHead>
+          <TableHeader className="sticky top-0 z-20 bg-white border-b border-gray-100">
+            <TableRow className="hover:bg-transparent border-none">
+              <TableHead className="w-[80px] text-center font-bold text-gray-900 text-xs uppercase tracking-wider py-4">Type</TableHead>
+              <TableHead className="min-w-[200px] font-bold text-gray-900 text-xs uppercase tracking-wider py-4">Details</TableHead> 
+              <TableHead className="min-w-[150px] font-bold text-gray-900 text-xs uppercase tracking-wider py-4">Lead / Company</TableHead>
+              <TableHead className="w-[140px] text-right font-bold text-gray-900 text-xs uppercase tracking-wider pr-6 py-4">Date</TableHead>
               <TableHead className="w-[50px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -110,22 +115,26 @@ export default function GlobalActivityTable({
               const dateObj = new Date(activity.createdAt);
 
               return (
-                <TableRow key={activity.id} className="group hover:bg-blue-50/30 transition-colors border-b border-gray-100">
+                <TableRow 
+                    key={activity.id} 
+                    // HOVER STYLE: Ungu Muda (Brand) + Border Ungu Halus
+                    className="group transition-all border-b border-gray-50 hover:bg-[#5A4FB5]/5 hover:border-[#5A4FB5]/10"
+                >
                   
-                 
-                  <TableCell className="align-top py-4 text-center">
-                     <div className="flex justify-center">
-                        <ActivityIcon type={activity.type} />
-                     </div>
+                  {/* TYPE ICON */}
+                  <TableCell className="align-top py-5 text-center">
+                      <div className="flex justify-center">
+                         <ActivityIcon type={activity.type} />
+                      </div>
                   </TableCell>
 
-                 
-                  <TableCell className="align-top py-4">
-                    <div className="flex flex-col gap-1.5 pr-2">
-                      <span className="font-semibold text-sm text-gray-900 line-clamp-2">
+                  {/* DETAILS */}
+                  <TableCell className="align-top py-5">
+                    <div className="flex flex-col gap-1 pr-4">
+                      <span className="font-bold text-sm text-gray-900 line-clamp-1 group-hover:text-[#5A4FB5] transition-colors">
                         {title}
                       </span>
-                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed mb-2">
                         {activity.type === ActivityType.NOTE && (activity.description || activity.content)}
                         {activity.type === ActivityType.MEETING && (meta.description || "No notes.")}
                         {activity.type === ActivityType.CALL && `Result: ${meta.callResult || "-"}`}
@@ -133,58 +142,61 @@ export default function GlobalActivityTable({
                         {activity.type === ActivityType.INVOICE && `Total: IDR ${(meta.totalAmount || 0).toLocaleString("id-ID")}`}
                       </p>
                       
-                    
-                      <div className="flex items-center gap-1.5 mt-1">
-                         <Avatar className="w-4 h-4">
+                      {/* USER AVATAR (Small & Clean) */}
+                      <div className="flex items-center gap-2">
+                          <Avatar className="w-5 h-5 border border-gray-100">
                             <AvatarImage src={activity.createdBy?.avatar} />
-                            <AvatarFallback className="text-[8px] bg-gray-200">{getInitials(activity.createdBy?.name || "")}</AvatarFallback>
-                         </Avatar>
-                         <span className="text-[10px] text-gray-400">
+                            <AvatarFallback className="text-[9px] bg-[#5A4FB5]/10 text-[#5A4FB5] font-bold">
+                                {getInitials(activity.createdBy?.name || "")}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="text-[10px] font-medium text-gray-400">
                             by {activity.createdBy?.name?.split(" ")[0] || "System"}
-                         </span>
+                          </span>
                       </div>
                     </div>
                   </TableCell>
 
-                 
-                  <TableCell className="align-top py-4">
+                  {/* LEAD INFO */}
+                  <TableCell className="align-top py-5">
                     {lead ? (
                       <Link href={`/leads/${lead.id}`} className="block group/link">
-                        <div className="text-sm font-medium text-blue-600 group-hover/link:underline truncate max-w-[140px]">
+                        <div className="flex items-center gap-1.5 text-sm font-semibold text-gray-700 group-hover/link:text-[#5A4FB5] transition-colors">
                           {lead.company || lead.title}
+                          <ArrowRight className="w-3 h-3 opacity-0 group-hover/link:opacity-100 transition-opacity -ml-1 group-hover/link:ml-0" />
                         </div>
-                        <div className="text-xs text-gray-400 truncate max-w-[140px] mt-0.5">
-                          {lead.contacts || "No Contact"}
+                        <div className="text-xs text-gray-400 mt-0.5">
+                          {lead.title || "No Title"}
                         </div>
                       </Link>
                     ) : (
-                      <span className="text-xs text-gray-400 italic">Deleted Lead</span>
+                      <span className="text-xs text-gray-400 italic bg-gray-50 px-2 py-1 rounded">Deleted Lead</span>
                     )}
                   </TableCell>
 
-                 
-                  <TableCell className="align-top py-4 whitespace-nowrap text-right pr-4">
+                  {/* DATE */}
+                  <TableCell className="align-top py-5 whitespace-nowrap text-right pr-6">
                       <div className="flex flex-col items-end gap-0.5">
-                          <span className="text-xs font-semibold text-gray-700">
-                             {dateObj.toLocaleDateString("id-ID", { day: 'numeric', month: 'short' })}
+                          <span className="text-xs font-bold text-gray-700">
+                             {dateObj.toLocaleDateString("en-UK", { day: 'numeric', month: 'short', year: '2-digit' })}
                           </span>
-                          <span className="text-[10px] text-gray-400">
-                             {dateObj.toLocaleTimeString("id-ID", { hour: '2-digit', minute: '2-digit' })}
+                          <span className="text-[10px] text-gray-400 font-medium">
+                             {dateObj.toLocaleTimeString("en-US", { hour: 'numeric', minute: 'numeric' })}
                           </span>
                       </div>
                   </TableCell>
 
-                 
-                  <TableCell className="align-top py-4 text-center">
+                  {/* STATUS ICON (PAID / MISSED) */}
+                  <TableCell className="align-top py-5 text-center">
                       {activity.type === ActivityType.INVOICE && meta.status === 'paid' && (
-                         <div title="Paid">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-500 mx-auto" />
-                         </div>
+                          <div title="Paid" className="bg-emerald-50 p-1.5 rounded-full inline-flex">
+                             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                          </div>
                       )}
                       {activity.type === ActivityType.CALL && meta.callStatus === 'missed' && (
-                         <div title="Missed Call">
-                            <XCircle className="w-4 h-4 text-red-400 mx-auto" />
-                         </div>
+                          <div title="Missed Call" className="bg-red-50 p-1.5 rounded-full inline-flex">
+                             <XCircle className="w-4 h-4 text-red-500" />
+                          </div>
                       )}
                   </TableCell>
 

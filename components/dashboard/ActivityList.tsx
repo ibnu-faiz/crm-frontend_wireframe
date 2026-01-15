@@ -26,7 +26,7 @@ import {
   User,
   ArrowUpRight,
 } from "lucide-react";
-
+import { cn } from "@/lib/utils";
 import { fetcher } from "@/lib/fetcher";
 import { LeadActivity } from "@/lib/types";
 import GlobalActivityTable from "@/components/dashboard/GlobalActivityTable";
@@ -275,28 +275,34 @@ export default function ActivityList() {
         <CardTitle className="text-lg font-bold text-center">
           Upcoming Activities
         </CardTitle>
-        <div className="flex gap-2 mt-2 overflow-x-auto scrollbar-hide">
-          {tabs.map((tab) => (
-            <Badge
-              key={tab.id}
-              variant={activeTab === tab.id ? "default" : "secondary"}
-              className={`cursor-pointer px-4 py-2 whitespace-nowrap ${
-                activeTab === tab.id
-                  ? "bg-gray-800 text-white hover:bg-gray-700"
-                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-              }`}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </Badge>
-          ))}
+        <div className="flex gap-2 mt-2 overflow-x-auto scrollbar-hide pb-1">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+
+            return (
+              <Button
+                key={tab.id}
+                // Gunakan size="sm" agar tidak terlalu besar
+                size="sm"
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  "rounded-full whitespace-nowrap px-4 h-8 text-xs font-medium transition-all",
+                  isActive
+                    ? "bg-[#5A4FB5] text-white hover:bg-[#483D9B] shadow-md" // Active: Brand Solid
+                    : "bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-900 border-transparent" // Inactive
+                )}
+              >
+                {tab.label}
+              </Button>
+            );
+          })}
         </div>
       </CardHeader>
 
-      <CardContent className="justify-center">
+      <CardContent className="justify-center mb-5">
         {/* === TODAY ACTIVITIES SECTION (DIPISAH BERDASARKAN TIPE) === */}
         <div className="mb-5">
-          <h3 className="font-semibold text-m text-gray-900 mb-3 flex items-center gap-2">
+          <h3 className="font-semibold text-m text-black mb-3 flex items-center gap-2">
             Today Activities
           </h3>
 
@@ -354,20 +360,21 @@ export default function ActivityList() {
                   return (
                     <div
                       key={activity.id}
-                      className="bg-gray-900 text-white rounded-lg p-4 shadow-lg border-l-4 border-blue-500 mb-3"
+                      // UBAH CONTAINER STYLE: White Background + Brand Border
+                      className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
                     >
                       {/* 1. Header: No Invoice & Status */}
                       <div className="flex justify-between items-start mb-1">
-                        <h4 className="font-bold text-base truncate pr-2">
+                        <h4 className="font-bold text-base truncate pr-2 text-gray-900">
                           {invoiceNo}
                         </h4>
                         <Badge
                           className={`text-[10px] h-5 uppercase px-1.5 font-bold ${
                             status.toUpperCase() === "PAID"
-                              ? "bg-green-500/20 text-green-400 border-green-500/50"
+                              ? "bg-green-100 text-green-700 border-green-200" // Green Light
                               : status.toUpperCase() === "OVERDUE"
-                              ? "bg-red-500/20 text-red-400 border-red-500/50"
-                              : "bg-blue-500/20 text-blue-400 border-blue-500/50"
+                              ? "bg-red-100 text-red-700 border-red-200" // Red Light
+                              : "bg-blue-100 text-blue-700 border-blue-200" // Blue Light
                           }`}
                         >
                           {status}
@@ -376,8 +383,8 @@ export default function ActivityList() {
 
                       {/* 2. Middle: Harga & Tanggal */}
                       <div className="flex justify-between items-end mb-3">
-                        {/* Harga (Kiri) */}
-                        <div className="text-xs font-bold text-white">
+                        {/* Harga (Kiri) - Ubah text-white jadi text-gray-900 */}
+                        <div className="text-xs font-bold text-gray-900">
                           Rp {amount.toLocaleString("id-ID")}
                         </div>
 
@@ -385,41 +392,45 @@ export default function ActivityList() {
                         <div
                           className={`text-xs font-medium ${
                             status.toUpperCase() === "OVERDUE"
-                              ? "text-red-400"
+                              ? "text-red-600"
                               : isDueToday
-                              ? "text-orange-400" // Warna khusus jika jatuh tempo HARI INI
-                              : "text-gray-400"
+                              ? "text-orange-600" // Warna warning lebih gelap dikit di bg putih
+                              : "text-gray-600" // Abu sedang
                           }`}
                         >
                           Due {dateText}
                         </div>
                       </div>
 
-                      {/* 3. Garis Pemisah */}
-                      <div className="border-t border-gray-700 my-2"></div>
+                      {/* 3. Garis Pemisah - Ubah border-gray-700 jadi border-gray-100 */}
+                      <div className="border-t border-gray-100 my-2"></div>
 
                       {/* 4. Footer: Company & Button */}
                       <div className="flex items-center justify-between pt-1">
                         {/* Company Name */}
-                        <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium truncate pr-2 max-w-[60%]">
-                          <ReceiptText className="w-3 h-3 text-gray-500 flex-shrink-0" />
-                          <span className="truncate" title={companyName}>
+                        <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium truncate pr-2 max-w-[60%]">
+                          <ReceiptText className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                          <span
+                            className="truncate font-semibold"
+                            title={companyName}
+                          >
                             {companyName}
                           </span>
                         </div>
 
-                        {/* Tombol View Detail */}
+                        {/* Tombol View Detail - Ubah style button agar kontras di bg putih */}
                         {leadId && (
                           <Link
                             href={`/leads/${leadId}?tab=invoice&highlight=${activity.id}`}
                           >
                             <Button
-                              variant="secondary"
+                              variant="outline"
                               size="sm"
-                              className="h-6 px-2 text-[10px] bg-white/10 hover:bg-white/20 text-white border-0"
+                              // Button Putih/Abu muda dengan text gelap
+                              className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
                             >
                               View Detail{" "}
-                              <ArrowUpRight className="w-3 h-3 ml-1" />
+                              <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
                             </Button>
                           </Link>
                         )}
@@ -437,42 +448,68 @@ export default function ActivityList() {
                     // Tambahkan border-l-4 border-blue-500 disini
                     <div
                       key={activity.id}
-                      className="bg-gray-900 text-white rounded-lg p-4 shadow-lg border-l-4 border-blue-500 mb-3"
+                      // --- GLASS STYLE CONTAINER ---
+                      className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
                     >
+                      {/* 1. Header: Judul & Badge Sent */}
                       <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-semibold text-base truncate pr-2">
+                        <h4 className="font-bold text-base truncate pr-2 text-gray-900">
                           {title}
                         </h4>
-                        <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-[10px] h-5 uppercase px-1.5 font-bold">
+                        <Badge className="bg-green-100 text-green-700 border border-green-200 text-[10px] h-5 uppercase px-1.5 font-bold shadow-none">
                           SENT
                         </Badge>
                       </div>
-                      <div className="flex flex-col gap-1 text-xs text-gray-300 mb-3">
+
+                      {/* 2. Detail Waktu & Recipient */}
+                      <div className="flex flex-col gap-1 text-xs text-gray-600 mb-3">
+                        {/* Waktu Kirim */}
                         <div className="flex items-center gap-1.5">
-                          <Clock className="w-3 h-3 text-gray-500" />
-                          <span>Sent at {formatTime(sentTime)}</span>
+                          <Clock className="w-3 h-3 text-gray-600" />
+                          <span>
+                            Sent at{" "}
+                            <span className="text-gray-900 font-semibold">
+                              {formatTime(sentTime)}
+                            </span>
+                          </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-blue-300">
+
+                        {/* Email Penerima */}
+                        <div className="flex items-center gap-1.5 text-blue-600">
                           <Mail className="w-3 h-3" />
-                          <span className="truncate">To: {recipientEmail}</span>
+                          <span className="truncate font-medium">
+                            To: {recipientEmail}
+                          </span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between border-t border-gray-700 pt-2">
-                        <div className="flex items-center gap-1.5 text-xs text-gray-400">
+
+                      {/* 3. Garis Pemisah (Ungu Halus) */}
+                      <div className="border-t border-[#5A4FB5]/10 my-2"></div>
+
+                      {/* 4. Footer: From & Button */}
+                      <div className="flex items-center justify-between pt-1">
+                        <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
                           <User className="w-3 h-3" />{" "}
-                          <span>From: {picName}</span>
+                          <span>
+                            From:{" "}
+                            <span className="text-gray-600 font-semibold">
+                              {picName}
+                            </span>
+                          </span>
                         </div>
+
                         {leadId && (
                           <Link
                             href={`/leads/${leadId}?tab=email&highlight=${activity.id}`}
                           >
                             <Button
-                              variant="secondary"
+                              variant="ghost"
                               size="sm"
-                              className="h-6 px-2 text-[10px] bg-white/10 hover:bg-white/20 text-white border-0"
+                              // Button Milky Glass Style
+                              className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
                             >
                               View Detail{" "}
-                              <ArrowUpRight className="w-3 h-3 ml-1" />
+                              <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
                             </Button>
                           </Link>
                         )}
@@ -495,44 +532,47 @@ export default function ActivityList() {
                   return (
                     <div
                       key={activity.id}
-                      className="bg-gray-900 text-white rounded-lg p-4 shadow-lg border-l-4 border-blue-500 mb-3"
+                      // --- GLASS STYLE CONTAINER (Sama seperti Invoice) ---
+                      className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
                     >
                       {/* 1. Judul */}
-                      <h4 className="font-semibold text-base mb-2 truncate">
+                      <h4 className="font-bold text-base mb-2 truncate text-gray-900">
                         {title}
                       </h4>
 
                       {/* 2. Baris Waktu & Lokasi (Kecil) */}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400 mb-3 justify-between">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 mb-3 justify-between">
                         {/* Tulisan Today at ... */}
                         <span>
                           Today at{" "}
-                          <span className="text-gray-200 font-medium">
+                          <span className="text-gray-900 font-semibold">
                             {timeDisplay}
                           </span>
                         </span>
 
                         {/* Lokasi di kanannya */}
-                        <div className="flex items-center gap-1 text-gray-300">
+                        <div className="flex items-center gap-1 text-gray-600">
                           {location.toLowerCase() === "online" ? (
-                            <Video className="w-3 h-3 text-blue-400" />
+                            <Video className="w-3 h-3 text-blue-500" />
                           ) : (
-                            <MapPin className="w-3 h-3 text-red-400" />
+                            <MapPin className="w-3 h-3 text-red-500" />
                           )}
-                          <span>{location}</span>
+                          <span className="font-medium">{location}</span>
                         </div>
                       </div>
 
-                      {/* 3. Garis Pemisah */}
-                      <div className="border-t border-gray-700 my-2"></div>
+                      {/* 3. Garis Pemisah (Ungu halus) */}
+                      <div className="border-t border-[#5A4FB5]/10 my-2"></div>
 
                       {/* 4. PIC & Tombol View Detail */}
                       <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                          <User className="w-3 h-3" />
+                        <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+                          <User className="w-3 h-3 flex-shrink-0" />
                           <span>
                             PIC:{" "}
-                            <span className="text-gray-300">{picName}</span>
+                            <span className="text-gray-600 font-semibold">
+                              {picName}
+                            </span>
                           </span>
                         </div>
 
@@ -541,12 +581,13 @@ export default function ActivityList() {
                             href={`/leads/${leadId}?tab=meeting&highlight=${activity.id}`}
                           >
                             <Button
-                              variant="secondary"
+                              variant="ghost"
                               size="sm"
-                              className="h-6 px-2 text-[10px] bg-white/10 hover:bg-white/20 text-white border-0"
+                              // Button Glass Style
+                              className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
                             >
                               View Detail{" "}
-                              <ArrowUpRight className="w-3 h-3 ml-1" />
+                              <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
                             </Button>
                           </Link>
                         )}
@@ -564,40 +605,43 @@ export default function ActivityList() {
                 return (
                   <div
                     key={activity.id}
-                    className="bg-gray-900 text-white rounded-lg p-4 shadow-lg border-l-4 border-blue-500 mb-3"
+                    // --- GLASS STYLE CONTAINER ---
+                    className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
                   >
                     {/* 1. Judul */}
-                    <h4 className="font-semibold text-base mb-2 truncate">
+                    <h4 className="font-bold text-base mb-2 truncate text-gray-900">
                       {title}
                     </h4>
 
                     {/* 2. Baris Waktu & Durasi */}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400 mb-3 justify-between">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 mb-3 justify-between">
                       {/* Tulisan Today at ... */}
                       <span>
                         Today at{" "}
-                        <span className="text-gray-200 font-medium">
+                        <span className="text-gray-900 font-semibold">
                           {formatTime(callTime)}
                         </span>
                       </span>
 
-                      {/* Duration di kanannya */}
-                      <div className="flex items-center gap-1 text-gray-300">
-                        <Clock className="w-3 h-3 text-green-400" />
-                        <span>{duration}</span>
+                      {/* Duration di kanannya (Style Badge Putih) */}
+                      <div className="flex items-center gap-1 text-gray-600">
+                        <Clock className="w-3 h-3 text-green-600" />
+                        <span className="font-medium">{duration}</span>
                       </div>
                     </div>
 
-                    {/* 3. Garis Pemisah */}
-                    <div className="border-t border-gray-700 my-2"></div>
+                    {/* 3. Garis Pemisah (Ungu Halus) */}
+                    <div className="border-t border-[#5A4FB5]/10 my-2"></div>
 
                     {/* 4. Contact & Tombol View Detail */}
                     <div className="flex items-center justify-between pt-1">
-                      <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                        <Phone className="w-3 h-3" />
+                      <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+                        <Phone className="w-3 h-3 flex-shrink-0" />
                         <span>
                           Contact:{" "}
-                          <span className="text-gray-300">{contactName}</span>
+                          <span className="text-gray-600 font-semibold">
+                            {contactName}
+                          </span>
                         </span>
                       </div>
 
@@ -606,12 +650,13 @@ export default function ActivityList() {
                           href={`/leads/${leadId}?tab=call&highlight=${activity.id}`}
                         >
                           <Button
-                            variant="secondary"
+                            variant="ghost"
                             size="sm"
-                            className="h-6 px-2 text-[10px] bg-white/10 hover:bg-white/20 text-white border-0"
+                            // Button Milky Glass Style
+                            className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
                           >
                             View Detail{" "}
-                            <ArrowUpRight className="w-3 h-3 ml-1" />
+                            <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
                           </Button>
                         </Link>
                       )}
@@ -902,10 +947,10 @@ export default function ActivityList() {
         </div>
       </CardContent>
 
-      <div className="p-6 pt-0 mt-auto">
+      <div className="w-auto ml-6 mr-6 mt-auto">
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline" className="w-full text-xs text-gray-500">
+            <Button variant="brandInverse" className="w-full text-xs">
               View All Activities
             </Button>
           </DialogTrigger>
