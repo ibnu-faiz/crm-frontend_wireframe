@@ -115,13 +115,13 @@ export default function EmailView({
             key={email.id}
             ref={(el) => { itemRefs.current[email.id] = el; }} // Penting untuk auto-scroll
             className={`transition-all duration-500 rounded-lg ${
-              isHighlighted ? "ring-2 ring-blue-500 ring-offset-2 scale-[1.01] z-10" : ""
+              isHighlighted ? "ring-2 ring-[#CAA9FF] ring-offset-2" : ""
             }`}
           >
             <Card
               className={`group transition-all duration-200 ${
                 isHighlighted 
-                  ? "border-blue-500 bg-blue-50/50 shadow-md" 
+                  ? "bg-[#CAA9FF]/15 border-[#CAA9FF]/30 shadow-sm" 
                   : isDraft
                   ? "border-yellow-300 bg-yellow-50/30"
                   : "hover:border-gray-400"
@@ -135,7 +135,7 @@ export default function EmailView({
                       <AvatarFallback
                         className={`border ${
                           isDraft
-                            ? "bg-yellow-100 border-yellow-200 text-yellow-600"
+                            ? "bg-[#CAA9FF]/30 text-[#5A4FB5] px-2 py-0.5 rounded-full font-bold animate-pulse"
                             : isHighlighted
                             ? "bg-blue-100 border-blue-200 text-blue-600"
                             : "bg-blue-50 border-blue-100 text-blue-600"

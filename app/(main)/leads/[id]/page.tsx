@@ -9,10 +9,8 @@ import {
   Users,
   User,
   Globe,
-  Loader2,
   Check,
   ChevronDown,
-  ChevronRight,
 } from "lucide-react";
 import LeadSummary from "@/components/leads/LeadSummary";
 import LeadActivities from "@/components/leads/LeadActivities";

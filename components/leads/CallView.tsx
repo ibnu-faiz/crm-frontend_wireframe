@@ -114,10 +114,10 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                 key={call.id} 
                 ref={(el) => { itemRefs.current[call.id] = el; }} // Simpan ref untuk scroll
                 className={`rounded-lg transition-all duration-500 ${
-                  isHighlighted ? 'ring-2 ring-blue-500 ring-offset-2' : ''
+                  isHighlighted ? "ring-2 ring-[#CAA9FF] ring-offset-2" : ''
                 }`}
               >
-                <Card className={`hover:shadow-md transition-shadow ${isHighlighted ? 'bg-blue-50/50 border-blue-200' : ''}`}>
+                <Card className={`hover:shadow-md transition-shadow ${isHighlighted ? 'bg-[#CAA9FF]/15 border-[#CAA9FF]/30 shadow-sm' : ''}`}>
                   <CardContent className="p-6">
                     {/* Call Header */}
                     <div className="flex items-start justify-between mb-4">
@@ -131,8 +131,7 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                           <h4 className="font-semibold text-gray-900 flex items-center gap-2">
                             {title}
                             {isHighlighted && (
-                              <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold animate-pulse">
-                              
+                              <span className="text-[10px]bg-[#CAA9FF]/30 text-[#5A4FB5] px-2 py-0.5 rounded-full font-bold animate-pulse">
                               </span>
                             )}
                           </h4>

@@ -137,8 +137,8 @@ export default function InvoiceView({
                     ref={(el) => { itemRefs.current[invoice.id] = el; }} // Pasang REF disini
                     className={`transition-colors border-b border-gray-100 last:border-0 ${
                         isHighlighted 
-                          ? "bg-blue-50/80 hover:bg-blue-100/50 border-blue-200 shadow-inner" // Warna Highlight
-                          : "hover:bg-gray-50/50"
+                          ? "bg-[#CAA9FF]/15 hover:bg-[#CAA9FF]/25 border-[#CAA9FF]/30 shadow-sm z-10 relative"
+      : "hover:bg-gray-50/50"
                     }`}
                   >
                     {/* Invoice No: TITLE */}

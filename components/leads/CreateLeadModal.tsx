@@ -137,11 +137,11 @@ export default function CreateLeadModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Avatar className="w-8 h-8 bg-gray-900">
-              <AvatarFallback className="bg-gray-900 text-white">
+              <AvatarFallback className="bg-[#5A4FB5] text-white">
                 <Plus className="w-4 h-4" />
               </AvatarFallback>
             </Avatar>
@@ -149,10 +149,7 @@ export default function CreateLeadModal({
           </DialogTitle>
         </DialogHeader>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 overflow-y-auto px-1 pr-2"
-        >
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Lead Title */}
           <div className="grid gap-1.5">
             <Label htmlFor="title">Lead Title</Label>
@@ -235,8 +232,13 @@ export default function CreateLeadModal({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="IDR">IDR</SelectItem>
-                  <SelectItem value="USD">USD</SelectItem>
-                  <SelectItem value="EUR">EUR</SelectItem>
+                  <SelectItem value="USD" disabled>
+                    USD (Coming Soon)
+                  </SelectItem>
+
+                  <SelectItem value="EUR" disabled>
+                    EUR (Coming Soon)
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -313,12 +315,12 @@ export default function CreateLeadModal({
                 htmlFor="sourceChannelId"
                 className="text-xs text-gray-500"
               >
-                Channel ID / Username / Link (Optional)
+                Channel ID / Username / Link
               </Label>
               <Input
                 id="sourceChannelId"
                 className="bg-white"
-                placeholder="e.g. @instagram_username, form_id_123, or campaign_link"
+                placeholder="Optional"
                 value={formData.sourceChannelId || ""}
                 onChange={(e) =>
                   handleChange("sourceChannelId", e.target.value)
@@ -385,19 +387,19 @@ export default function CreateLeadModal({
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-1.5">
               <Label htmlFor="clientType">Client Type</Label>
-          <Select
-            value={formData.clientType || ""} // Pastikan state formData punya properti clientType
-            onValueChange={(value) => handleChange("clientType", value)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select Client Type" />
-            </SelectTrigger>
-            <SelectContent>
-              {/* Value "new" dan "existing" disesuaikan dengan helper function Anda */}
-              <SelectItem value="new">New Client</SelectItem>
-              <SelectItem value="existing">Existing Client</SelectItem>
-            </SelectContent>
-          </Select>
+              <Select
+                value={formData.clientType || ""} // Pastikan state formData punya properti clientType
+                onValueChange={(value) => handleChange("clientType", value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select Client Type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Value "new" dan "existing" disesuaikan dengan helper function Anda */}
+                  <SelectItem value="new">New Client</SelectItem>
+                  <SelectItem value="existing">Existing Client</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="dueDate">Due Date</Label>
@@ -406,6 +408,7 @@ export default function CreateLeadModal({
                 type="date"
                 value={formData.dueDate || ""}
                 onChange={(e) => handleChange("dueDate", e.target.value)}
+                className="w-fit"
               />
             </div>
           </div>
@@ -430,7 +433,8 @@ export default function CreateLeadModal({
           {/* Submit Button */}
           <Button
             type="submit"
-            className="w-full bg-gray-800 hover:bg-gray-700"
+            variant="brand"
+            className="w-full"
             disabled={loading}
           >
             {loading ? "Creating..." : "Create Lead"}

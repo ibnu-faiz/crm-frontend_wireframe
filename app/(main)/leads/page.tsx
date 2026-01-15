@@ -16,7 +16,12 @@ import {
   Check,
   FileSpreadsheet,
 } from "lucide-react";
-import { ArchiveBoxIcon, FunnelIcon, SparklesIcon, DocumentTextIcon } from "@heroicons/react/24/solid";
+import {
+  ArchiveBoxIcon,
+  FunnelIcon,
+  SparklesIcon,
+  DocumentTextIcon,
+} from "@heroicons/react/24/solid";
 import LeadsKanban from "@/components/leads/LeadsKanban";
 import CreateLeadModal from "@/components/leads/CreateLeadModal";
 import DeleteLeadDialog from "@/components/leads/DeleteLeadDialog";
@@ -218,7 +223,7 @@ export default function LeadsPage() {
 
   // --- Scroll Logic ---
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
     if (scrollContainerRef.current) {
@@ -233,15 +238,20 @@ export default function LeadsPage() {
   };
 
   const handleScroll = () => {
-    if (scrollContainerRef.current) {
+    if (scrollContainerRef.current && progressBarRef.current) {
       const { scrollLeft, scrollWidth, clientWidth } =
         scrollContainerRef.current;
+
+      // Hitung progress (0 - 100)
       const maxScroll = scrollWidth - clientWidth;
       const progress = maxScroll > 0 ? (scrollLeft / maxScroll) * 100 : 0;
-      setScrollProgress(progress);
+
+      // 3. UPDATE STYLE LANGSUNG (Bypass React State)
+      // Kita langsung tembak CSS-nya, jadi React tidak perlu re-render komponen
+      // Rumus Anda tadi: progress * 0.8 (karena width bar 20%)
+      progressBarRef.current.style.left = `${progress * 0.8}%`;
     }
   };
-
   useEffect(() => {
     const savedView = localStorage.getItem("leadsViewMode");
     if (savedView === "grid" || savedView === "list") {
@@ -371,7 +381,7 @@ export default function LeadsPage() {
                         orientation="vertical"
                         className="mx-1 h-4 bg-blue-200"
                       />
-                      <span className="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                      <span className="bg-[#5A4FB5]/10 text-[#5A4FB5] text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                         {selectedTimeFilters.length +
                           (showUnassignedOnly ? 1 : 0)}
                       </span>
@@ -388,16 +398,16 @@ export default function LeadsPage() {
                       Filter Settings
                     </h4>
                     {(selectedTimeFilters.length > 0 || showUnassignedOnly) && (
-                      <button
+                      <Button
                         onClick={() => {
                           setSelectedTimeFilters([]);
                           setShowUnassignedOnly(false);
                         }}
-                        type="button"
-                        className="px-2 py-1 text-[10px] font-medium rounded-full border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 hover:border-red-300 hover:text-red-800 transition-all"
+                        variant="brandInverse"
+                        size="sm"
                       >
                         Reset All
-                      </button>
+                      </Button>
                     )}
                   </div>
 
@@ -423,7 +433,7 @@ export default function LeadsPage() {
                             onClick={() => toggleTimeFilter(option.value)}
                             className={`flex items-center justify-between px-2 py-1.5 rounded-md cursor-pointer text-sm transition-colors ${
                               isSelected
-                                ? "bg-blue-50 text-blue-700 font-medium"
+                                ? "bg-[#5A4FB5]/10 text-[#5A4FB5] font-medium" // Active: Brand Light
                                 : "text-gray-700 hover:bg-gray-100"
                             }`}
                           >
@@ -432,7 +442,7 @@ export default function LeadsPage() {
                               <div
                                 className={`w-4 h-4 rounded border flex items-center justify-center ${
                                   isSelected
-                                    ? "bg-blue-600 border-blue-600 text-white"
+                                    ? "bg-[#5A4FB5] border-[#5A4FB5] text-white" // Active: Brand Solid
                                     : "border-gray-300 bg-white"
                                 }`}
                               >
@@ -462,7 +472,7 @@ export default function LeadsPage() {
                       onClick={() => setShowUnassignedOnly(!showUnassignedOnly)}
                       className={`flex items-center justify-between px-2 py-1.5 rounded-md cursor-pointer text-sm transition-colors ${
                         showUnassignedOnly
-                          ? "bg-orange-50 text-orange-700 font-medium"
+                          ? "bg-[#5A4FB5]/10 text-[#5A4FB5] font-medium" // Active: Brand Light
                           : "text-gray-700 hover:bg-gray-100"
                       }`}
                     >
@@ -474,7 +484,7 @@ export default function LeadsPage() {
                       <div
                         className={`w-4 h-4 rounded border flex items-center justify-center ${
                           showUnassignedOnly
-                            ? "bg-orange-500 border-orange-500 text-white"
+                            ? "bg-[#5A4FB5] border-[#5A4FB5] text-white" // Active: Brand Solid
                             : "border-gray-300 bg-white"
                         }`}
                       >
@@ -498,12 +508,14 @@ export default function LeadsPage() {
               </Button>
 
               <div className="w-64 h-2 bg-[#F0F2F5] rounded-full overflow-hidden relative">
+                {/* 4. PASANG REF DISINI */}
                 <div
+                  ref={progressBarRef} // <--- Pasang Ref Bar disini
                   className="absolute top-0 left-0 h-full bg-[#5A4FB5] rounded-full"
                   style={{
                     width: "20%",
-                    left: `${scrollProgress * 0.8}%`,
-                    transition: "left 0.1s ease-out",
+                    left: "0%", // Default awal 0
+                    // transition: "left 0.1s" <-- PASTIKAN INI DIHAPUS
                   }}
                 />
               </div>
@@ -528,9 +540,13 @@ export default function LeadsPage() {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        {(loading || !isViewInitialized) ? (
-          <div className={`w-full h-full transition-opacity duration-200 ${!isViewInitialized ? 'opacity-0' : 'opacity-100'}`}>
-             <LeadsLoadingState viewMode={viewMode} />
+        {loading || !isViewInitialized ? (
+          <div
+            className={`w-full h-full transition-opacity duration-200 ${
+              !isViewInitialized ? "opacity-0" : "opacity-100"
+            }`}
+          >
+            <LeadsLoadingState viewMode={viewMode} />
           </div>
         ) : (
           <LeadsKanban
@@ -546,7 +562,6 @@ export default function LeadsPage() {
         )}
       </div>
 
-     
       <LeadsDropZone
         isDragging={isDragging}
         dragOverZone={dragOverZone}
