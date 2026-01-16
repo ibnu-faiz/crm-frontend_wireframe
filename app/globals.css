@@ -123,20 +123,23 @@
 }
 
 @layer base {
-  /* --- Kodingan Lama Anda --- */
   * {
     @apply border-border outline-ring/50;
+    
+    /* --- KHUSUS FIREFOX --- */
+    /* Firefox tidak pakai ::-webkit, tapi pakai properti ini di dalam selector * */
+    scrollbar-width: thin; /* Agar scrollbar tipis */
+    scrollbar-color: #CAA9FF transparent; /* Warna: Thumb Track */
   }
+
   body {
     @apply text-foreground;
   }
 
-  /* --- TAMBAHAN: Global Custom Scrollbar --- */
-  /* Ini akan otomatis mengubah scrollbar di SELURUH aplikasi */
-  
+  /* --- KHUSUS CHROME, EDGE, SAFARI --- */
   *::-webkit-scrollbar {
-    width: 6px;      /* Lebar (Vertikal) */
-    height: 6px;     /* Tinggi (Horizontal) */
+    width: 6px;
+    height: 6px;
   }
 
   *::-webkit-scrollbar-track {
@@ -144,12 +147,12 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: #CAA9FF; /* Warna Ungu Muda (Default) */
+    background-color: #CAA9FF;
     border-radius: 10px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: #5A4FB5; /* Warna Ungu Tua (Hover) */
+    background-color: #5A4FB5;
   }
 }
 
