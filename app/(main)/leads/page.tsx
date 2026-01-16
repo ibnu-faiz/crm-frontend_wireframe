@@ -4,17 +4,12 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Plus,
-  Archive,
-  Filter,
   LayoutGrid,
   List,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
-  Loader2,
   UserX,
   Check,
-  FileSpreadsheet,
 } from "lucide-react";
 import {
   ArchiveBoxIcon,

@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -17,8 +16,8 @@ import {
   Loader2,
   Calendar,
   Download,
-  FileSpreadsheet,
 } from "lucide-react";
+import { DocumentTextIcon } from "@heroicons/react/24/solid";
 import axios from "axios";
 import * as XLSX from "xlsx-js-style";
 
@@ -347,14 +346,18 @@ export default function SalesReportModal({
     if (isOpen) fetchReport();
   }, [isOpen, viewType, year, month, quarter]);
 
-  return (
+ return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-[90vw] w-full h-[90vh] flex flex-col p-0 overflow-hidden sm:max-w-[1200px]"> 
+      <DialogContent className="max-w-[90vw] w-full h-[90vh] flex flex-col p-0 overflow-hidden sm:max-w-[1200px] border-none shadow-2xl">
+        
         {/* HEADER */}
-        <div className="p-6 border-b flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gray-50">
+        <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white z-10 shrink-0">
           <div>
-            <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-blue-600" /> Leads Report
+            <DialogTitle className="text-xl font-bold flex items-center gap-2 text-gray-900">
+              <div className="p-2 bg-[#5A4FB5]/10 rounded-lg">
+                <DocumentTextIcon className="w-5 h-5 text-[#5A4FB5]" />
+              </div>
+              Leads Report
             </DialogTitle>
             <p className="text-sm text-gray-500 mt-1">
               Preview & Export Performance Data
@@ -362,32 +365,33 @@ export default function SalesReportModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Filter Group */}
-            <div className="bg-white border rounded-lg p-1 flex">
+            {/* Filter Group (Toggle) */}
+            <div className="bg-gray-100/50 border border-gray-200 rounded-lg p-1 flex">
               <button
                 onClick={() => setViewType("MONTHLY")}
-                className={`px-3 py-1.5 text-sm rounded-md transition-all ${
+                className={`px-4 py-1.5 text-sm rounded-md transition-all font-medium ${
                   viewType === "MONTHLY"
-                    ? "bg-blue-100 text-blue-700 font-medium"
-                    : "text-gray-600 hover:bg-gray-50"
+                    ? "bg-[#5A4FB5] text-white shadow-sm"
+                    : "text-gray-500 hover:bg-gray-200/50 hover:text-gray-900"
                 }`}
               >
                 Monthly
               </button>
               <button
                 onClick={() => setViewType("QUARTERLY")}
-                className={`px-3 py-1.5 text-sm rounded-md transition-all ${
+                className={`px-4 py-1.5 text-sm rounded-md transition-all font-medium ${
                   viewType === "QUARTERLY"
-                    ? "bg-green-100 text-green-700 font-medium"
-                    : "text-gray-600 hover:bg-gray-50"
+                    ? "bg-[#5A4FB5] text-white shadow-sm"
+                    : "text-gray-500 hover:bg-gray-200/50 hover:text-gray-900"
                 }`}
               >
                 Quarterly
               </button>
             </div>
 
+            {/* Year Selector */}
             <Select value={year} onValueChange={setYear}>
-              <SelectTrigger className="w-[90px] bg-white">
+              <SelectTrigger className="w-[90px] bg-white border-gray-200 focus:border-[#5A4FB5] focus:ring-[#5A4FB5]/20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -396,9 +400,10 @@ export default function SalesReportModal({
               </SelectContent>
             </Select>
 
+            {/* Month/Quarter Selector */}
             {viewType === "MONTHLY" ? (
               <Select value={month} onValueChange={setMonth}>
-                <SelectTrigger className="w-[130px] bg-white">
+                <SelectTrigger className="w-[140px] bg-white border-gray-200 focus:border-[#5A4FB5] focus:ring-[#5A4FB5]/20">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -413,7 +418,7 @@ export default function SalesReportModal({
               </Select>
             ) : (
               <Select value={quarter} onValueChange={setQuarter}>
-                <SelectTrigger className="w-[120px] bg-white">
+                <SelectTrigger className="w-[130px] bg-white border-gray-200 focus:border-[#5A4FB5] focus:ring-[#5A4FB5]/20">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -425,7 +430,7 @@ export default function SalesReportModal({
               </Select>
             )}
 
-            <div className="h-8 w-[1px] bg-gray-300 mx-1"></div>
+            <div className="h-8 w-[1px] bg-gray-200 mx-2"></div>
 
             {/* TOMBOL REFRESH */}
             <Button
@@ -433,6 +438,7 @@ export default function SalesReportModal({
               size="icon"
               onClick={fetchReport}
               title="Refresh Data"
+              className="text-gray-400 hover:text-[#5A4FB5] hover:bg-[#5A4FB5]/10"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -441,65 +447,73 @@ export default function SalesReportModal({
               )}
             </Button>
 
-            {/* --- TOMBOL EXPORT EXCEL --- */}
+            {/* --- TOMBOL EXPORT EXCEL (Brand Variant) --- */}
             <Button
-              className="bg-green-600 hover:bg-green-700 gap-2 ml-2"
+              variant="brand" // Menggunakan variant Brand (Ungu Solid)
+              className="gap-2 ml-2 shadow-md shadow-[#5A4FB5]/20"
               onClick={handleExportExcel}
               disabled={loading || data.length === 0}
             >
-              <Download className="w-4 h-4" />Download Excel
+              <Download className="w-4 h-4" />
+              Download Excel
             </Button>
           </div>
         </div>
 
-        {/* PREVIEW AREA (Tetap ditampilkan agar user yakin datanya benar sebelum download) */}
-        <div className="flex-1 overflow-auto p-6 bg-white">
+        {/* PREVIEW AREA */}
+        <div className="flex-1 overflow-auto p-6 bg-gray-50/30 custom-scrollbar">
           {loading ? (
-            <div className="h-full flex items-center justify-center text-gray-400">
-              <Loader2 className="w-8 h-8 animate-spin mr-2" /> Loading Data...
+            <div className="h-full flex flex-col items-center justify-center text-gray-400 gap-3">
+              <div className="p-4 bg-white rounded-full shadow-sm">
+                 <Loader2 className="w-8 h-8 animate-spin text-[#5A4FB5]" />
+              </div>
+              <p className="text-sm font-medium">Retrieving report data...</p>
             </div>
           ) : (
-            <div className="border rounded-lg overflow-hidden mb-8">
-              {/* Tabel Preview sama seperti sebelumnya... */}
+            <div className="border border-gray-200 rounded-xl overflow-hidden shadow-sm bg-white">
               <table className="w-full text-sm text-left">
-                <thead className="bg-gray-100 text-gray-600 font-semibold border-b">
+                {/* Table Header: Brand Color Soft */}
+                <thead className="bg-[#5A4FB5]/5 text-[#5A4FB5] font-semibold border-b border-gray-100">
                   <tr>
-                    <th className="p-3 w-12 text-center">No</th>
-                    <th className="p-3">Title</th>
-                    <th className="p-3">Company</th>
-                    <th className="p-3">Status</th>
-                    <th className="p-3 text-right">Value</th>
+                    <th className="p-4 w-16 text-center">No</th>
+                    <th className="p-4">Title</th>
+                    <th className="p-4">Company</th>
+                    <th className="p-4">Status</th>
+                    <th className="p-4 text-right">Value</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y">
+                <tbody className="divide-y divide-gray-50">
                   {data.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="p-8 text-center text-gray-400">
-                        No data found.
+                      <td colSpan={5} className="p-12 text-center text-gray-400">
+                        <div className="flex flex-col items-center justify-center gap-2">
+                           <DocumentTextIcon className="w-10 h-10 opacity-20" />
+                           <p>No data found for this period.</p>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     data.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50">
-                        <td className="p-3 text-center text-gray-500">
+                      <tr key={idx} className="hover:bg-[#5A4FB5]/5 transition-colors group">
+                        <td className="p-4 text-center text-gray-400 group-hover:text-[#5A4FB5]">
                           {item.no}
                         </td>
-                        <td className="p-3 font-medium">{item.title}</td>
-                        <td className="p-3 text-gray-600">{item.company}</td>
-                        <td className="p-3">
+                        <td className="p-4 font-medium text-gray-900">{item.title}</td>
+                        <td className="p-4 text-gray-500">{item.company}</td>
+                        <td className="p-4">
                           <span
-                            className={`px-2 py-1 rounded-full text-xs border ${
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
                               item.status === "WON"
-                                ? "bg-green-100 text-green-700 border-green-200"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                                 : item.status === "LOST"
-                                ? "bg-red-100 text-red-700 border-red-200"
-                                : "bg-blue-50 text-blue-700 border-blue-200"
+                                ? "bg-red-50 text-red-700 border-red-200"
+                                : "bg-[#5A4FB5]/10 text-[#5A4FB5] border-[#5A4FB5]/20" // Default/Open pakai Brand Color
                             }`}
                           >
                             {item.status}
                           </span>
                         </td>
-                        <td className="p-3 text-right font-medium">
+                        <td className="p-4 text-right font-medium text-gray-900">
                           {formatIDR(item.value)}
                         </td>
                       </tr>
@@ -513,13 +527,13 @@ export default function SalesReportModal({
 
         {/* FOOTER: SUMMARY CARDS */}
         {summary && (
-          <div className="p-6 bg-gray-50 border-t grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="p-6 bg-white border-t border-gray-100 grid grid-cols-1 md:grid-cols-4 gap-4 shrink-0 z-10">
             {/* Card 1: Volume */}
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <p className="text-xs font-semibold text-gray-500 uppercase">
+            <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                 Total Leads
               </p>
-              <div className="text-2xl font-bold text-gray-800 mt-1">
+              <div className="text-2xl font-bold text-gray-900 mt-1">
                 {summary.totalLeads}
               </div>
               <div className="text-xs text-gray-400 mt-1">
@@ -528,45 +542,51 @@ export default function SalesReportModal({
             </div>
 
             {/* Card 2: Status Breakdown */}
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <p className="text-xs font-semibold text-gray-500 uppercase">
+            <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                 Conversion
               </p>
-              <div className="flex items-center gap-3 mt-2 text-sm">
-                <div className="text-green-600 font-medium">
+              <div className="flex items-center gap-3 mt-2 text-sm font-medium">
+                <div className="text-emerald-600">
                   Won: {summary.countWon}
                 </div>
-                <div className="text-red-600 font-medium">
+                <div className="text-red-600">
                   Lost: {summary.countLost}
                 </div>
-                <div className="text-blue-600 font-medium">
-                  On Going: {summary.countOpen}
+                {/* On Going pakai warna Brand */}
+                <div className="text-[#5A4FB5]">
+                  Ongoing: {summary.countOpen}
                 </div>
               </div>
             </div>
 
             {/* Card 3: Pipeline Value */}
-            <div className="bg-white p-4 rounded-lg border shadow-sm">
-              <p className="text-xs font-semibold text-gray-500 uppercase">
+            <div className="bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                 Pipeline Value
               </p>
-              <div className="text-xl font-bold text-gray-800 mt-1">
+              <div className="text-xl font-bold text-gray-900 mt-1">
                 {formatIDR(summary.totalValuePipeline)}
               </div>
               <div className="text-xs text-gray-400 mt-1">
-                Total potential value
+                Potential value
               </div>
             </div>
 
-            {/* Card 4: Real Revenue */}
-            <div className="bg-white p-4 rounded-lg border shadow-sm ring-1 ring-green-100">
-              <p className="text-xs font-semibold text-green-600 uppercase">
+            {/* Card 4: Real Revenue (Highlight Brand Color) */}
+            <div className="bg-[#5A4FB5]/5 p-4 rounded-xl border border-[#5A4FB5]/20 relative overflow-hidden">
+               {/* Hiasan background */}
+               <div className="absolute -right-2 -top-2 w-16 h-16 bg-[#5A4FB5]/10 rounded-full blur-xl"></div>
+              
+              <p className="text-[10px] font-bold text-[#5A4FB5] uppercase tracking-wider relative z-10">
                 Real Revenue (Won)
               </p>
-              <div className="text-xl font-bold text-green-700 mt-1">
+              <div className="text-xl font-bold text-[#5A4FB5] mt-1 relative z-10">
                 {formatIDR(summary.totalRevenue)}
               </div>
-              <div className="text-xs text-green-500 mt-1">Secured income</div>
+              <div className="text-xs text-[#5A4FB5]/70 mt-1 relative z-10">
+                 Secured income
+              </div>
             </div>
           </div>
         )}

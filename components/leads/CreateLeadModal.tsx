@@ -254,7 +254,7 @@ export default function CreateLeadModal({
               {/* Origin Dropdown */}
               <div className="grid gap-1.5">
                 <Label htmlFor="sourceOrigin" className="text-xs text-gray-500">
-                  Origin (Asal)
+                  Origin
                 </Label>
                 <Select
                   value={formData.sourceOrigin || ""}
@@ -279,7 +279,7 @@ export default function CreateLeadModal({
                   htmlFor="sourceChannel"
                   className="text-xs text-gray-500"
                 >
-                  Channel (Media)
+                  Channel
                 </Label>
                 <Select
                   value={formData.sourceChannel || ""}
