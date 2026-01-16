@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { X } from 'lucide-react';
+import * as React from "react";
+import { Check, X } from "lucide-react";
 
-import { Badge } from '@/components/ui/badge';
+import { Badge } from "@/components/ui/badge";
 import {
   Command,
   CommandGroup,
   CommandItem,
   CommandList,
-} from '@/components/ui/command'; // Ini sekarang akan ditemukan
-import { Command as CommandPrimitive } from 'cmdk'; // Ini juga
+} from "@/components/ui/command"; // Ini sekarang akan ditemukan
+import { Command as CommandPrimitive } from "cmdk"; // Ini juga
 
 type Option = {
   value: string;
@@ -30,7 +30,7 @@ export function MultiSelect({
   options,
   selected,
   onChange,
-  placeholder = 'Select...',
+  placeholder = "Select...",
   className,
   disabled,
   ...props
@@ -49,12 +49,14 @@ export function MultiSelect({
 
   return (
     <CommandPrimitive
-      className={`overflow-visible bg-transparent ${className}`}
+      className={`overflow-visible bg-transparent w-full min-w-0 ${className}`}
       {...props}
     >
-      <div className={`group rounded-md border border-input px-3 py-2 text-sm ring-offset-background focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ${
-        disabled ? "cursor-not-allowed opacity-50" : "" // <-- Tambahkan style disabled
-      }`}>
+      <div
+        className={`group rounded-md border border-gray-200 bg-white px-3 py-2 text-sm ring-offset-background focus-within:ring-[1px] focus-within:ring-[#CAA9FF]/50 focus-within:border-[#CAA9FF] transition-all ${
+          disabled ? "cursor-not-allowed opacity-50 bg-gray-50" : ""
+        }`}
+      >
         <div className="flex flex-wrap gap-1">
           {selected.map((value) => {
             const label = options.find((opt) => opt.value === value)?.label;
@@ -62,15 +64,15 @@ export function MultiSelect({
               <Badge
                 key={value}
                 variant="secondary"
-                className="gap-1"
+                className="gap-1 rounded-sm bg-gray-100 text-gray-700 hover:bg-gray-200 border border-gray-200 flex items-center max-w-[150px]"
               >
-                {label}
+                <span className="truncate">{label}</span>
                 <button
                   type="button"
                   className="rounded-full outline-none ring-offset-background focus:ring-2 focus:ring-ring focus:ring-offset-2"
                   // --- PERBAIKAN TIPE 'any' ---
                   onKeyDown={(e: React.KeyboardEvent) => {
-                    if (e.key === 'Enter') {
+                    if (e.key === "Enter") {
                       handleUnselect(value);
                     }
                   }}
@@ -106,23 +108,35 @@ export function MultiSelect({
                 return (
                   <CommandItem
                     key={option.value}
-                    // --- PERBAIKAN TIPE 'any' ---
                     onMouseDown={(e: React.MouseEvent) => {
                       e.preventDefault();
                       e.stopPropagation();
                     }}
                     onSelect={() => {
-                      if (isSelected) {
-                        handleUnselect(option.value);
-                      } else {
-                        handleSelect(option.value);
-                      }
+                      if (isSelected) handleUnselect(option.value);
+                      else handleSelect(option.value);
                     }}
-                    className={`cursor-pointer ${
-                      isSelected ? 'font-bold' : ''
+                    className={`cursor-pointer px-2 py-1.5 rounded-sm text-sm flex items-center gap-2 ${
+                      isSelected
+                        ? "bg-[#5A4FB5]/10 text-[#5A4FB5] font-medium"
+                        : "text-gray-700 hover:bg-gray-100"
                     }`}
                   >
-                    {option.label}
+                    {/* KOTAK CHECKBOX */}
+                    <div
+                      className={`w-4 h-4 border rounded flex items-center justify-center shrink-0 transition-colors ${
+                        isSelected
+                          ? "bg-[#5A4FB5] border-[#5A4FB5] text-white" // Text white agar ikon ceklis putih
+                          : "border-gray-300"
+                      }`}
+                    >
+                      {/* Ganti kotak putih dengan Icon Check */}
+                      {isSelected && (
+                        <Check className="w-3 h-3 text-white" strokeWidth={2} />
+                      )}
+                    </div>
+
+                    <span className="truncate">{option.label}</span>
                   </CommandItem>
                 );
               })}
