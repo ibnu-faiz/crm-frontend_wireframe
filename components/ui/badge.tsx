@@ -17,6 +17,8 @@ const badgeVariants = cva(
         
         brandInverse: 
           "bg-white text-[#5A4FB5] border-[#5A4FB5] hover:bg-[#5A4FB5]/10",
+        brandSecondary: 
+          "border-transparent bg-[#5A4FB5]/10 text-[#5A4FB5] hover:bg-[#5A4FB5]/20",
       },
     },
     defaultVariants: {

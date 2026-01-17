@@ -14,7 +14,25 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer border-input dark:bg-input/30 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary data-[state=checked]:border-primary focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-[4px] border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
+        // BASE STYLES
+        "peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs outline-none transition-shadow",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        
+        // FOCUS STYLES
+        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        
+        // ERROR STYLES
+        "aria-invalid:ring-destructive/20 aria-invalid:border-destructive dark:aria-invalid:ring-destructive/40",
+
+        // --- WARNA CHECKED (BAGIAN YANG DIUBAH) ---
+        // Ganti bg-primary jadi bg-[#5A4FB5]
+        // Ganti border-primary jadi border-[#5A4FB5]
+        // Ganti text-primary-foreground jadi text-white
+        "data-[state=checked]:bg-[#5A4FB5] data-[state=checked]:border-[#5A4FB5] data-[state=checked]:text-white",
+        
+        // DARK MODE ADJUSTMENT (Opsional, agar tetap ungu di dark mode)
+        "dark:data-[state=checked]:bg-[#5A4FB5] dark:data-[state=checked]:border-[#5A4FB5] dark:data-[state=checked]:text-white",
+
         className
       )}
       {...props}
