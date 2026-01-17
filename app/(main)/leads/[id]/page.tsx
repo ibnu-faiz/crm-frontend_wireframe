@@ -1,22 +1,18 @@
 "use client";
-import { useState, useEffect, use, useCallback } from "react";
+import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   ChevronLeft,
-  Trash2,
-  Users,
-  User,
-  Globe,
   Check,
   ChevronDown,
 } from "lucide-react";
+import { GlobeAltIcon, UserIcon, UsersIcon, TrashIcon } from "@heroicons/react/24/solid";
 import LeadSummary from "@/components/leads/LeadSummary";
 import LeadActivities from "@/components/leads/LeadActivities";
 import DeleteLeadDialog from "@/components/leads/DeleteLeadDialog";
 import EditSummaryModal from "@/components/leads/EditSummaryModal";
-import { getLeadById, deleteLead, updateLead } from "@/lib/api/leads";
+import { deleteLead, updateLead } from "@/lib/api/leads";
 import { Lead, LeadStatus } from "@/lib/types";
 import { Toaster, toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
@@ -126,7 +122,7 @@ export default function LeadDetailPage({
       <div className="flex items-center gap-3 mb-4">
         {/* 1. Tombol Bulat (Hanya Ikon) */}
         <Button
-          variant="outline"
+          variant="brandInverse"
           size="icon" // Penting: Biar ukurannya kotak presisi
           onClick={handleBack}
           className="rounded-full" // Biar jadi lingkaran sempurna
@@ -145,7 +141,7 @@ export default function LeadDetailPage({
           <div className="flex items-start justify-between mb-4">
             {/* Bagian Kiri: Judul & Perusahaan */}
             <div className="flex items-center gap-3">
-              <Globe className="w-10 h-10 text-gray-500 flex-shrink-0" />
+              <GlobeAltIcon className="w-15 h-15 text-[#5A4FB5] flex-shrink-0" />
               <div>
                 <h1 className="text-2xl font-bold">
                   {lead.title || "No Title"}
@@ -162,7 +158,7 @@ export default function LeadDetailPage({
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     {/* UBAH STYLE DI SINI: Menggunakan variant="outline" agar sama dengan tombol Delete */}
-                    <Button variant="outline" className="gap-2 capitalize">
+                    <Button variant="brandInverse" className="gap-2 capitalize">
                       <Check className="w-4 h-4" />
                       <span>{formatStatus(lead.status)}</span>
                       <ChevronDown className="w-4 h-4 ml-1 opacity-50" />
@@ -180,7 +176,7 @@ export default function LeadDetailPage({
                           {formatStatus(status)}
                         </span>
                         {lead.status === status && (
-                          <Check className="w-4 h-4 text-green-600" />
+                          <Check className="w-4 h-4 text-[#5A4FB5]" />
                         )}
                       </DropdownMenuItem>
                     ))}
@@ -190,22 +186,22 @@ export default function LeadDetailPage({
 
               {lead.label && (
                 <div>
-                  <Badge
-                    variant="outline"
+                  <Button
+                    variant="brandInverse"
                     className="capitalize py-2 px-3 text-sm"
                   >
                     {lead.label}
-                  </Badge>
+                  </Button>
                 </div>
               )}
 
               {/* Tombol Delete */}
               <Button
-                variant="outline"
+                variant="brandInverse"
                 size="icon"
                 onClick={() => setIsDeleteDialogOpen(true)}
               >
-                <Trash2 className="w-4 h-4" />{" "}
+                <TrashIcon className="w-4 h-4" />{" "}
                 {/* Adjusted icon size to standard */}
               </Button>
             </div>
@@ -215,9 +211,9 @@ export default function LeadDetailPage({
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
             {/* Admin by (CreatedBy) */}
             <div className="flex items-center gap-2">
-              <User className="w-4 h-4 text-gray-500" />
+              <UserIcon className="w-4 h-4 text-[#5A4FB5]" />
               <div>
-                <p className="text-xs text-gray-500">Created by</p>
+                <p className="text-xs text-gray-500">PIC</p>
                 <p className="text-sm font-medium">
                   {lead.createdBy?.name || "N/A"}
                 </p>
@@ -226,7 +222,7 @@ export default function LeadDetailPage({
 
             {/* Team (AssignedUsers) */}
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-gray-500" />
+              <UsersIcon className="w-4 h-4 text-[#5A4FB5]" />
               <div>
                 <p className="text-xs text-gray-500">Team</p>
                 <div className="flex items-center gap-1">
