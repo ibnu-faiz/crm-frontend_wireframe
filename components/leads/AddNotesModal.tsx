@@ -156,7 +156,7 @@ export default function AddNoteModal({
               id="description"
               placeholder="Enter note..."
               rows={6}
-              className="resize-none"
+              className="resize-y"
               value={content}
               onChange={(e) => setContent(e.target.value)}
               required

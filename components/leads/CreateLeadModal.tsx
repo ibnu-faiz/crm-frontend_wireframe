@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Plus } from "lucide-react";
+import { BriefcaseIcon } from "@heroicons/react/24/solid";
 import { CreateLeadData, LeadStatus, LeadPriority } from "@/lib/types";
 
 // --- KONFIGURASI SOURCE (Mapping Origin -> Channel) ---
@@ -140,9 +140,9 @@ export default function CreateLeadModal({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Avatar className="w-8 h-8 bg-gray-900">
+            <Avatar className="w-10 h-10">
               <AvatarFallback className="bg-[#5A4FB5] text-white">
-                <Plus className="w-4 h-4" />
+                <BriefcaseIcon className="w-6 h-6" />
               </AvatarFallback>
             </Avatar>
             Create New Lead

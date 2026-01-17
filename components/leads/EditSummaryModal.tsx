@@ -191,16 +191,17 @@ export default function EditSummaryModal({
               <Input
                 id="dealValue"
                 type="number"
-                value={formData.value}
+                value={formData.value || ""}
                 onChange={(e) => handleChange('value', e.target.value)}
                 required
                 disabled={loading}
+                className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="currency">Currency</Label>
               <Select
-                value={formData.currency}
+                value={formData.currency || ""}
                 onValueChange={(value) => handleChange('currency', value)}
                 disabled={loading}
               >

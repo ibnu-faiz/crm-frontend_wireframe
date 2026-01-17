@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, Plus, Loader2 } from "lucide-react";
+import { Search, Plus, Loader2 } from "lucide-react";
+import { FunnelIcon } from "@heroicons/react/24/solid";
 import {
   Popover,
   PopoverContent,
@@ -145,10 +146,10 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
     isLoading: invoicesLoading,
     mutate: mutateInvoices,
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/invoices`, fetcher);
-  const {
-    data: salesTeam,
-    isLoading: salesTeamLoading,
-  } = useSWR<TeamMember[]>(`${API_URL}/sales`, fetcher);
+  const { data: salesTeam, isLoading: salesTeamLoading } = useSWR<TeamMember[]>(
+    `${API_URL}/sales`,
+    fetcher
+  );
 
   // --- Handlers Added ---
   const handleNoteAdded = () => {
@@ -335,77 +336,77 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
 
   // LeadActivities.tsx
 
-const handleUpdateCall = async (callId: string, updateData: any) => {
-  if (!calls) return;
+  const handleUpdateCall = async (callId: string, updateData: any) => {
+    if (!calls) return;
 
-  const call = calls.find((c) => c.id === callId);
-  if (!call) return;
+    const call = calls.find((c) => c.id === callId);
+    if (!call) return;
 
-  // 1. GABUNGKAN DATA LAMA + BARU
-  // Di sini kita pastikan data yang dikirim selengkap Modal
-  const currentMeta = call.meta || {};
-  const newMeta = { ...currentMeta, ...updateData };
+    // 1. GABUNGKAN DATA LAMA + BARU
+    // Di sini kita pastikan data yang dikirim selengkap Modal
+    const currentMeta = call.meta || {};
+    const newMeta = { ...currentMeta, ...updateData };
 
-  // --- OPTIMISTIC UPDATE UI (Supaya cepat) ---
-  mutateCalls(
-    calls.map((c) => (c.id === callId ? { ...c, meta: newMeta } : c)),
-    false
-  );
-  if (activities) {
-    mutateActivities(
-       activities.map((a) => (a.id === callId ? { ...a, meta: newMeta } : a)),
-       false
+    // --- OPTIMISTIC UPDATE UI (Supaya cepat) ---
+    mutateCalls(
+      calls.map((c) => (c.id === callId ? { ...c, meta: newMeta } : c)),
+      false
     );
-  }
-
-  try {
-    const token = localStorage.getItem("token");
-    
-    // GANTI URL KE ENDPOINT ACTIVITY (YANG SAMA DENGAN MODAL)
-    // Modal pakai: `${API_URL}/leads/${leadId}/calls/${callId}` (Jika edit)
-    // TAPI TADI ANDA BILANG URL ITU MUNGKIN SALAH?
-    // Mari kita pakai URL yang SAMA PERSIS dengan di Modal Edit Mode:
-    const endpoint = `${API_URL}/leads/${leadId}/calls/${callId}`;
-
-    // --- BENTUK PAYLOAD SUPAYA MIRIP MODAL ---
-    const payload = {
-      // Field wajib yang mungkin dicek backend
-      type: call.type, 
-      title: call.title || call.content,
-      content: call.content || call.title,
-      description: call.description, 
-      scheduledAt: call.scheduledAt, 
-      
-      // Meta yang sudah diupdate
-      meta: newMeta
-    };
-
-    const res = await fetch(endpoint, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-       // Debugging error agar jelas
-       const text = await res.text();
-       console.error("Server Error:", text);
-       throw new Error("Server rejected update");
+    if (activities) {
+      mutateActivities(
+        activities.map((a) => (a.id === callId ? { ...a, meta: newMeta } : a)),
+        false
+      );
     }
 
-    toast.success("Call updated");
-    mutateCalls();     // Refresh data asli dari server
-    mutateActivities();
-  } catch (err) {
-    console.error("Update failed:", err);
-    toast.error("Failed to update call");
-    mutateCalls();      // Rollback jika gagal
-    mutateActivities();
-  }
-};
+    try {
+      const token = localStorage.getItem("token");
+
+      // GANTI URL KE ENDPOINT ACTIVITY (YANG SAMA DENGAN MODAL)
+      // Modal pakai: `${API_URL}/leads/${leadId}/calls/${callId}` (Jika edit)
+      // TAPI TADI ANDA BILANG URL ITU MUNGKIN SALAH?
+      // Mari kita pakai URL yang SAMA PERSIS dengan di Modal Edit Mode:
+      const endpoint = `${API_URL}/leads/${leadId}/calls/${callId}`;
+
+      // --- BENTUK PAYLOAD SUPAYA MIRIP MODAL ---
+      const payload = {
+        // Field wajib yang mungkin dicek backend
+        type: call.type,
+        title: call.title || call.content,
+        content: call.content || call.title,
+        description: call.description,
+        scheduledAt: call.scheduledAt,
+
+        // Meta yang sudah diupdate
+        meta: newMeta,
+      };
+
+      const res = await fetch(endpoint, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        // Debugging error agar jelas
+        const text = await res.text();
+        console.error("Server Error:", text);
+        throw new Error("Server rejected update");
+      }
+
+      toast.success("Call updated");
+      mutateCalls(); // Refresh data asli dari server
+      mutateActivities();
+    } catch (err) {
+      console.error("Update failed:", err);
+      toast.error("Failed to update call");
+      mutateCalls(); // Rollback jika gagal
+      mutateActivities();
+    }
+  };
 
   const handleUpdateInvoiceStatus = async (
     invoiceId: string,
@@ -466,22 +467,47 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
 
     let filtered = [...data];
 
+    // --- LOGIKA SEARCH YANG DIPERBAIKI ---
     if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter((item) => {
-        const contentMatch = (item.content || "").toLowerCase().includes(query);
-        const titleMatch = (item.meta?.title || "")
-          .toLowerCase()
-          .includes(query);
-        const subjectMatch = (item.meta?.subject || "")
-          .toLowerCase()
-          .includes(query);
-        const statusMatch = (item.meta?.status || "")
-          .toLowerCase()
-          .includes(query);
-        return contentMatch || titleMatch || subjectMatch || statusMatch;
+      const query = searchQuery.toLowerCase().trim();
+      
+      filtered = filtered.filter((item: any) => { 
+        // Kita pakai 'any' sebentar agar bisa akses semua field tanpa error TypeScript
+        
+        // 1. Cek Content & Description (Root & Meta)
+        const content = (item.content || "").toLowerCase();
+        const description = (item.description || item.meta?.description || "").toLowerCase();
+
+        // 2. Cek Title & Subject (PENTING: Cek Root Title juga!)
+        const title = (item.title || item.meta?.title || "").toLowerCase();
+        const subject = (item.subject || item.meta?.subject || "").toLowerCase();
+
+        // 3. Cek Status & Lokasi
+        const status = (item.status || item.meta?.status || "").toLowerCase();
+        const location = (item.location || item.meta?.location || "").toLowerCase();
+
+        // 4. Cek Spesifik Invoice (Nomor Invoice)
+        const invoiceNo = (item.meta?.invoiceNumber || "").toLowerCase();
+
+        // 5. Cek Peserta/Attendees (Jika user cari nama orang di meeting)
+        const attendeesName = Array.isArray(item.attendees) 
+          ? item.attendees.map((a: any) => a.name || "").join(" ").toLowerCase()
+          : "";
+
+        // Gabungkan semua pencarian
+        return (
+          content.includes(query) ||
+          description.includes(query) ||
+          title.includes(query) ||
+          subject.includes(query) ||
+          status.includes(query) ||
+          location.includes(query) ||
+          invoiceNo.includes(query) ||
+          attendeesName.includes(query)
+        );
       });
     }
+    // -------------------------------------
 
     if (dateFilter !== "all") {
       const now = new Date();
@@ -541,19 +567,23 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
   const getSearchPlaceholder = () => {
     switch (activeTab) {
       case "invoice":
-        return "Search invoice no or status...";
+        return "Search invoice no or status";
       case "meeting":
-        return "Search meeting title...";
+        return "Search meeting title";
       case "email":
-        return "Search email subject...";
+        return "Search email subject";
       case "notes":
-        return "Search notes content...";
+        return "Search notes content";
       case "call":
-        return "Search call content...";
+        return "Search call title";
       default:
-        return "Search activities...";
+        return "Search activities";
     }
   };
+
+  const [isFocused, setIsFocused] = useState(false);
+
+  const isActive = isFocused || searchQuery.length > 0;
 
   const renderTabContent = () => {
     const isLoading =
@@ -649,18 +679,29 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
       {/* Header: Search */}
       <div className="ml-3 mr-3 bg-white">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          {isActive && (
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#CAA9FF] stroke-[2.5] animate-in fade-in duration-200" />
+          )}
+
           <Input
-            type="search"
+            type="text"
             placeholder={getSearchPlaceholder()}
-            className="pl-10 h-9 bg-gray-50 border-gray-200 rounded-full text-sm"
+            className={`pr-8 h-9 text-sm rounded-full transition-all duration-200 outline-none focus-visible:ring-0 
+        ${
+          isActive
+            ? "pl-9 bg-white border-2 !border-[#CAA9FF] placeholder:text-gray-400 text-gray-900 shadow-sm"
+            : "pl-4 bg-[#5A4FB5]/5 border border-[#5A4FB5]/20 backdrop-blur-md placeholder:text-gray-500 text-gray-900"
+        }
+      `}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
           />
         </div>
       </div>
 
-      {/* Header: Tabs */}
+     {/* Header: Tabs */}
       <div className="w-full bg-white h-11 px-4">
         <div className="flex w-full h-11 border-b-2 border-gray-200">
           {tabs.map((tab) => {
@@ -678,13 +719,13 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
                   setDateFilter("all");
                 }}
                 className={`
-          group flex-1 flex items-center justify-center gap-2 h-11 text-sm transition-all whitespace-nowrap
-          ${
-            isActive
-              ? "text-gray-900 border-b-2 border-gray-900 font-semibold"
-              : "text-gray-500 hover:text-gray-800 border-b-2 border-transparent font-medium"
-          }
-        `}
+                  group flex-1 flex items-center justify-center gap-2 h-11 text-sm transition-all whitespace-nowrap
+                  ${
+                    isActive
+                      ? "text-gray-900 border-b-2 border-[#5A4FB5] font-semibold" // Teks Hitam, Garis Ungu
+                      : "text-gray-500 hover:text-gray-800 border-b-2 border-transparent font-medium"
+                  }
+                `}
               >
                 {tab.label}
                 {count !== null && count > 0 && (
@@ -692,11 +733,12 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
                     variant="secondary"
                     className={`h-5 px-1.5 text-[10px] rounded-full transition-colors ${
                       isActive
-                        ? "bg-gray-200 text-gray-900 font-semibold"
-                        : "bg-gray-100 text-gray-500 group-hover:text-gray-800 group-hover:bg-gray-200"
+                        // Style Glass: Background Ungu Transparan, Teks Ungu
+                        ? "bg-[#5A4FB5]/10 text-[#5A4FB5] font-bold"
+                        : "bg-gray-100 text-gray-500 group-hover:text-gray-800"
                     }`}
                   >
-                   {count}
+                    {count}
                   </Badge>
                 )}
               </button>
@@ -706,26 +748,27 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
       </div>
 
       {/* Header: Toolbar (Rata Kiri) */}
+     {/* Header: Toolbar (Rata Kiri) */}
       <div className="flex items-center justify-start gap-3 pl-4 pb-3 border-b border-gray-100 bg-white">
         <Popover>
           <PopoverTrigger asChild>
             <Button
-              variant="outline"
-              className={`gap-2 border-gray-300 hover:bg-gray-100 rounded-full ${
+              variant="brandInverse"
+              className={`gap-2 ${
                 dateFilter !== "all" ||
                 selectedTypes.length > 0 ||
                 selectedStatuses.length > 0
-                  ? "bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:text-blue-800"
-                  : "text-gray-700"
+                  ? "bg-[#5A4FB5]/10 backdrop-blur-sm border-[#CAA9FF] text-[#5A4FB5] shadow-sm"
+                 : ""
               }`}
             >
-              <Filter className="w-4 h-4" /> Filters
+              <FunnelIcon className="w-4 h-4" /> Filters
               {(dateFilter !== "all" ||
                 selectedTypes.length > 0 ||
                 selectedStatuses.length > 0) && (
                 <Badge
                   variant="secondary"
-                  className="h-5 px-1.5 rounded-full ml-1 text-[10px] font-semibold bg-gray-200 text-gray-500"
+                  className="h-5 px-1.5 rounded-full ml-1 text-[10px] font-semibold bg-[#5A4FB5]/20 text-[#5A4FB5]"
                 >
                   {(dateFilter !== "all" ? 1 : 0) +
                     selectedTypes.length +
@@ -817,9 +860,9 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
               )}
 
               <Button
-                variant="outline"
+                variant="brandInverse"
                 size="sm"
-                className="w-full text-xs h-8 text-gray-500"
+                className="w-full text-xs h-8"
                 onClick={() => {
                   setDateFilter("all");
                   setSelectedTypes([]);
@@ -832,9 +875,12 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
           </PopoverContent>
         </Popover>
 
+        {/* --- ADD BUTTONS (Menggunakan variant="brand") --- */}
+
         {activeTab === "timeline" && (
           <Button
-            className="bg-gray-900 hover:bg-gray-700 gap-2 px-4 h-9"
+            variant="brand"
+            className="gap-2 px-4 h-9"
             onClick={() => setIsAddActivityOpen(true)}
           >
             <Plus className="w-3.5 h-3.5" /> Activity
@@ -842,7 +888,8 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
         )}
         {activeTab === "notes" && (
           <Button
-            className="bg-gray-900 hover:bg-gray-700 gap-2 px-4 h-9"
+            variant="brand"
+            className="gap-2 px-4 h-9"
             onClick={() => setIsAddNotesOpen(true)}
           >
             <Plus className="w-3.5 h-3.5" /> Note
@@ -850,7 +897,8 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
         )}
         {activeTab === "meeting" && (
           <Button
-            className="bg-gray-900 hover:bg-gray-700 gap-2 px-4 h-9"
+            variant="brand"
+            className="gap-2 px-4 h-9"
             onClick={() => setIsAddMeetingOpen(true)}
           >
             <Plus className="w-3.5 h-3.5" /> Meeting
@@ -858,7 +906,8 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
         )}
         {activeTab === "call" && (
           <Button
-            className="bg-gray-900 hover:bg-gray-700 gap-2 px-4 h-9"
+            variant="brand"
+            className="gap-2 px-4 h-9"
             onClick={() => setIsAddCallOpen(true)}
           >
             <Plus className="w-3.5 h-3.5" /> Call
@@ -866,7 +915,8 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
         )}
         {activeTab === "email" && (
           <Button
-            className="bg-gray-900 hover:bg-gray-700 gap-2 px-4 h-9"
+            variant="brand"
+            className="gap-2 px-4 h-9"
             onClick={() => setIsAddEmailOpen(true)}
           >
             <Plus className="w-3.5 h-3.5" /> Email
@@ -874,7 +924,8 @@ const handleUpdateCall = async (callId: string, updateData: any) => {
         )}
         {activeTab === "invoice" && (
           <Button
-            className="bg-gray-900 hover:bg-gray-700 gap-2 px-4 h-9"
+            variant="brand"
+            className="gap-2 px-4 h-9"
             onClick={() => setIsAddInvoiceOpen(true)}
           >
             <Plus className="w-3.5 h-3.5" /> Invoice
