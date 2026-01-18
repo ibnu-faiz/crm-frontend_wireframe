@@ -368,6 +368,7 @@ export default function AddInvoiceModal({
                 value={invoiceDate || ""} // Safety check
                 onChange={(e) => setInvoiceDate(e.target.value)}
                 disabled={loading}
+                className="w-fit"
                 required
               />
             </div>
@@ -378,6 +379,7 @@ export default function AddInvoiceModal({
                 value={dueDate || ""} // Safety check
                 onChange={(e) => setDueDate(e.target.value)}
                 disabled={loading}
+                className="w-fit"
               />
             </div>
           </div>
@@ -457,7 +459,7 @@ export default function AddInvoiceModal({
             <Label>Items</Label>
             <div className="mt-2 border rounded-lg overflow-hidden">
               <table className="w-full">
-                <thead className="bg-gray-900 text-white">
+                <thead className="bg-[#5A4FB5] text-white">
                   <tr>
                     <th className="text-left p-3 font-medium w-1/4">
                       Item Name
@@ -573,7 +575,8 @@ export default function AddInvoiceModal({
           <div className="flex gap-2 pt-4 border-t">
             <Button
               type="submit"
-              className="flex-1 bg-gray-800 hover:bg-gray-700"
+              className="flex-1"
+              variant="brand"
               disabled={loading}
             >
               {loading ? (

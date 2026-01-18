@@ -11,7 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { MoreHorizontal, ReceiptText, Check, ChevronDown } from "lucide-react";
+import { MoreHorizontal, Check, ChevronDown } from "lucide-react";
+import { DocumentCurrencyDollarIcon } from "@heroicons/react/24/solid";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -96,25 +97,32 @@ export default function InvoiceView({
 
   return (
     <div className="space-y-4 w-full overflow-hidden">
-      <div className="border rounded-lg bg-white shadow-sm w-full overflow-hidden">
+      <div className="border rounded-lg bg-white shadow-sm overflow-hidden py-0 mt-1 mx-1">
         <Table className="table-fixed w-full">
-          <TableHeader>
-            <TableRow className="bg-gray-50 hover:bg-gray-50 border-b border-gray-200">
-              <TableHead className="w-[25%] px-2 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">
+           <TableHeader>
+            {/* Background Ungu Muda & Border Ungu Tipis */}
+            <TableRow className="bg-[#5A4FB5]/5 hover:bg-[#5A4FB5]/10 border-b border-[#5A4FB5]/20">
+              
+              <TableHead className="w-[25%] px-2 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Invoice No.
               </TableHead>
-              <TableHead className="w-[15%] px-1 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">
+              
+              <TableHead className="w-[15%] px-1 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Date
               </TableHead>
-              <TableHead className="w-[15%] px-2 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">
+              
+              <TableHead className="w-[15%] px-2 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Due Date
               </TableHead>
-              <TableHead className="w-[15%] px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">
+              
+              <TableHead className="w-[15%] px-4 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Status
               </TableHead>
-              <TableHead className="w-[20%] px-7 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">
+              
+              <TableHead className="w-[20%] px-7 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-right">
                 Total
               </TableHead>
+              
               <TableHead className="w-[10%] px-6 py-3" />
             </TableRow>
           </TableHeader>
@@ -145,7 +153,7 @@ export default function InvoiceView({
                     <TableCell className="px-2 py-2 align-middle text-center">
                       <button
                         onClick={() => onPreviewInvoice(invoice.id)}
-                        className="text-left text-blue-600 hover:text-blue-800 hover:underline font-semibold text-sm"
+                        className="text-left text-gray-900 hover:text-[#483F90] hover:underline font-semibold text-sm"
                         title={invoice.title || invoice.content} 
                       >
                         {invoice.title || invoice.content || "(No Number)"}
@@ -225,7 +233,7 @@ export default function InvoiceView({
                             onClick={() => onPreviewInvoice(invoice.id)}
                             className="cursor-pointer"
                           >
-                            <ReceiptText className="w-4 h-4 mr-2 text-gray-500" />
+                            <DocumentCurrencyDollarIcon className="w-4 h-4 mr-2 text-gray-500" />
                             Preview
                           </DropdownMenuItem>
                           <DropdownMenuItem
@@ -255,7 +263,7 @@ export default function InvoiceView({
                 >
                   <div className="flex flex-col items-center gap-3">
                     <div className="p-3 bg-gray-50 rounded-full">
-                      <ReceiptText className="w-8 h-8 text-gray-300" />
+                      <DocumentCurrencyDollarIcon className="w-8 h-8 text-gray-400" />
                     </div>
                     <p className="text-gray-900 text-lg font-medium">
                       No invoices found
