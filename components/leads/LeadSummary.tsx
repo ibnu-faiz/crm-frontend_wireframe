@@ -8,7 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   CalendarClock,
-  CalendarPlus,
+  Calendar,
   User,
   Phone,
   Mail,
@@ -154,7 +154,7 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
 
             {/* Created At (Tanggal Dibuat) */}
             <div className="flex items-center gap-2 text-gray-500">
-              <CalendarPlus className="w-4 h-4 text-[#5A4FB5]" />
+              <Calendar className="w-4 h-4 text-[#5A4FB5]" />
               <span>{formatDate(lead.createdAt)}</span>
             </div>
 
