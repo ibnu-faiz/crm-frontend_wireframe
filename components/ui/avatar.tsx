@@ -2,9 +2,11 @@
 
 import * as React from "react"
 import * as AvatarPrimitive from "@radix-ui/react-avatar"
+import { cva, type VariantProps } from "class-variance-authority" // 1. Import CVA
 
 import { cn } from "@/lib/utils"
 
+// --- AVATAR IMAGE (Tidak Diganggu, Sesuai Logic Anda) ---
 const AvatarImage = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Image>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
@@ -16,7 +18,6 @@ const AvatarImage = React.forwardRef<
   let finalSrc = src;
 
   // LOGIC FIX: Cek dulu apakah 'src' itu sebuah TEXT (string)
-  // Kalau 'src' berupa Blob (file upload mentah), jangan diapa-apakan.
   if (typeof src === "string") {
     if (src.startsWith("/public") || src.startsWith("/uploads")) {
       finalSrc = `${apiUrl}${src}`;
@@ -34,6 +35,7 @@ const AvatarImage = React.forwardRef<
 })
 AvatarImage.displayName = AvatarPrimitive.Image.displayName
 
+// --- AVATAR ROOT ---
 function Avatar({
   className,
   ...props
@@ -50,30 +52,38 @@ function Avatar({
   )
 }
 
-// function AvatarImage({
-//   className,
-//   ...props
-// }: React.ComponentProps<typeof AvatarPrimitive.Image>) {
-//   return (
-//     <AvatarPrimitive.Image
-//       data-slot="avatar-image"
-//       className={cn("aspect-square size-full", className)}
-//       {...props}
-//     />
-//   )
-// }
+// --- 2. DEFINISI VARIANT UNTUK FALLBACK ---
+const avatarFallbackVariants = cva(
+  "flex size-full items-center justify-center rounded-full", // Base Styles
+  {
+    variants: {
+      variant: {
+        default: "bg-muted text-muted-foreground", // Abu-abu Bawaan
+        
+        // --- Custom Variants ---
+        brand: "bg-[#5A4FB5] text-white", // Ungu Solid
+        brandSoft: "bg-[#5A4FB5]/10 text-[#5A4FB5]", // Ungu Transparan (Glass)
+        outline: "border border-gray-200 bg-transparent text-gray-600", // Garis tipis
+        danger: "bg-red-100 text-red-600", // Merah
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
 
+// --- 3. UPDATE AVATAR FALLBACK ---
 function AvatarFallback({
   className,
+  variant, // Terima props variant
   ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Fallback>) {
+}: React.ComponentProps<typeof AvatarPrimitive.Fallback> & VariantProps<typeof avatarFallbackVariants>) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
-      className={cn(
-        "bg-muted flex size-full items-center justify-center rounded-full",
-        className
-      )}
+      // Gabungkan variant dengan className
+      className={cn(avatarFallbackVariants({ variant }), className)}
       {...props}
     />
   )
