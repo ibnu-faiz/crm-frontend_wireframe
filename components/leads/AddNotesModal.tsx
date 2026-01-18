@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input'; // <-- Impor Input
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, File as FileIcon, X, Paperclip } from 'lucide-react';
@@ -35,15 +35,16 @@ export default function AddNoteModal({
 }: AddNoteModalProps) {
   const isEditMode = noteId !== null && noteId !== undefined;
   
+  // 1. Tambahkan State Title
+  const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [file, setFile] = useState<File | null>(null); // State untuk file baru
-  const [existingAttachmentUrl, setExistingAttachmentUrl] = useState<string | null>(null); // State untuk file lama
-  const [removeAttachment, setRemoveAttachment] = useState(false); // State untuk hapus file
+  const [file, setFile] = useState<File | null>(null);
+  const [existingAttachmentUrl, setExistingAttachmentUrl] = useState<string | null>(null);
+  const [removeAttachment, setRemoveAttachment] = useState(false);
   
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Ambil data saat mode edit
   useEffect(() => {
     const fetchNoteData = async () => {
       if (isEditMode && open) {
@@ -53,10 +54,9 @@ export default function AddNoteModal({
             `${API_URL}/leads/${leadId}/notes/${noteId}`
           ) as LeadActivity;
           
-          // --- PERBAIKAN DISINI ---
-          // Ambil description (schema baru), fallback ke content (legacy)
+          // 2. Load Title saat Edit (Cek root title atau meta title)
+          setTitle(noteData.title || noteData.meta?.title || '');
           setContent(noteData.description || noteData.content || '');
-          
           setExistingAttachmentUrl(noteData.meta?.attachmentUrl || null);
         } catch (err) {
           setError('Failed to load record Notes');
@@ -66,6 +66,7 @@ export default function AddNoteModal({
         }
       } else {
         // Reset form
+        setTitle(''); // Reset Title
         setContent('');
         setFile(null);
         setExistingAttachmentUrl(null);
@@ -89,33 +90,27 @@ export default function AddNoteModal({
     
     const method = isEditMode ? 'PATCH' : 'POST';
 
-    // --- BUAT FORMDATA ---
     const formData = new FormData();
     
-    // Kita kirim sebagai 'content' karena controller memetakannya ke 'description'
-    formData.append('content', content); 
-    
-    // Opsional: Kirim title default "Note"
-    formData.append('title', 'Note');
+    // 3. Masukkan Title dari State ke FormData
+    formData.append('title', title); 
+    formData.append('content', content);
 
     if (file) {
-      formData.append('attachment', file); // Tambahkan file baru
+      formData.append('attachment', file);
     }
     
     if (isEditMode && removeAttachment) {
-      formData.append('removeAttachment', 'true'); // Kirim flag hapus
+      formData.append('removeAttachment', 'true');
     }
-    // ---
 
     try {
       const res = await fetch(url, {
         method: method,
         headers: {
-          // HAPUS 'Content-Type': 'application/json'
-          // Browser akan mengaturnya ke 'multipart/form-data' secara otomatis
           'Authorization': `Bearer ${token}`
         },
-        body: formData, // Kirim FormData
+        body: formData,
       });
 
       if (!res.ok) {
@@ -137,7 +132,7 @@ export default function AddNoteModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setFile(e.target.files[0]);
-      setExistingAttachmentUrl(null); // Hapus file lama jika ada
+      setExistingAttachmentUrl(null);
       setRemoveAttachment(false);
     }
   };
@@ -150,6 +145,20 @@ export default function AddNoteModal({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
+          
+          {/* 4. UI Input Title Baru */}
+          <div className="grid gap-1.5">
+            <Label htmlFor="title">Title</Label>
+            <Input
+              id="title"
+              placeholder="e.g. Meeting Summary"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+              disabled={loading}
+            />
+          </div>
+
           <div className="grid gap-1.5">
             <Label htmlFor="description">Description</Label>
             <Textarea
@@ -164,36 +173,34 @@ export default function AddNoteModal({
             />
           </div>
 
-          {/* --- BAGIAN FILE INPUT BARU --- */}
           <div className="grid gap-1.5">
             <Label htmlFor="attachment">Attachment (Optional)</Label>
             
-            {/* Tampilkan file baru yang dipilih */}
             {file && (
-              <div className="flex items-center justify-between p-2 bg-gray-100 rounded-md">
+              <div className="flex items-center justify-between p-2 rounded-md border bg-gray-50">
                 <div className="flex items-center gap-2 text-sm">
                   <FileIcon className="w-4 h-4" />
                   <span>{file.name}</span>
                 </div>
-                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setFile(null)}>
+                <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => setFile(null)}>
                   <X className="w-4 h-4" />
                 </Button>
               </div>
             )}
             
-            {/* Tampilkan file lama (mode edit) */}
             {existingAttachmentUrl && (
-              <div className="flex items-center justify-between p-2 bg-gray-100 rounded-md">
+              <div className="flex items-center justify-between p-2 rounded-md border bg-gray-50">
                 <a 
                   href={existingAttachmentUrl} 
                   target="_blank" 
                   rel="noopener noreferrer" 
-                  className="flex items-center gap-2 text-sm text-blue-600 hover:underline"
+                  className="flex items-center gap-2 text-sm hover:underline"
                 >
                   <Paperclip className="w-4 h-4" />
                   <span>{existingAttachmentUrl.split('/').pop()}</span>
                 </a>
                 <Button 
+                  type="button"
                   variant="ghost" 
                   size="icon" 
                   className="h-6 w-6" 
@@ -207,7 +214,6 @@ export default function AddNoteModal({
               </div>
             )}
 
-            {/* Tampilkan Input File jika belum ada file */}
             {!file && !existingAttachmentUrl && (
               <Input
                 id="attachment"
@@ -217,11 +223,10 @@ export default function AddNoteModal({
               />
             )}
           </div>
-          {/* --- AKHIR BAGIAN FILE INPUT --- */}
 
           {error && <p className="text-sm text-red-500">{error}</p>}
 
-          <Button type="submit" className="w-full bg-gray-800 hover:bg-gray-700" disabled={loading}>
+          <Button type="submit" className="w-full" disabled={loading} variant="brand">
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (isEditMode ? 'Update Note' : 'Create Note')}
           </Button>
         </form>
