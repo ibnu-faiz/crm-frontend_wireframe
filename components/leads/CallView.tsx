@@ -3,7 +3,8 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Calendar, Clock, Phone, MoreHorizontal, User, FileText } from 'lucide-react';
+import { Calendar, Clock, MoreHorizontal, User } from 'lucide-react';
+import { PhoneIcon } from '@heroicons/react/24/solid';
 import { LeadActivity } from '@/lib/types';
 import {
   DropdownMenu,
@@ -84,7 +85,7 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed border-gray-200 rounded-lg bg-gray-50/50">
         <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-          <Phone className="w-6 h-6 text-gray-400" />
+          <PhoneIcon className="w-6 h-6 text-gray-400" />
         </div>
         <p className="text-gray-900 font-medium">No calls logged yet</p>
         <p className="text-sm text-gray-500 mt-1 max-w-xs">Scheduled calls and call logs will appear here.</p>
@@ -93,8 +94,8 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
   }
 
  return (
-    <div className="space-y-4">
-      <div className="space-y-4">
+    <div className="space-y-3">
+      <div className="space-y-3">
         {calls && calls.length > 0 ? (
           calls.map((call) => {
             const title = call.title || call.content || '(No Title)';
@@ -112,26 +113,33 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
             return (
               <div 
                 key={call.id} 
-                ref={(el) => { itemRefs.current[call.id] = el; }} // Simpan ref untuk scroll
-                className={`rounded-lg transition-all duration-500 ${
-                  isHighlighted ? "ring-2 ring-[#CAA9FF] ring-offset-2" : ''
-                }`}
+                ref={(el) => { itemRefs.current[call.id] = el; }}
               >
-                <Card className={`hover:shadow-md transition-shadow ${isHighlighted ? 'bg-[#CAA9FF]/15 border-[#CAA9FF]/30 shadow-sm' : ''}`}>
+               <Card
+                  // 2. SEMUA LOGIKA VISUAL PINDAH KE SINI
+                  // Gunakan 'ring-inset' agar border menyatu ke dalam dan menutupi ujung background
+                  // Gunakan 'border-transparent' agar tidak ada garis ganda
+                  className={`hover:shadow-md transition-all duration-300 py-0 mt-1 mx-1 overflow-hidden ${
+                    isHighlighted
+                      ? "bg-[#CAA9FF]/15 shadow-sm" // Highlight: Background Ungu + Ring Ungu Solid
+                      : "" // Normal: Putih + Ring Abu
+                  }`}
+                >
                   <CardContent className="p-6">
                     {/* Call Header */}
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-start gap-3">
                         <Avatar className="w-10 h-10">
-                          <AvatarFallback className="bg-gray-300 text-black">
-                            <Phone className="w-5 h-5 fill-current" />
+                          <AvatarFallback variant="brandSoft">
+                            <PhoneIcon className="w-5 h-5" />
                           </AvatarFallback>
                         </Avatar>
                         <div>
                           <h4 className="font-semibold text-gray-900 flex items-center gap-2">
                             {title}
                             {isHighlighted && (
-                              <span className="text-[10px]bg-[#CAA9FF]/30 text-[#5A4FB5] px-2 py-0.5 rounded-full font-bold animate-pulse">
+                              <span className="text-[10px] bg-[#CAA9FF]/30 text-[#5A4FB5] px-2 py-0.5 rounded-full font-bold animate-pulse">
+                                This
                               </span>
                             )}
                           </h4>
@@ -142,13 +150,13 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                       </div>
                       <div className="flex items-center gap-2">
                         <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Calendar className="w-4 h-4" />
+                          <Calendar className="w-4 h-4 text-[#5A4FB5]" />
                           <span>{formatCreationDate(call.createdAt)}</span>
                         </div>
                         
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="brandGhost" size="icon">
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -165,23 +173,23 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                     </div>
 
                     {/* TAMPILAN DETAIL */}
-                    <div className="grid grid-cols-2 gap-4 mb-4 p-4 bg-gray-50 rounded-lg border">
+                    <div className="grid grid-cols-2 gap-4 mb-4 p-4 bg-[#CAA9FF]/10 rounded-lg border">
                       <div className="flex items-start gap-3">
-                        <User className="w-5 h-5 text-gray-500 mt-1" />
+                        <User className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Contact</p>
                           <p className="text-sm text-gray-600">{contactName || '-'}</p>
                         </div>
                       </div>
                       <div className="flex items-start gap-3">
-                        <Clock className="w-5 h-5 text-gray-500 mt-1" />
+                        <Clock className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Duration</p>
                           <p className="text-sm text-gray-600">{duration || '-'}</p>
                         </div>
                       </div>
                       <div className="flex items-start gap-3 col-span-2">
-                        <Calendar className="w-5 h-5 text-gray-500 mt-1" />
+                        <Calendar className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Call Time</p>
                           <p className="text-sm text-gray-600">{formatCallDate(callTime)}</p>

@@ -264,6 +264,7 @@ export default function AddCallModal({
                 value={callTime}
                 onChange={(e) => setCallTime(e.target.value)}
                 disabled={loading}
+                className='w-fit'
               />
             </div>
             <div className="grid gap-1.5">
@@ -329,7 +330,7 @@ export default function AddCallModal({
           {error && <p className="text-sm text-red-500">{error}</p>}
 
           {/* Submit Button */}
-          <Button type="submit" className="w-full bg-gray-800 hover:bg-gray-700" disabled={loading}>
+          <Button type="submit" variant="brand" className="w-full" disabled={loading}>
             {loading ? <Loader2 className="animate-spin" /> : (isEditMode ? 'Update Call' : 'Add new call')}
           </Button>
         </form>
