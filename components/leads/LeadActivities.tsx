@@ -934,7 +934,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
       </div>
 
       {/* Content */}
-      <div className="flex-1 bg-gray-50/50 p-6 overflow-y-auto min-h-[500px]">
+      <div className="flex-1 bg-gray-50/50 p-3 py-0 pb-3 overflow-y-auto min-h-[500px]">
         {renderTabContent()}
       </div>
 
