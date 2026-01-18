@@ -235,7 +235,7 @@ export default function AddMeetingModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl max-h-[90vh] w-full overflow-y-auto overflow-x-hidden">
         <DialogHeader>
           <DialogTitle>
             {isEditMode ? "Edit Meeting" : "Add New Meeting"}
@@ -284,6 +284,7 @@ export default function AddMeetingModal({
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   disabled={loading}
+                  className="w-fit"
                 />
               </div>
               <div className="grid gap-1.5">
@@ -315,6 +316,7 @@ export default function AddMeetingModal({
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
                   disabled={loading}
+                  className="w-fit"
                 />
               </div>
               <div className="grid gap-1.5">
@@ -325,6 +327,7 @@ export default function AddMeetingModal({
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
                   disabled={loading}
+                  className="w-fit"
                 />
               </div>
               <div className="grid gap-1.5">
@@ -339,10 +342,10 @@ export default function AddMeetingModal({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Asia/Jakarta">Asia/Jakarta</SelectItem>
-                    <SelectItem value="America/New_York">
-                      America/New_York
+                    <SelectItem value="America/New_York" disabled>
+                      America/New York
                     </SelectItem>
-                    <SelectItem value="Europe/London">Europe/London</SelectItem>
+                    <SelectItem value="Europe/London" disabled>Europe/London</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -413,7 +416,8 @@ export default function AddMeetingModal({
           {/* Submit Button */}
           <Button
             type="submit"
-            className="w-full bg-gray-800 hover:bg-gray-700"
+            variant="brand"
+            className="w-full"
             disabled={loading}
           >
             {loading ? (

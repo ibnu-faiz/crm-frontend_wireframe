@@ -5,14 +5,8 @@ import { useSearchParams } from "next/navigation"; // Import useSearchParams
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  Calendar,
-  Video,
-  Clock,
-  MapPin,
-  MoreHorizontal,
-  Users,
-} from "lucide-react";
+import { Calendar, Clock, MapPin, MoreHorizontal, Users } from "lucide-react";
+import { VideoCameraIcon } from "@heroicons/react/24/solid";
 import { LeadActivity, TeamMember } from "@/lib/types";
 import {
   DropdownMenu,
@@ -100,7 +94,7 @@ export default function MeetingView({
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed border-gray-200 rounded-lg bg-gray-50/50">
         <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-          <Video className="w-6 h-6 text-gray-400" />
+          <VideoCameraIcon className="w-6 h-6 text-gray-400" />
         </div>
         <p className="text-gray-900 font-medium">No meetings scheduled yet</p>
         <p className="text-sm text-gray-500 mt-1 max-w-xs">
@@ -119,8 +113,8 @@ export default function MeetingView({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-4">
+    <div className="space-y-3">
+      <div className="space-y-3">
         {meetings && meetings.length > 0 ? (
           meetings.map((meeting) => {
             const title = meeting.title || meeting.content || "(No Title)";
@@ -156,14 +150,16 @@ export default function MeetingView({
                 key={meeting.id}
                 ref={(el) => {
                   itemRefs.current[meeting.id] = el;
-                }} // Simpan ref
-                className={`rounded-lg transition-all duration-500 ${
-                  isHighlighted ? "ring-2 ring-[#CAA9FF] ring-offset-2" : ""
-                }`}
+                }}
               >
                 <Card
-                  className={`hover:shadow-md transition-shadow ${
-                    isHighlighted ? "bg-[#CAA9FF]/15 border-[#CAA9FF]/30 shadow-sm" : ""
+                  // 2. SEMUA LOGIKA VISUAL PINDAH KE SINI
+                  // Gunakan 'ring-inset' agar border menyatu ke dalam dan menutupi ujung background
+                  // Gunakan 'border-transparent' agar tidak ada garis ganda
+                  className={`hover:shadow-md transition-all duration-300 py-0 mt-1 mx-1 overflow-hidden ${
+                    isHighlighted
+                      ? "bg-[#CAA9FF]/15 shadow-sm" // Highlight: Background Ungu + Ring Ungu Solid
+                      : "" // Normal: Putih + Ring Abu
                   }`}
                 >
                   <CardContent className="p-6">
@@ -171,15 +167,17 @@ export default function MeetingView({
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex items-start gap-3">
                         <Avatar className="w-10 h-10">
-                          <AvatarFallback className="bg-gray-300 text-black">
-                            <Video className="w-5 h-5 fill-current" />
+                          <AvatarFallback variant="brandSoft">
+                            <VideoCameraIcon className="w-5 h-5" />
                           </AvatarFallback>
                         </Avatar>
                         <div>
                           <h4 className="font-semibold text-gray-900 flex items-center gap-2">
                             {title}
                             {isHighlighted && (
-                              <span className="text-[10px] bg-[#CAA9FF]/30 text-[#5A4FB5] px-2 py-0.5 rounded-full font-bold animate-pulse"></span>
+                              <span className="text-[10px] bg-[#CAA9FF]/30 text-[#5A4FB5] px-2 py-0.5 rounded-full font-bold animate-pulse">
+                                This
+                              </span>
                             )}
                           </h4>
                           <p className="text-sm text-gray-500">
@@ -190,13 +188,13 @@ export default function MeetingView({
                       <div className="flex items-center gap-2">
                         {/* TANGGAL DIBUAT (Created At) */}
                         <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <Calendar className="w-4 h-4" />
+                          <Calendar className="w-4 h-4 text-[#5A4FB5]" />
                           <span>{formatCreationDate(meeting.createdAt)}</span>
                         </div>
 
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
+                            <Button variant="brandGhost" size="icon">
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -218,10 +216,10 @@ export default function MeetingView({
                     </div>
 
                     {/* TAMPILAN DETAIL */}
-                    <div className="grid grid-cols-2 gap-4 mb-4 p-4 bg-gray-50 rounded-lg border">
+                    <div className="grid grid-cols-2 gap-4 mb-4 p-4 bg-[#CAA9FF]/10 rounded-lg border">
                       {/* Kapan */}
                       <div className="flex items-start gap-3">
-                        <Calendar className="w-5 h-5 text-gray-500 mt-1" />
+                        <Calendar className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Date</p>
                           <p className="text-sm text-gray-600">
@@ -230,7 +228,7 @@ export default function MeetingView({
                         </div>
                       </div>
                       <div className="flex items-start gap-3">
-                        <Clock className="w-5 h-5 text-gray-500 mt-1" />
+                        <Clock className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Time</p>
                           <p className="text-sm text-gray-600">
@@ -240,7 +238,7 @@ export default function MeetingView({
                       </div>
                       {/* Dimana */}
                       <div className="flex items-start gap-3">
-                        <MapPin className="w-5 h-5 text-gray-500 mt-1" />
+                        <MapPin className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Location</p>
                           <p className="text-sm text-gray-600">
@@ -250,7 +248,7 @@ export default function MeetingView({
                                 href={link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-blue-500 underline ml-1"
+                                className="text-[#5A4FB5] underline ml-1"
                               >
                                 (Link Meeting)
                               </a>
@@ -260,7 +258,7 @@ export default function MeetingView({
                       </div>
                       {/* Siapa (Attendees) */}
                       <div className="flex items-start gap-3">
-                        <Users className="w-5 h-5 text-gray-500 mt-1" />
+                        <Users className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Attendees</p>
                           <p className="text-sm text-gray-600">
