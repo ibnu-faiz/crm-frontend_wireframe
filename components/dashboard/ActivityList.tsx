@@ -15,17 +15,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { MapPin, ReceiptText, Clock, User, ArrowUpRight } from "lucide-react";
 import {
-  MapPin,
-  Loader2,
-  Video,
-  Phone,
-  Mail,
-  ReceiptText,
-  Clock,
-  User,
-  ArrowUpRight,
-} from "lucide-react";
+  DocumentCurrencyDollarIcon,
+  PhoneIcon,
+  EnvelopeIcon,
+  VideoCameraIcon,
+} from "@heroicons/react/24/solid";
 import { cn } from "@/lib/utils";
 import { fetcher } from "@/lib/fetcher";
 import { LeadActivity } from "@/lib/types";
@@ -119,7 +115,7 @@ export default function ActivityList() {
 
   const { data: activitiesData, isLoading } = useSWR<LeadActivity[]>(
     `${API_URL}/dashboard/schedule`,
-    fetcher
+    fetcher,
   );
 
   if (isLoading) {
@@ -156,7 +152,7 @@ export default function ActivityList() {
     if (currentUser.role?.toUpperCase() === "SALES") {
       const assignedUsers = associatedLead?.assignedUsers || [];
       const isAssigned = assignedUsers.some(
-        (u: any) => String(u.id) === String(currentUser.id)
+        (u: any) => String(u.id) === String(currentUser.id),
       );
       const isCreator = (act.createdBy as any)?.id === currentUser.id;
 
@@ -200,10 +196,10 @@ export default function ActivityList() {
     })
     .sort((a, b) => {
       const dateA = new Date(
-        a.scheduledAt || a.meta?.startTime || a.createdAt || 0
+        a.scheduledAt || a.meta?.startTime || a.createdAt || 0,
       ).getTime();
       const dateB = new Date(
-        b.scheduledAt || b.meta?.startTime || b.createdAt || 0
+        b.scheduledAt || b.meta?.startTime || b.createdAt || 0,
       ).getTime();
       return dateB - dateA;
     });
@@ -260,10 +256,10 @@ export default function ActivityList() {
       if (!isADraft && isBDraft) return 1;
 
       const dateA = new Date(
-        a.scheduledAt || a.meta?.startTime || a.createdAt || 0
+        a.scheduledAt || a.meta?.startTime || a.createdAt || 0,
       ).getTime();
       const dateB = new Date(
-        b.scheduledAt || b.meta?.startTime || b.createdAt || 0
+        b.scheduledAt || b.meta?.startTime || b.createdAt || 0,
       ).getTime();
       return dateA - dateB;
     })
@@ -289,7 +285,7 @@ export default function ActivityList() {
                   "rounded-full whitespace-nowrap px-4 h-8 text-xs font-medium transition-all",
                   isActive
                     ? "bg-[#5A4FB5] text-white hover:bg-[#483D9B] shadow-md" // Active: Brand Solid
-                    : "bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-900 border-transparent" // Inactive
+                    : "bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-900 border-transparent", // Inactive
                 )}
               >
                 {tab.label}
@@ -300,376 +296,351 @@ export default function ActivityList() {
       </CardHeader>
 
       <CardContent className="justify-center mb-5">
-        {/* === TODAY ACTIVITIES SECTION (DIPISAH BERDASARKAN TIPE) === */}
+        {/* === TODAY ACTIVITIES SECTION === */}
         <div className="mb-5">
           <h3 className="font-semibold text-m text-black mb-3 flex items-center gap-2">
             Today Activities
           </h3>
 
-          {todayActivities.length > 0 ? (
-            <div className="space-y-4">
-              {todayActivities.map((activity) => {
-                const leadId = activity.leadId || (activity as any).lead?.id;
-                const title = activity.title || activity.content;
-                const picName = activity.createdBy?.name || "System";
+          {(() => {
+            // 1. FILTER DATA TERLEBIH DAHULU (Sebelum Render)
+            const filteredActivities = todayActivities.filter((activity) => {
+              // Khusus logika INVOICE: Sembunyikan yang PAID lama
+              if (activeTab === "INVOICE") {
+                const status = activity.meta?.status || "Pending";
+                const isPaid = status.toUpperCase() === "PAID";
 
-                // --- A. TAMPILAN INVOICE (TODAY) ---
-                if (activeTab === "INVOICE") {
-                  // ... (variabel lain tetap sama)
-                  const invoiceNo =
-                    activity.title ||
-                    activity.content ||
-                    activity.meta?.invoiceNo ||
-                    "(No Number)";
-                  const rawAmount =
-                    activity.meta?.totalAmount || activity.meta?.amount || 0;
-                  const amount = Number(rawAmount);
-                  const status = activity.meta?.status || "Pending";
-                  const dueDate = activity.meta?.dueDate;
+                // Cek apakah diupdate hari ini
+                const lastInteraction = new Date(
+                  activity.updatedAt || activity.createdAt,
+                );
+                const today = new Date();
+                const isUpdatedToday =
+                  lastInteraction.getDate() === today.getDate() &&
+                  lastInteraction.getMonth() === today.getMonth() &&
+                  lastInteraction.getFullYear() === today.getFullYear();
 
-                  const isPaid = status.toUpperCase() === "PAID";
-                  // Cek tanggal update terakhir (atau created)
-                  const lastInteraction = new Date(
-                    activity.updatedAt || activity.createdAt
-                  );
-                  const today = new Date();
-                  const isUpdatedToday =
-                    lastInteraction.getDate() === today.getDate() &&
-                    lastInteraction.getMonth() === today.getMonth() &&
-                    lastInteraction.getFullYear() === today.getFullYear();
-
-                  if (isPaid && !isUpdatedToday) {
-                    return null; // <--- Ini akan menghapus item ini dari tampilan
-                  }
-
-                  // Logika Nama Perusahaan
-                  const rawBilledTo = activity.meta?.billedTo || "";
-                  const billedToName = rawBilledTo.split("\n")[0];
-                  const companyName =
-                    activity.meta?.companyName || billedToName || "Client Name";
-
-                  // LOGIKA TANGGAL PINTAR (TODAY / DATE)
-
-                  const isDueToday = isToday(dueDate);
-                  const dateText = isDueToday
-                    ? "Today"
-                    : dueDate
-                    ? formatDueDateInvoice(dueDate)
-                    : "-";
-
-                  return (
-                    <div
-                      key={activity.id}
-                      // UBAH CONTAINER STYLE: White Background + Brand Border
-                      className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
-                    >
-                      {/* 1. Header: No Invoice & Status */}
-                      <div className="flex justify-between items-start mb-1">
-                        <h4 className="font-bold text-base truncate pr-2 text-gray-900">
-                          {invoiceNo}
-                        </h4>
-                        <Badge
-                          className={`text-[10px] h-5 uppercase px-1.5 font-bold ${
-                            status.toUpperCase() === "PAID"
-                              ? "bg-green-100 text-green-700 border-green-200" // Green Light
-                              : status.toUpperCase() === "OVERDUE"
-                              ? "bg-red-100 text-red-700 border-red-200" // Red Light
-                              : "bg-blue-100 text-blue-700 border-blue-200" // Blue Light
-                          }`}
-                        >
-                          {status}
-                        </Badge>
-                      </div>
-
-                      {/* 2. Middle: Harga & Tanggal */}
-                      <div className="flex justify-between items-end mb-3">
-                        {/* Harga (Kiri) - Ubah text-white jadi text-gray-900 */}
-                        <div className="text-xs font-bold text-gray-900">
-                          Rp {amount.toLocaleString("id-ID")}
-                        </div>
-
-                        {/* Tanggal Due Date (Kanan) */}
-                        <div
-                          className={`text-xs font-medium ${
-                            status.toUpperCase() === "OVERDUE"
-                              ? "text-red-600"
-                              : isDueToday
-                              ? "text-orange-600" // Warna warning lebih gelap dikit di bg putih
-                              : "text-gray-600" // Abu sedang
-                          }`}
-                        >
-                          Due {dateText}
-                        </div>
-                      </div>
-
-                      {/* 3. Garis Pemisah - Ubah border-gray-700 jadi border-gray-100 */}
-                      <div className="border-t border-gray-100 my-2"></div>
-
-                      {/* 4. Footer: Company & Button */}
-                      <div className="flex items-center justify-between pt-1">
-                        {/* Company Name */}
-                        <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium truncate pr-2 max-w-[60%]">
-                          <ReceiptText className="w-3 h-3 text-gray-400 flex-shrink-0" />
-                          <span
-                            className="truncate font-semibold"
-                            title={companyName}
-                          >
-                            {companyName}
-                          </span>
-                        </div>
-
-                        {/* Tombol View Detail - Ubah style button agar kontras di bg putih */}
-                        {leadId && (
-                          <Link
-                            href={`/leads/${leadId}?tab=invoice&highlight=${activity.id}`}
-                          >
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              // Button Putih/Abu muda dengan text gelap
-                              className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
-                            >
-                              View Detail{" "}
-                              <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
-                            </Button>
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  );
+                // Jika PAID tapi bukan hari ini, buang dari list (return false)
+                if (isPaid && !isUpdatedToday) {
+                  return false;
                 }
-                // --- B. TAMPILAN EMAIL (TODAY) ---
-                if (activeTab === "EMAIL") {
-                  const recipientEmail =
-                    activity.meta?.to || activity.meta?.recipientEmail || "-";
-                  const sentTime = activity.createdAt || activity.scheduledAt;
+              }
+              // Tab lain (Email/Call/Meeting) lolos semua (return true)
+              return true;
+            });
 
-                  return (
-                    // Tambahkan border-l-4 border-blue-500 disini
-                    <div
-                      key={activity.id}
-                      // --- GLASS STYLE CONTAINER ---
-                      className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
-                    >
-                      {/* 1. Header: Judul & Badge Sent */}
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className="font-bold text-base truncate pr-2 text-gray-900">
+            // 2. CEK JUMLAH DATA SETELAH DIFILTER
+            if (filteredActivities.length > 0) {
+              return (
+                <div className="space-y-4">
+                  {filteredActivities.map((activity) => {
+                    const leadId =
+                      activity.leadId || (activity as any).lead?.id;
+                    const title = activity.title || activity.content;
+                    const picName = activity.createdBy?.name || "System";
+
+                    // --- RENDER CARD: INVOICE ---
+                    if (activeTab === "INVOICE") {
+                      const invoiceNo =
+                        activity.title ||
+                        activity.content ||
+                        activity.meta?.invoiceNo ||
+                        "(No Number)";
+                      const rawAmount =
+                        activity.meta?.totalAmount ||
+                        activity.meta?.amount ||
+                        0;
+                      const amount = Number(rawAmount);
+                      const status = activity.meta?.status || "Pending";
+                      const dueDate = activity.meta?.dueDate;
+
+                      // Logika Nama Perusahaan
+                      const rawBilledTo = activity.meta?.billedTo || "";
+                      const billedToName = rawBilledTo.split("\n")[0];
+                      const companyName =
+                        activity.meta?.companyName ||
+                        billedToName ||
+                        "Client Name";
+
+                      // Logika Date Text
+                      const isDueToday =
+                        new Date(dueDate).toDateString() ===
+                        new Date().toDateString();
+                      // (Simplified date check for render)
+                      const dateText = isDueToday
+                        ? "Today"
+                        : dueDate
+                          ? dueDate
+                          : "-";
+
+                      return (
+                        <div
+                          key={activity.id}
+                          className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
+                        >
+                          <div className="flex justify-between items-start mb-1">
+                            <h4 className="font-bold text-base truncate pr-2 text-gray-900">
+                              {invoiceNo}
+                            </h4>
+                            <Badge
+                              className={`text-[10px] h-5 uppercase px-1.5 font-bold pointer-events-none ${
+                                status.toUpperCase() === "PAID"
+                                  ? "bg-green-100 text-green-700 border-green-200"
+                                  : status.toUpperCase() === "OVERDUE"
+                                    ? "bg-red-100 text-red-700 border-red-200"
+                                    : status.toUpperCase() === "DRAFT"
+                                      ? "bg-gray-100 text-gray-500 border-gray-200"
+                                      : "bg-blue-100 text-blue-700 border-blue-200"
+                              }`}
+                            >
+                              {status}
+                            </Badge>
+                          </div>
+                          <div className="flex justify-between items-end mb-3">
+                            <div className="text-xs font-bold text-gray-900">
+                              Rp {amount.toLocaleString("id-ID")}
+                            </div>
+                            <div
+                              className={`text-xs font-medium ${status.toUpperCase() === "OVERDUE" ? "text-red-600" : isDueToday ? "text-orange-600" : "text-gray-600"}`}
+                            >
+                              Due {dateText}
+                            </div>
+                          </div>
+                          <div className="border-t border-gray-100 my-2"></div>
+                          <div className="flex items-center justify-between pt-1">
+                            <div className="flex items-center gap-1.5 text-xs text-gray-600 font-medium truncate pr-2 max-w-[60%]">
+                              <DocumentCurrencyDollarIcon className="w-3 h-3 text-[#5A4FB5] flex-shrink-0" />
+                              <span
+                                className="truncate font-semibold"
+                                title={companyName}
+                              >
+                                {companyName}
+                              </span>
+                            </div>
+                            {leadId && (
+                              <Link
+                                href={`/leads/${leadId}?tab=invoice&highlight=${activity.id}`}
+                              >
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
+                                >
+                                  View Detail{" "}
+                                  <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
+                                </Button>
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // --- RENDER CARD: EMAIL ---
+                    if (activeTab === "EMAIL") {
+                      const recipientEmail =
+                        activity.meta?.to ||
+                        activity.meta?.recipientEmail ||
+                        "-";
+                      const sentTime =
+                        activity.createdAt || activity.scheduledAt;
+
+                      return (
+                        <div
+                          key={activity.id}
+                          className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <h4 className="font-bold text-base truncate pr-2 text-gray-900">
+                              {title}
+                            </h4>
+                            <Badge
+                              variant="outline"
+                              className="bg-green-100 text-green-700 border border-green-200 text-[10px] h-5 uppercase px-1.5 font-bold shadow-none pointer-events-none"
+                            >
+                              SENT
+                            </Badge>
+                          </div>
+                          <div className="flex flex-col gap-1 text-xs text-gray-600 mb-3">
+                            <div className="flex items-center gap-1.5">
+                              <Clock className="w-3 h-3 text-[#5A4FB5]" />
+                              <span>
+                                Sent at{" "}
+                                <span className="text-gray-900 font-semibold">
+                                  {formatTime(sentTime)}
+                                </span>
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 text-[#5A4FB5]">
+                              <EnvelopeIcon className="w-3 h-3" />
+                              <span className="truncate font-medium">
+                                To: {recipientEmail}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="border-t border-[#5A4FB5]/10 my-2"></div>
+                          <div className="flex items-center justify-between pt-1">
+                            <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+                              <User className="w-3 h-3 text-[#5A4FB5]" />
+                              <span>
+                                From:{" "}
+                                <span className="text-gray-600 font-semibold">
+                                  {picName}
+                                </span>
+                              </span>
+                            </div>
+                            {leadId && (
+                              <Link
+                                href={`/leads/${leadId}?tab=email&highlight=${activity.id}`}
+                              >
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
+                                >
+                                  View Detail{" "}
+                                  <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
+                                </Button>
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // --- RENDER CARD: MEETING ---
+                    if (activeTab === "MEETING") {
+                      const startTime =
+                        activity.scheduledAt || activity.meta?.startTime;
+                      const endTime = activity.meta?.endTime;
+                      const location =
+                        activity.location ||
+                        activity.meta?.location ||
+                        "Online";
+                      const timeDisplay = endTime
+                        ? `${formatTime(startTime)} - ${formatTime(endTime)}`
+                        : formatTime(startTime);
+
+                      return (
+                        <div
+                          key={activity.id}
+                          className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
+                        >
+                          <h4 className="font-bold text-base mb-2 truncate text-gray-900">
+                            {title}
+                          </h4>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 mb-3 justify-between">
+                            <span>
+                              Today at{" "}
+                              <span className="text-gray-900 font-semibold">
+                                {timeDisplay}
+                              </span>
+                            </span>
+                            <div className="flex items-center gap-1 text-gray-600">
+                              {location.toLowerCase() === "online" ? (
+                                <VideoCameraIcon className="w-3 h-3 text-[#5A4FB5]" />
+                              ) : (
+                                <MapPin className="w-3 h-3 text-[#5A4FB5]" />
+                              )}
+                              <span className="font-medium">{location}</span>
+                            </div>
+                          </div>
+                          <div className="border-t border-[#5A4FB5]/10 my-2"></div>
+                          <div className="flex items-center justify-between pt-1">
+                            <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+                              <User className="w-3 h-3 text-[#5A4FB5] flex-shrink-0" />
+                              <span>
+                                PIC:{" "}
+                                <span className="text-gray-600 font-semibold">
+                                  {picName}
+                                </span>
+                              </span>
+                            </div>
+                            {leadId && (
+                              <Link
+                                href={`/leads/${leadId}?tab=meeting&highlight=${activity.id}`}
+                              >
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
+                                >
+                                  View Detail{" "}
+                                  <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
+                                </Button>
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    // --- RENDER CARD: DEFAULT/CALL ---
+                    const contactName = activity.meta?.contactName || "Contact";
+                    const duration = activity.meta?.duration || "-";
+                    const callTime =
+                      activity.scheduledAt || activity.meta?.startTime;
+
+                    return (
+                      <div
+                        key={activity.id}
+                        className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
+                      >
+                        <h4 className="font-bold text-base mb-2 truncate text-gray-900">
                           {title}
                         </h4>
-                        <Badge className="bg-green-100 text-green-700 border border-green-200 text-[10px] h-5 uppercase px-1.5 font-bold shadow-none">
-                          SENT
-                        </Badge>
-                      </div>
-
-                      {/* 2. Detail Waktu & Recipient */}
-                      <div className="flex flex-col gap-1 text-xs text-gray-600 mb-3">
-                        {/* Waktu Kirim */}
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="w-3 h-3 text-gray-600" />
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 mb-3 justify-between">
                           <span>
-                            Sent at{" "}
+                            Today at{" "}
                             <span className="text-gray-900 font-semibold">
-                              {formatTime(sentTime)}
+                              {formatTime(callTime)}
                             </span>
                           </span>
+                          <div className="flex items-center gap-1 text-gray-600">
+                            <Clock className="w-3 h-3 text-[#5A4FB5]" />
+                            <span className="font-medium">{duration}</span>
+                          </div>
                         </div>
-
-                        {/* Email Penerima */}
-                        <div className="flex items-center gap-1.5 text-blue-600">
-                          <Mail className="w-3 h-3" />
-                          <span className="truncate font-medium">
-                            To: {recipientEmail}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* 3. Garis Pemisah (Ungu Halus) */}
-                      <div className="border-t border-[#5A4FB5]/10 my-2"></div>
-
-                      {/* 4. Footer: From & Button */}
-                      <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
-                          <User className="w-3 h-3" />{" "}
-                          <span>
-                            From:{" "}
-                            <span className="text-gray-600 font-semibold">
-                              {picName}
+                        <div className="border-t border-[#5A4FB5]/10 my-2"></div>
+                        <div className="flex items-center justify-between pt-1">
+                          <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
+                            <PhoneIcon className="w-3 h-3 text-[#5A4FB5] flex-shrink-0" />
+                            <span>
+                              Contact:{" "}
+                              <span className="text-gray-600 font-semibold">
+                                {contactName}
+                              </span>
                             </span>
-                          </span>
-                        </div>
-
-                        {leadId && (
-                          <Link
-                            href={`/leads/${leadId}?tab=email&highlight=${activity.id}`}
-                          >
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              // Button Milky Glass Style
-                              className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
+                          </div>
+                          {leadId && (
+                            <Link
+                              href={`/leads/${leadId}?tab=call&highlight=${activity.id}`}
                             >
-                              View Detail{" "}
-                              <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
-                            </Button>
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                // --- C. TAMPILAN MEETING (TODAY) ---
-                if (activeTab === "MEETING") {
-                  const startTime =
-                    activity.scheduledAt || activity.meta?.startTime;
-                  const endTime = activity.meta?.endTime;
-                  const location =
-                    activity.location || activity.meta?.location || "Online";
-                  const timeDisplay = endTime
-                    ? `${formatTime(startTime)} - ${formatTime(endTime)}`
-                    : formatTime(startTime);
-
-                  return (
-                    <div
-                      key={activity.id}
-                      // --- GLASS STYLE CONTAINER (Sama seperti Invoice) ---
-                      className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
-                    >
-                      {/* 1. Judul */}
-                      <h4 className="font-bold text-base mb-2 truncate text-gray-900">
-                        {title}
-                      </h4>
-
-                      {/* 2. Baris Waktu & Lokasi (Kecil) */}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 mb-3 justify-between">
-                        {/* Tulisan Today at ... */}
-                        <span>
-                          Today at{" "}
-                          <span className="text-gray-900 font-semibold">
-                            {timeDisplay}
-                          </span>
-                        </span>
-
-                        {/* Lokasi di kanannya */}
-                        <div className="flex items-center gap-1 text-gray-600">
-                          {location.toLowerCase() === "online" ? (
-                            <Video className="w-3 h-3 text-blue-500" />
-                          ) : (
-                            <MapPin className="w-3 h-3 text-red-500" />
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
+                              >
+                                View Detail{" "}
+                                <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
+                              </Button>
+                            </Link>
                           )}
-                          <span className="font-medium">{location}</span>
                         </div>
                       </div>
-
-                      {/* 3. Garis Pemisah (Ungu halus) */}
-                      <div className="border-t border-[#5A4FB5]/10 my-2"></div>
-
-                      {/* 4. PIC & Tombol View Detail */}
-                      <div className="flex items-center justify-between pt-1">
-                        <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
-                          <User className="w-3 h-3 flex-shrink-0" />
-                          <span>
-                            PIC:{" "}
-                            <span className="text-gray-600 font-semibold">
-                              {picName}
-                            </span>
-                          </span>
-                        </div>
-
-                        {leadId && (
-                          <Link
-                            href={`/leads/${leadId}?tab=meeting&highlight=${activity.id}`}
-                          >
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              // Button Glass Style
-                              className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
-                            >
-                              View Detail{" "}
-                              <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
-                            </Button>
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  );
-                }
-
-                // --- D. DEFAULT / CALL (TODAY) ---
-                const contactName = activity.meta?.contactName || "Contact";
-                const duration = activity.meta?.duration || "-";
-                const callTime =
-                  activity.scheduledAt || activity.meta?.startTime;
-
-                return (
-                  <div
-                    key={activity.id}
-                    // --- GLASS STYLE CONTAINER ---
-                    className="bg-[#5A4FB5]/5 backdrop-blur-sm rounded-lg p-4 shadow-sm border border-[#5A4FB5]/20 border-l-4 border-l-[#5A4FB5] mb-3"
-                  >
-                    {/* 1. Judul */}
-                    <h4 className="font-bold text-base mb-2 truncate text-gray-900">
-                      {title}
-                    </h4>
-
-                    {/* 2. Baris Waktu & Durasi */}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600 mb-3 justify-between">
-                      {/* Tulisan Today at ... */}
-                      <span>
-                        Today at{" "}
-                        <span className="text-gray-900 font-semibold">
-                          {formatTime(callTime)}
-                        </span>
-                      </span>
-
-                      {/* Duration di kanannya (Style Badge Putih) */}
-                      <div className="flex items-center gap-1 text-gray-600">
-                        <Clock className="w-3 h-3 text-green-600" />
-                        <span className="font-medium">{duration}</span>
-                      </div>
-                    </div>
-
-                    {/* 3. Garis Pemisah (Ungu Halus) */}
-                    <div className="border-t border-[#5A4FB5]/10 my-2"></div>
-
-                    {/* 4. Contact & Tombol View Detail */}
-                    <div className="flex items-center justify-between pt-1">
-                      <div className="flex items-center gap-1.5 text-xs text-gray-400 font-medium">
-                        <Phone className="w-3 h-3 flex-shrink-0" />
-                        <span>
-                          Contact:{" "}
-                          <span className="text-gray-600 font-semibold">
-                            {contactName}
-                          </span>
-                        </span>
-                      </div>
-
-                      {leadId && (
-                        <Link
-                          href={`/leads/${leadId}?tab=call&highlight=${activity.id}`}
-                        >
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            // Button Milky Glass Style
-                            className="h-6 text-[10px] text-gray-600 bg-[#CAA9FF]/10 backdrop-blur-sm border border-[#CAA9FF]/20 shadow-sm px-2 py-1 rounded-full"
-                          >
-                            View Detail{" "}
-                            <ArrowUpRight className="w-3 h-3 ml-1 text-gray-400" />
-                          </Button>
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="text-sm text-gray-500 italic py-2 border-l-2 border-gray-200 pl-3">
-              No {activeTab.toLowerCase()} activities for today.
-            </div>
-          )}
+                    );
+                  })}
+                </div>
+              );
+            } else {
+              // 3. JIKA KOSONG (SETELAH DIFILTER), TAMPILKAN PESAN INI
+              return (
+                <div className="text-sm text-gray-500 italic py-2 border-l-2 border-gray-200 pl-3">
+                  No {activeTab.toLowerCase()} activities for today.
+                </div>
+              );
+            }
+          })()}
         </div>
 
         {/* === UPCOMING ACTIVITIES SECTION (DIPISAH BERDASARKAN TIPE) === */}
@@ -714,8 +685,8 @@ export default function ActivityList() {
                       className="flex items-start gap-3 group"
                     >
                       <Avatar className="w-10 h-10 flex-shrink-0 bg-gray-100 border border-gray-200 mt-1">
-                        <AvatarFallback className="text-gray-500 bg-transparent">
-                          <ReceiptText className="w-5 h-5" />
+                        <AvatarFallback variant="brandSoft">
+                          <DocumentCurrencyDollarIcon className="w-5 h-5" />
                         </AvatarFallback>
                       </Avatar>
 
@@ -725,25 +696,58 @@ export default function ActivityList() {
                         <div className="min-w-0 flex-1 pr-3">
                           {/* 1. Nomor Invoice */}
                           {leadId ? (
+                            // === KONDISI 1: ADA LINK (Bisa Diklik) ===
                             <Link
                               href={`/leads/${leadId}?tab=invoice&highlight=${activity.id}`}
+                              // Gunakan justify-between untuk pisah kiri-kanan
+                              className="flex items-center justify-between w-full group"
                             >
-                              <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-blue-600 cursor-pointer">
+                              <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-[#5A4FB5] cursor-pointer pr-2">
                                 {invoiceNo}
                               </h4>
+
+                              <Badge
+                                variant="outline"
+                                // flex-shrink-0 agar badge tidak gepeng
+                                className={`text-[10px] h-5 uppercase px-1.5 font-semibold pointer-events-none flex-shrink-0 ${
+                                  isDraft
+                                    ? "bg-gray-50 text-gray-500 border-gray-200"
+                                    : "bg-blue-50 text-blue-700 border-blue-200"
+                                }`}
+                              >
+                                {status}
+                              </Badge>
                             </Link>
                           ) : (
-                            <h4 className="font-semibold text-sm text-gray-900 truncate">
-                              {invoiceNo}
-                            </h4>
-                          )}
+                            // === KONDISI 2: TIDAK ADA LINK (Div Biasa) ===
+                            <div className="flex items-center justify-between w-full">
+                              <h4 className="font-semibold text-sm text-gray-900 truncate">
+                                {invoiceNo}
+                              </h4>
 
+                              <Badge
+                                variant="outline"
+                                className={`text-[10px] h-5 uppercase px-1.5 font-semibold pointer-events-none flex-shrink-0 ${
+                                  isDraft
+                                    ? "bg-gray-50 text-gray-500 border-gray-200"
+                                    : "bg-blue-50 text-blue-700 border-blue-200"
+                                }`}
+                              >
+                                {status}
+                              </Badge>
+                            </div>
+                          )}
+                          <div className="mt-1 text-xstruncate">
+                            <div className="text-xs font-bold text-gray-500">
+                              Rp {amount.toLocaleString("id-ID")}
+                            </div>
+                          </div>
                           {/* 2. Nama Client & Due Date */}
                           <div className="mt-1 text-xs text-gray-500 truncate">
-                            <span className="text-gray-700 font-medium truncate">
+                            <span className="text-gray-500 font-medium truncate">
                               {clientName}
                             </span>
-                            <span className="mx-1.5 text-gray-300">|</span>
+                            <span className="mx-1.5 text-gray-500">|</span>
                             <span
                               className={
                                 isTmr ? "text-orange-600 font-medium" : ""
@@ -755,24 +759,6 @@ export default function ActivityList() {
                         </div>
 
                         {/* BAGIAN KANAN (Status & Harga) */}
-                        <div className="flex flex-col items-end gap-1">
-                          {/* 1. Status (Atas) */}
-                          <Badge
-                            variant="outline"
-                            className={`text-[9px] h-4 uppercase ${
-                              isDraft
-                                ? "bg-gray-50 text-gray-600 border-gray-200"
-                                : "bg-blue-50 text-blue-700 border-blue-200"
-                            }`}
-                          >
-                            {status}
-                          </Badge>
-
-                          {/* 2. Harga (Bawah) */}
-                          <div className="text-xs font-bold text-gray-900">
-                            Rp {amount.toLocaleString("id-ID")}
-                          </div>
-                        </div>
                       </div>
                     </div>
                   );
@@ -789,8 +775,8 @@ export default function ActivityList() {
                       className="flex items-start gap-3 group"
                     >
                       <Avatar className="w-10 h-10 flex-shrink-0 bg-gray-100 border border-gray-200 mt-1">
-                        <AvatarFallback className="text-gray-500 bg-transparent">
-                          <Mail className="w-5 h-5" />
+                        <AvatarFallback variant="brandSoft">
+                          <EnvelopeIcon className="w-5 h-5" />
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
@@ -799,15 +785,33 @@ export default function ActivityList() {
                             {leadId ? (
                               <Link
                                 href={`/leads/${leadId}?tab=email&highlight=${activity.id}`}
+                                // UBAH DISINI:
+                                // 1. 'justify-between': memisahkan judul (kiri) dan badge (kanan)
+                                // 2. 'w-full': memastikan link mengambil lebar penuh container
+                                className="flex items-center justify-between w-full group"
                               >
-                                <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-blue-600 cursor-pointer">
+                                <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-[#5A4FB5] cursor-pointer pr-2">
                                   {title}
                                 </h4>
+
+                                {isDraft && (
+                                  <Badge
+                                    variant="outline"
+                                    // 'flex-shrink-0' mencegah badge gepeng jika judul kepanjangan
+                                    className="text-[10px] h-5 px-1.5 uppercase bg-gray-50 text-gray-500 border-gray-200 flex-shrink-0"
+                                  >
+                                    DRAFT
+                                  </Badge>
+                                )}
                               </Link>
                             ) : (
-                              <h4 className="font-semibold text-sm text-gray-900 truncate">
-                                {title}
-                              </h4>
+                              // Lakukan hal yang sama untuk kondisi else (jika tidak ada link)
+                              <div className="flex items-center justify-between w-full">
+                                <h4 className="font-semibold text-sm text-gray-900 truncate">
+                                  {title}
+                                </h4>
+                                {/* Jika suatu saat ingin menampilkan draft di sini juga */}
+                              </div>
                             )}
                           </div>
                         </div>
@@ -815,14 +819,6 @@ export default function ActivityList() {
                           <p className="text-xs text-gray-400 truncate flex-1 pr-4">
                             To: {recipient} - Not sent yet
                           </p>
-                          {isDraft && (
-                            <Badge
-                              variant="outline"
-                              className="text-[9px] h-4 uppercase bg-yellow-50 text-yellow-700 border-yellow-200"
-                            >
-                              DRAFT
-                            </Badge>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -850,8 +846,8 @@ export default function ActivityList() {
                       className="flex items-start gap-3 group"
                     >
                       <Avatar className="w-10 h-10 flex-shrink-0 bg-gray-100 border border-gray-200 mt-1">
-                        <AvatarFallback className="text-gray-500 bg-transparent">
-                          <Video className="w-5 h-5" />
+                        <AvatarFallback variant="brandSoft">
+                          <VideoCameraIcon className="w-5 h-5" />
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex-1 min-w-0">
@@ -861,7 +857,7 @@ export default function ActivityList() {
                               <Link
                                 href={`/leads/${leadId}?tab=meeting&highlight=${activity.id}`}
                               >
-                                <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-blue-600 cursor-pointer">
+                                <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-[#5A4FB5] cursor-pointer">
                                   {title}
                                 </h4>
                               </Link>
@@ -902,8 +898,8 @@ export default function ActivityList() {
                     className="flex items-start gap-3 group"
                   >
                     <Avatar className="w-10 h-10 flex-shrink-0 bg-gray-100 border border-gray-200 mt-1">
-                      <AvatarFallback className="text-gray-500 bg-transparent">
-                        <Phone className="w-5 h-5" />
+                      <AvatarFallback variant="brandSoft">
+                        <PhoneIcon className="w-5 h-5" />
                       </AvatarFallback>
                     </Avatar>
 
@@ -914,7 +910,7 @@ export default function ActivityList() {
                             <Link
                               href={`/leads/${leadId}?tab=call&highlight=${activity.id}`}
                             >
-                              <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-blue-600 cursor-pointer">
+                              <h4 className="font-semibold text-sm text-gray-900 truncate hover:text-[#5A4FB5] cursor-pointer">
                                 {title}
                               </h4>
                             </Link>
