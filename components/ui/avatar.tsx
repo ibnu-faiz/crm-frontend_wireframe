@@ -2,11 +2,11 @@
 
 import * as React from "react"
 import * as AvatarPrimitive from "@radix-ui/react-avatar"
-import { cva, type VariantProps } from "class-variance-authority" // 1. Import CVA
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-// --- AVATAR IMAGE (Tidak Diganggu, Sesuai Logic Anda) ---
+// --- AVATAR IMAGE (LOGIC ANDA - AMAN) ---
 const AvatarImage = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Image>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
@@ -14,10 +14,8 @@ const AvatarImage = React.forwardRef<
   
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
   
-  // Default: gunakan src apa adanya
   let finalSrc = src;
 
-  // LOGIC FIX: Cek dulu apakah 'src' itu sebuah TEXT (string)
   if (typeof src === "string") {
     if (src.startsWith("/public") || src.startsWith("/uploads")) {
       finalSrc = `${apiUrl}${src}`;
@@ -52,19 +50,17 @@ function Avatar({
   )
 }
 
-// --- 2. DEFINISI VARIANT UNTUK FALLBACK ---
+// --- VARIANT STYLES ---
 const avatarFallbackVariants = cva(
-  "flex size-full items-center justify-center rounded-full", // Base Styles
+  "flex size-full items-center justify-center rounded-full font-bold", // Tambah font-bold biar inisial tebal
   {
     variants: {
       variant: {
-        default: "bg-muted text-muted-foreground", // Abu-abu Bawaan
-        
-        // --- Custom Variants ---
-        brand: "bg-[#5A4FB5] text-white", // Ungu Solid
-        brandSoft: "bg-[#5A4FB5]/10 text-[#5A4FB5]", // Ungu Transparan (Glass)
-        outline: "border border-gray-200 bg-transparent text-gray-600", // Garis tipis
-        danger: "bg-red-100 text-red-600", // Merah
+        default: "bg-muted text-muted-foreground",
+        brand: "bg-[#5A4FB5] text-white",
+        brandSoft: "bg-[#5A4FB5]/10 text-[#5A4FB5]",
+        outline: "border border-gray-200 bg-transparent text-gray-600",
+        danger: "bg-red-100 text-red-600",
       },
     },
     defaultVariants: {
@@ -73,19 +69,44 @@ const avatarFallbackVariants = cva(
   }
 )
 
-// --- 3. UPDATE AVATAR FALLBACK ---
+// --- INTERFACE PROPS BARU ---
+// Kita tambahkan prop optional 'name' bertipe string
+interface AvatarFallbackProps
+  extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>,
+    VariantProps<typeof avatarFallbackVariants> {
+  name?: string | null; // Prop Tambahan untuk Auto Inisial
+}
+
+// --- AVATAR FALLBACK (DENGAN LOGIC OTOMATIS) ---
 function AvatarFallback({
   className,
-  variant, // Terima props variant
+  variant,
+  name,      // Ambil prop name
+  children,  // Ambil children (isi manual)
   ...props
-}: React.ComponentProps<typeof AvatarPrimitive.Fallback> & VariantProps<typeof avatarFallbackVariants>) {
+}: AvatarFallbackProps) {
+
+  // LOGIC: Generate Inisial
+  // 1. Jika ada prop 'name', kita proses.
+  // 2. Split spasi -> Ambil huruf pertama -> Join -> Uppercase
+  const initials = name
+    ? name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .substring(0, 2) // OPSI: Batasi maks 2 huruf (misal "M I F" jadi "MI"). Hapus baris ini kalau mau semua huruf.
+    : null;
+
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
-      // Gabungkan variant dengan className
       className={cn(avatarFallbackVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {/* Prioritas: Jika ada children manual, pakai children. Jika tidak, pakai inisial dari name. */}
+      {children || initials}
+    </AvatarPrimitive.Fallback>
   )
 }
 
