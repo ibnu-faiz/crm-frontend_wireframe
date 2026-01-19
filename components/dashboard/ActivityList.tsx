@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { MapPin, ReceiptText, Clock, User, ArrowUpRight } from "lucide-react";
+import { MapPin, Clock, User, ArrowUpRight } from "lucide-react";
 import {
   DocumentCurrencyDollarIcon,
   PhoneIcon,
