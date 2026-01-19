@@ -135,7 +135,7 @@ export default function ProfileSidebar({ user, mutate }: ProfileSidebarProps) {
         
         {/* --- AREA AVATAR --- */}
         <div className="relative mb-2 mt-2 group w-28 h-28">
-          <Avatar className="w-full h-full border-4 border-white shadow-md bg-gray-100 cursor-pointer overflow-hidden" onClick={handleAvatarClick}>
+          <Avatar className="w-full h-full border-4 border-[#5A4FB5]/20 shadow-xl cursor-pointer overflow-hidden" onClick={handleAvatarClick}>
             <AvatarImage 
                 src={preview || user.avatar || undefined} 
                 className={`object-cover transition-all duration-300 
@@ -143,9 +143,8 @@ export default function ProfileSidebar({ user, mutate }: ProfileSidebarProps) {
                   ${!selectedFile && !isMenuOpen ? 'group-hover:brightness-75' : ''}
                 `}
             />
-            <AvatarFallback className="text-4xl font-bold bg-gray-900 text-white">
-              {user.name?.split(" ").map((n) => n[0]).join("")}
-            </AvatarFallback>
+            <AvatarFallback variant="brandSoft" className="text-4xl font-bold" name={user.name} />
+          
           </Avatar>
 
           {/* HOVER ICON (Pensil) */}
