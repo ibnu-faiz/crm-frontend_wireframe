@@ -44,7 +44,7 @@ export default function DeleteConfirmDialog({
             Delete {memberName}?
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center">
-            Apakah Anda yakin ingin menghapus anggota tim ini? Tindakan ini tidak dapat dibatalkan.
+           Are you sure you want to delete this team member? This action cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-row gap-2 sm:gap-2">

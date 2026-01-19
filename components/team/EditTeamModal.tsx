@@ -17,8 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Loader2 } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { TeamMember, UserRole, UserStatus } from '@/lib/types';
 import { toast } from 'sonner';
 
@@ -94,10 +93,16 @@ export default function EditTeamModal({ open, onOpenChange, member, onTeamUpdate
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
-            <Avatar className="w-10 h-10">
-              <AvatarFallback className="bg-gray-200 text-gray-700 text-sm font-semibold">
-                {member.name.split(' ').map(n => n[0]).join('')}
-              </AvatarFallback>
+            <Avatar className="w-10 h-10 border-2 border-[#5A4FB5]/20 shadow-xl">
+             <AvatarImage
+                  src={member.avatar || undefined}
+                  className="object-cover"
+                />
+             <AvatarFallback
+                  variant="brandSoft"
+                  className="text-sm font-bold"
+                  name={member.name}
+                />
             </Avatar>
             <div>
                 <p>Edit Team Member</p>
@@ -154,7 +159,7 @@ export default function EditTeamModal({ open, onOpenChange, member, onTeamUpdate
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="joinedAt">Joined Date</Label>
-              <Input id="joinedAt" name="joinedAt" type="date" defaultValue={formattedJoinedAt} disabled={loading} />
+              <Input id="joinedAt" name="joinedAt" type="date" defaultValue={formattedJoinedAt} disabled={loading} className="w-fit" />
             </div>
           </div>
 
@@ -165,10 +170,10 @@ export default function EditTeamModal({ open, onOpenChange, member, onTeamUpdate
           
           {error && <p className="text-sm text-red-500">{error}</p>}
 
-          <div className="flex justify-end gap-2 pt-4">
-             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>Cancel</Button>
-             <Button type="submit" className="bg-gray-800 hover:bg-gray-700" disabled={loading}>
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save Changes'}
+          <div className="flex justify-between gap-2 pt-4">
+             <Button type="button" className="w-full" variant="brandInverse" onClick={() => onOpenChange(false)} disabled={loading}>Cancel</Button>
+             <Button type="submit" className="w-full" variant="brand" disabled={loading}>
+                {loading ? 'Saving...' : 'Save Changes'}
              </Button>
           </div>
 

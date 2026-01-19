@@ -11,11 +11,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Mail, Briefcase, MoreVertical } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
+import { BriefcaseIcon, EnvelopeIcon } from "@heroicons/react/24/solid";
 import { TeamMember, UserStatus } from "@/lib/types";
 import { toast } from "sonner";
 import DeleteConfirmDialog from "@/components/team/DeleteConfirmDialog";
-import EditTeamModal from "@/components/team/EditTeamModal"; // Import Edit Modal
+import EditTeamModal from "@/components/team/EditTeamModal";
+import { Button } from "@/components/ui/button";
 
 interface TeamCardProps {
   member: TeamMember;
@@ -34,13 +36,6 @@ const statusLabels: Record<string, string> = {
   [UserStatus.INACTIVE]: "Inactive",
   [UserStatus.ONBOARDING]: "Onboarding",
   [UserStatus.ON_LEAVE]: "On Leave",
-};
-
-const statusDotColors: Record<string, string> = {
-  [UserStatus.ACTIVE]: "bg-emerald-600",
-  [UserStatus.INACTIVE]: "bg-gray-600",
-  [UserStatus.ONBOARDING]: "bg-blue-600",
-  [UserStatus.ON_LEAVE]: "bg-amber-600",
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -80,17 +75,19 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
 
   return (
     <>
-      <Card className="hover:shadow-md transition-shadow w-full max-w-[350px] mx-auto py-2">
+      <Card className="hover:shadow-md transition-shadow w-full max-w-[350px] mx-auto pt-0 pb-2">
         <CardContent className="p-3">
-          <div className="flex items-start justify-between mb-3">
+          {/* PERUBAHAN: Ganti items-start jadi items-center */}
+          <div className="flex items-center justify-between mb-3">
             <Badge className={statusColors[member.status]}>
               {statusLabels[member.status]}
             </Badge>
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="p-1 hover:bg-gray-100 rounded">
-                  <MoreVertical className="w-4 h-4 text-gray-400" />
-                </button>
+                <Button variant="brandGhost" size="icon">
+                  <MoreHorizontal className="w-4 h-4" />
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={handleViewDetails}>
@@ -113,14 +110,16 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
 
           <div className="flex flex-col items-center mb-3">
             <div className="relative">
-              <Avatar className="w-24 h-24 border-3 border-white shadow-xl ring-1 ring-gray-100">
-                <AvatarImage src={member.avatar || undefined} className="object-cover" />
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl font-bold">
-                  {member.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </AvatarFallback>
+              <Avatar className="w-24 h-24 border-3 border-[#5A4FB5]/20 shadow-xl">
+                <AvatarImage
+                  src={member.avatar || undefined}
+                  className="object-cover"
+                />
+                <AvatarFallback
+                  variant="brandSoft"
+                  className="text-3xl font-bold"
+                  name={member.name}
+                />
               </Avatar>
             </div>
 
@@ -130,16 +129,16 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
             >
               {member.name}
             </h3>
-            <p className="text-sm text-gray-500">{member.role}</p>
+            <p className="text-sm text-gray-800">{member.role}</p>
           </div>
 
-          <div className="space-y-2 text-sm background-gray-50 p-3 rounded-md border border-gray-200">
-            <div className="flex items-center gap-2 text-gray-600">
-              <Mail className="w-4 h-4" />
+          <div className="space-y-2 text-sm bg-[#CAA9FF]/10 rounded-lg border p-3">
+            <div className="flex items-center gap-2 text-gray-800">
+              <EnvelopeIcon className="w-4 h-4 text-[#5A4FB5] shrink-0" />
               <span className="truncate">{member.email}</span>
             </div>
-            <div className="flex items-center gap-2 text-gray-600">
-              <Briefcase className="w-4 h-4" />
+            <div className="flex items-center gap-2 text-gray-800">
+              <BriefcaseIcon className="w-4 h-4 text-[#5A4FB5] shrink-0" />
               <span>{member.department || "No Department"}</span>
             </div>
           </div>
@@ -150,10 +149,10 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
               {/* Bungkus tanggal di dalam span baru dan beri class font-semibold */}
               <span className="font-semibold text-gray-900">
                 {new Date(
-                  member.joinedAt || member.createdAt
+                  member.joinedAt || member.createdAt,
                 ).toLocaleDateString(
                   "en-GB", // Saran: Gunakan "en-GB" karena "en-UK" bukan standar resmi, atau "id-ID" untuk format Indo
-                  { dateStyle: "medium" }
+                  { dateStyle: "medium" },
                 )}
               </span>
             </span>

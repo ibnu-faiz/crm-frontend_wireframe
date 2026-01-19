@@ -10,15 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   ChevronLeft,
   ChevronRight,
-  Mail,
-  Calendar,
-  Edit,
-  Trash2,
-  User,
-  Briefcase,
-  Loader2,
-  BarChart3,
 } from "lucide-react";
+import { BriefcaseIcon, EnvelopeIcon, ChartBarSquareIcon, UserIcon, CalendarDaysIcon, TrashIcon, PencilSquareIcon } from "@heroicons/react/24/solid";
 import {
   BarChart,
   Bar,
@@ -97,7 +90,7 @@ export default function TeamDetailPage({
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [chartStartDate, setChartStartDate] = useState(
-    new Date(new Date().getFullYear(), 0, 1)
+    new Date(new Date().getFullYear(), 0, 1),
   );
 
   // 1. FETCH MEMBER DATA
@@ -164,15 +157,15 @@ export default function TeamDetailPage({
     typeof member.skills === "string"
       ? JSON.parse(member.skills)
       : Array.isArray(member.skills)
-      ? member.skills
-      : [];
+        ? member.skills
+        : [];
 
   return (
     <div className="p-6">
       {/* Back Button */}
       <div className="flex items-center gap-3 mb-4">
         <Button
-          variant="outline"
+          variant="brandInverse"
           size="icon"
           onClick={handleBack}
           className="rounded-full"
@@ -183,27 +176,26 @@ export default function TeamDetailPage({
       </div>
 
       {/* Profile Card & Tabs */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-start">
         {/* Left: Profile Info */}
         <Card className="py-0">
           <CardContent className="p-6">
             <div className="flex flex-col items-center text-center">
-              <Avatar className="w-24 h-24 border-4 border-white shadow-xl ring-1 ring-gray-100 mb-5 mt-5">
+              <Avatar className="w-24 h-24 border-3 border-[#5A4FB5]/20 shadow-xl mb-5 mt-5">
                 <AvatarImage
                   src={member.avatar || undefined}
                   className="object-cover"
                 />
-                <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl font-bold">
-                  {member.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </AvatarFallback>
+                <AvatarFallback
+                  variant="brandSoft"
+                  className="text-3xl font-bold"
+                  name={member.name}
+                />
               </Avatar>
-              <h3 className="text-lg font-bold text-gray-900 mb-1">
+              <h3 className="font-bold text-gray-900">
                 {member.name}
               </h3>
-              <p className="text-sm text-gray-500 mb-3">{member.role}</p>
+              <p className="text-sm text-gray-800 mb-3">{member.role}</p>
               <div className="flex items-center gap-2 mb-6">
                 <Badge className="bg-gray-600">
                   {member.department || "N/A"}
@@ -213,16 +205,16 @@ export default function TeamDetailPage({
                 </Badge>
               </div>
               <div className="w-full space-y-3 text-left mb-6">
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <Mail className="w-4 h-4" />
+                <div className="flex items-center gap-2 text-sm text-gray-800">
+                  <EnvelopeIcon className="w-4 h-4 text-[#5A4FB5] shrink-0" />
                   <span>{member.email}</span>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-gray-600">
-                  <Calendar className="w-4 h-4" />
+                <div className="flex items-center gap-2 text-sm text-gray-800">
+                  <CalendarDaysIcon className="w-4 h-4 text-[#5A4FB5] shrink-0" />
                   <span>
                     Joined at{" "}
                     {new Date(
-                      member.joinedAt || member.createdAt
+                      member.joinedAt || member.createdAt,
                     ).toLocaleDateString("en-UK", { dateStyle: "medium" })}
                   </span>
                 </div>
@@ -233,15 +225,15 @@ export default function TeamDetailPage({
                   className="flex-1 gap-2"
                   onClick={() => setIsEditModalOpen(true)}
                 >
-                  <Edit className="w-4 h-4" />
-                  Edit
+                  <PencilSquareIcon className="w-4 h-4 text-[#5A4FB5]" />
+                  <span className="text-[#5A4FB5]" >Edit</span>
                 </Button>
                 <Button
                   variant="outline"
                   className="flex-1 gap-2 text-red-600 hover:text-red-700 hover:bg-red-50"
                   onClick={() => setIsDeleteDialogOpen(true)}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <TrashIcon className="w-4 h-4" />
                   Delete
                 </Button>
               </div>
@@ -256,11 +248,11 @@ export default function TeamDetailPage({
               <div className="w-full border-b-2 h-15 border-gray-200 bg-white">
                 <TabsList className="flex w-full h-full p-0 bg-transparent justify-start items-end">
                   <TabsTrigger value="overview" className={leadTabStyle}>
-                    <User className="w-4 h-4 mr-2" />
+                    <UserIcon className="w-4 h-4 mr-2" />
                     Overview
                   </TabsTrigger>
                   <TabsTrigger value="deals" className={leadTabStyle}>
-                    <Briefcase className="w-4 h-4 mr-2" />
+                    <BriefcaseIcon className="w-4 h-4 mr-2" />
                     Deals
                     <Badge variant="secondary" className="ml-2">
                       {/* Tampilkan jumlah leads sesuai role */}
@@ -268,7 +260,7 @@ export default function TeamDetailPage({
                     </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="performance" className={leadTabStyle}>
-                    <BarChart3 className="w-4 h-4 mr-2" />
+                    <ChartBarSquareIcon className="w-4 h-4 mr-2" />
                     Performance
                   </TabsTrigger>
                 </TabsList>
@@ -350,7 +342,7 @@ export default function TeamDetailPage({
                         {leadsToDisplay.map((lead: any) => (
                           <li
                             key={lead.id}
-                            className="bg-white p-4 rounded-lg border border-gray-200 hover:border-blue-300 transition-colors shadow-sm"
+                            className="bg-white p-4 rounded-lg border border-gray-200 hover:border-[#CAA9FF] transition-colors shadow-sm"
                           >
                             {/* Row 1: Judul & Value */}
                             <div className="flex justify-between items-start mb-2">
@@ -385,8 +377,8 @@ export default function TeamDetailPage({
                                   lead.status === "WON"
                                     ? "bg-green-100 text-green-700 hover:bg-green-200"
                                     : lead.status === "LOST"
-                                    ? "bg-red-100 text-red-700 hover:bg-red-200"
-                                    : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                                      ? "bg-red-100 text-red-700 hover:bg-red-200"
+                                      : "bg-blue-50 text-blue-700 hover:bg-blue-100"
                                 }`}
                               >
                                 {lead.status.replace("_", " ")}
@@ -404,16 +396,18 @@ export default function TeamDetailPage({
                                       (user: any, idx: number) => (
                                         <Avatar
                                           key={idx}
-                                          className="w-6 h-6 border-2 border-white"
+                                          className="w-6 h-6 border border-white"
                                         >
                                           <AvatarImage
                                             src={user.avatar || undefined}
                                           />
-                                          <AvatarFallback className="text-[9px] bg-gray-900 text-white font-medium">
-                                            {user.name.charAt(0).toUpperCase()}
-                                          </AvatarFallback>
+                                          <AvatarFallback
+                                            variant="brand"
+                                            name={user.name}
+                                            className="text-[9px]"
+                                          />
                                         </Avatar>
-                                      )
+                                      ),
                                     )}
                                   </div>
                                 ) : (
