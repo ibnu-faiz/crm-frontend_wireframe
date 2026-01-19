@@ -2,18 +2,15 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { CheckSquare, ReceiptText, MapPin, Clock, Users } from "lucide-react";
 import {
-  Phone,
-  Video,
-  Mail,
-  StickyNote,
-  CheckSquare,
-  Activity,
-  ReceiptText,
-  MapPin,
-  Clock,
-  Users,
-} from "lucide-react";
+  DocumentDuplicateIcon,
+  DocumentIcon,
+  DocumentCurrencyDollarIcon,
+  PhoneIcon,
+  EnvelopeIcon,
+  VideoCameraIcon,
+} from "@heroicons/react/24/solid";
 import { LeadActivity, ActivityType, TeamMember } from "@/lib/types";
 
 interface ActivityTimelineViewProps {
@@ -23,13 +20,13 @@ interface ActivityTimelineViewProps {
 }
 
 const activityIconMap: Record<string, any> = {
-  [ActivityType.CALL]: Phone,
-  [ActivityType.MEETING]: Video,
-  [ActivityType.EMAIL]: Mail,
-  [ActivityType.NOTE]: StickyNote,
+  [ActivityType.CALL]: PhoneIcon,
+  [ActivityType.MEETING]: VideoCameraIcon,
+  [ActivityType.EMAIL]: EnvelopeIcon,
+  [ActivityType.NOTE]: DocumentIcon,
   [ActivityType.TASK]: CheckSquare,
-  [ActivityType.INVOICE]: ReceiptText,
-  [ActivityType.STATUS_CHANGE]: Activity,
+  [ActivityType.INVOICE]: DocumentCurrencyDollarIcon,
+  [ActivityType.STATUS_CHANGE]: DocumentDuplicateIcon,
 };
 
 const formatCurrency = (amount: number) => {
@@ -104,14 +101,17 @@ export default function ActivityTimelineView({
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed border-gray-200 rounded-lg bg-gray-50/50">
         <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-3">
-          <Activity className="w-6 h-6 text-gray-400" />
+          <DocumentDuplicateIcon className="w-6 h-6 text-gray-400" />
         </div>
         <p className="text-gray-900 font-medium">No activity logged yet</p>
+        <p className="text-sm text-gray-500 mt-1 max-w-xs">
+          Activity Timeline will appear here.
+        </p>
       </div>
     );
   }
 
-  const renderActivityDetails = (activity: LeadActivity) => {
+ const renderActivityDetails = (activity: LeadActivity) => {
     const meta = activity.meta || {};
 
     switch (activity.type) {
@@ -147,10 +147,10 @@ export default function ActivityTimelineView({
           : [];
 
         return (
-          <div className="mt-3 bg-gray-50 p-3 rounded-md text-sm space-y-3 border border-gray-100">
+          <div className="mt-3 bg-[#CAA9FF]/10 p-3 rounded-md text-sm space-y-3 border border-gray-100">
             {/* Waktu */}
             <div className="flex items-center gap-2 text-gray-700">
-              <Clock className="w-4 h-4 text-blue-500" />
+              <Clock className="w-4 h-4 text-[#5A4FB5]" />
               <span className="font-medium">
                 {formatMeetingDate(activity.scheduledAt || meta.startTime)}
               </span>
@@ -158,7 +158,7 @@ export default function ActivityTimelineView({
 
             {/* Lokasi */}
             <div className="flex items-center gap-2 text-gray-700">
-              <MapPin className="w-4 h-4 text-red-500" />
+              <MapPin className="w-4 h-4 text-[#5A4FB5]" />
               <span className="font-medium">
                 {activity.location ||
                   meta.location ||
@@ -168,7 +168,7 @@ export default function ActivityTimelineView({
                     href={meta.linkMeeting}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-blue-500 underline ml-1"
+                    className="text-[#5A4FB5] underline ml-1"
                   >
                     (Link)
                   </a>
@@ -179,20 +179,16 @@ export default function ActivityTimelineView({
             {/* TAMPILAN ATTENDEES (FIXED) */}
             {attendees.length > 0 ? (
               <div className="flex items-start gap-3">
-                <Users className="w-4 h-4 text-green-500 mt-0.5" />
+                <Users className="w-4 h-4 text-[#5A4FB5] mt-0.5" />
                 <div className="flex -space-x-2 overflow-hidden items-center">
                   {attendees.map((user: any, idx: number) =>
                     idx < 5 ? (
                       <Avatar
                         key={user.id || idx}
-                        className="w-6 h-6 border-1 border-white ring-1 ring-gray-100 bg-gray-200"
+                        className="w-6 h-6 border border-white"
                       >
                         <AvatarImage src={user.avatar} />
-                        <AvatarFallback className="bg-gray-700 text-white flex items-center justify-center text-[9px]">
-                          {getInitials(user.name) || (
-                            <Users className="w-3 h-3 text-gray-300" />
-                          )}
-                        </AvatarFallback>
+                       <AvatarFallback variant="brand" className="text-[9px]" name={user.name} />
                       </Avatar>
                     ) : null
                   )}
@@ -208,12 +204,10 @@ export default function ActivityTimelineView({
               // 👇 PERBAIKAN DI SINI (Disamakan strukturnya) 👇
               <div className="flex items-center gap-2 text-gray-700">
                 {/* Icon disamakan ukurannya (w-4 h-4) dan margin-top (mt-0.5) dengan yang atas */}
-                <Users className="w-4 h-4 text-green-500" />
+                <Users className="w-4 h-4 text-[#5A4FB5]" />
 
                 {/* Teks sejajar dengan avatar */}
-                <span className="font-medium">
-                  All Team
-                </span>
+                <span className="font-medium">All Team</span>
               </div>
             )}
             {/* Deskripsi */}
@@ -227,12 +221,15 @@ export default function ActivityTimelineView({
 
       case ActivityType.CALL:
         return (
-          <div className="mt-3 bg-gray-50 p-3 rounded-md text-sm space-y-2 border border-gray-100">
+          <div className="mt-3 bg-[#CAA9FF]/10 p-3 rounded-md text-sm space-y-2 border border-gray-100">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-gray-700">
-                <Users className="w-4 h-4 text-green-500 mt-0.5" />
-                <span className="text-gray-600 font-medium">
-                  Contact: <b>{meta.contactName || "-"}</b>
+              <div className="flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#5A4FB5] mt-0.5" />
+                <span className="text-gray-500 font-medium">
+                  Contact:{" "}
+                  <span className="text-gray-900">
+                    {meta.contactName || "-"}
+                  </span>
                 </span>
               </div>
               <Badge
@@ -247,10 +244,11 @@ export default function ActivityTimelineView({
               </Badge>
             </div>
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-gray-700">
-                <Clock className="w-4 h-4 text-blue-500" />
-                <span className="text-gray-600 font-medium">
-                  Duration: <b>{meta.duration || "-"}</b>
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#5A4FB5]" />
+                <span className="text-gray-500 font-medium">
+                  Duration:{" "}
+                  <span className="text-gray-900">{meta.duration || "-"}</span>
                 </span>
               </div>
               <Badge
@@ -281,27 +279,28 @@ export default function ActivityTimelineView({
         };
 
         return (
-          <div className="mt-3 bg-gray-50 p-3 rounded-md text-sm space-y-2 border border-gray-100">
-            <div className="flex justify-between items-center text-gray-500">
+          <div className="mt-3 bg-[#CAA9FF]/10 p-3 rounded-md text-sm space-y-2 border border-gray-100">
+            <div className="flex justify-between items-center font-medium text-gray-500">
               <div>
                 From:{" "}
-                <span className="text-gray-900 font-medium">
+                <span className="text-gray-900">
                   {activity.createdBy?.name || "System"}
                 </span>
               </div>
               <Badge
-                variant={isEmailSent ? "secondary" : "secondary"}
-                className="text-[10px] h-5 border-gray-300"
+                variant="outline"
+                className={`text-[10px] h-5 border ${
+                  isEmailSent
+                    ? "text-green-700 bg-green-50 border-green-200" // Sent: Ijo 700
+                    : "text-gray-500 bg-gray-100 border-gray-200" // Draft: Gray 500
+                }`}
               >
                 {formatStatus(meta.status)}
               </Badge>
             </div>
 
-            <div className="text-gray-500 flex items-center gap-1">
-              To:{" "}
-              <span className="text-gray-900 font-medium">
-                {meta.to || "-"}
-              </span>
+            <div className="text-gray-500 flex items-center font-medium gap-1">
+              To: <span className="text-gray-900">{meta.to || "-"}</span>
             </div>
 
             {meta.messageBody && (
@@ -314,17 +313,20 @@ export default function ActivityTimelineView({
 
       case ActivityType.INVOICE:
         return (
-          <div className="mt-3 bg-white p-3 rounded-md text-sm flex justify-between items-center border border-gray-200 shadow-sm">
+          <div className="mt-3 bg-[#CAA9FF]/10 p-3 rounded-md text-sm flex justify-between items-center border border-gray-100 shadow-sm">
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <ReceiptText className="w-4 h-4 text-gray-500" />
+                <DocumentCurrencyDollarIcon className="w-4 h-4 text-[#5A4FB5]" />
                 <span className="font-bold text-gray-900">
                   {/* --- PERBAIKAN DISINI --- */}
                   {activity.title || activity.content}
                 </span>
               </div>
-              <span className="text-gray-500 text-xs mt-1">
-                Due: {meta.dueDate ? formatdDueDateInvoice(meta.dueDate) : "-"}
+              <span className="text-gray-500 text-xs mt-1 font-medium">
+                Due:{" "}
+                <span className="text-gray-900">
+                  {meta.dueDate ? formatdDueDateInvoice(meta.dueDate) : "-"}
+                </span>
               </span>
             </div>
             <div className="text-right">
@@ -332,11 +334,15 @@ export default function ActivityTimelineView({
                 {formatCurrency(meta.totalAmount || 0)}
               </div>
               <Badge
-                variant={meta.status === "paid" ? "default" : "outline"}
-                className={`mt-1 capitalize text-[10px] ${
-                  meta.status === "overdue"
-                    ? "text-red-600 border-red-200 bg-red-50"
-                    : ""
+                variant="outline"
+                className={`mt-1 capitalize text-[10px] pointer-events-none border ${
+                  meta.status?.toLowerCase() === "paid"
+                    ? "bg-green-100 text-green-700 border-green-200" // Paid = Hijau
+                    : meta.status?.toLowerCase() === "overdue"
+                    ? "bg-red-100 text-red-700 border-red-200" // Overdue = Merah
+                    : meta.status?.toLowerCase() === "draft"
+                    ? "bg-gray-100 text-gray-500 border-gray-200" // Draft = Abu
+                    : "bg-blue-100 text-blue-700 border-blue-200" // Sisanya = Biru
                 }`}
               >
                 {meta.status || "No Status"}
@@ -364,26 +370,27 @@ export default function ActivityTimelineView({
   return (
     <div className="space-y-6 pl-2">
       {activities.map((activity, index) => {
-        const Icon = activityIconMap[activity.type] || Activity;
+        const Icon = activityIconMap[activity.type] || DocumentDuplicateIcon;
         const isLast = index === activities.length - 1;
 
         // --- TENTUKAN JUDUL (Title atau Fallback) ---
         let displayTitle = activity.title || activity.content || "Activity Log";
 
-        if (activity.type === ActivityType.NOTE) displayTitle = "Note Added";
         if (activity.type === ActivityType.INVOICE)
-          displayTitle = "Invoice Created";
+          displayTitle = "Invoice";
 
         return (
           <div key={activity.id} className="relative flex gap-4">
             {/* Garis Timeline Vertical */}
+            {/* PERBAIKAN: bottom-[-30px] agar garis menyentuh icon bawahnya */}
             {!isLast && (
-              <div className="absolute left-[19px] top-10 bottom-[-24px] w-0.5 bg-gray-200"></div>
+              <div className="absolute left-[19px] top-10 bottom-[-30px] w-0.5 bg-gray-200"></div>
             )}
 
             {/* Icon Bulat */}
-            <div className="relative z-10 w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-1">
-              <Icon className="w-5 h-5 text-gray-500" />
+            {/* PERBAIKAN: bg-[#F4F0FF] (Solid) agar garis tidak tembus pandang */}
+            <div className="relative z-10 w-10 h-10 bg-[#F4F0FF] border border-[#5A4FB5]/20 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm mt-1">
+              <Icon className="w-5 h-5 text-[#5A4FB5]" />
             </div>
 
             {/* Content Card */}
@@ -404,13 +411,11 @@ export default function ActivityTimelineView({
                     <span className="text-xs text-gray-500 font-medium">
                       {activity.createdBy?.name || "User"}
                     </span>
-                    <Avatar className="w-6 h-6">
+                    <Avatar className="w-6 h-6 border border-[#5A4FB5]/20 shadow-sm">
                       <AvatarImage
                         src={activity.createdBy?.avatar || undefined}
                       />
-                      <AvatarFallback className="bg-gray-900 text-white text-[10px]">
-                        {getInitials(activity.createdBy?.name || "")}
-                      </AvatarFallback>
+                      <AvatarFallback variant="brandSoft" className="text-[9px]" name={activity.createdBy?.name || ""} />
                     </Avatar>
                   </div>
                 </div>

@@ -167,11 +167,9 @@ export default function LeadListItem({ lead, onArchive, isDragDisabled }: LeadLi
         <div className="flex -space-x-2 overflow-hidden pl-0.5" data-no-navigate>
           {lead.assignedUsers && lead.assignedUsers.length > 0 ? (
             lead.assignedUsers.slice(0, 3).map((user) => (
-              <Avatar key={user.id} className="w-6 h-6 border-2 border-white">
+              <Avatar key={user.id} className="w-6 h-6 border border-white">
                 <AvatarImage src={user.avatar || undefined} />
-                <AvatarFallback className="text-[9px] bg-gray-900 text-white font-medium">
-                  {user.name.charAt(0).toUpperCase()}
-                </AvatarFallback>
+                <AvatarFallback variant="brand" className="text-[9px]" name={user.name} />
               </Avatar>
             ))
           ) : (

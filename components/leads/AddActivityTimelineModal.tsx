@@ -3,11 +3,10 @@
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Video, Phone, Mail, ReceiptText, StickyNote } from 'lucide-react';
+import { DocumentIcon, DocumentCurrencyDollarIcon, PhoneIcon, EnvelopeIcon, VideoCameraIcon } from '@heroicons/react/24/solid';
 
 interface AddActivityTimelineModalProps {
   open: boolean;
@@ -39,67 +38,104 @@ export default function AddActivityTimelineModal({
     }, 150);
   };
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Select Activity Type</DialogTitle>
-        </DialogHeader>
+ return (
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-w-lg p-0 overflow-hidden border-0 shadow-2xl bg-white rounded-2xl">
+      
+      {/* HEADER */}
+      <div className="bg-gray-50/50 p-6 border-b border-gray-100 text-center">
+        <DialogTitle className="text-xl font-bold text-gray-900">
+          Create New Activity
+        </DialogTitle>
+        <p className="text-sm text-gray-500 mt-1">
+          Select an activity type to proceed.
+        </p>
+      </div>
 
-        <div className="grid grid-cols-2 gap-4 py-4">
+      <div className="p-6 bg-white">
+        {/* GRID LAYOUT */}
+        <div className="grid grid-cols-6 gap-4">
           
-          {/* Tombol Note */}
-          <Button 
-            variant="outline" 
-            className="h-24 flex flex-col items-center justify-center gap-2 hover:bg-gray-50 border-gray-200"
-            onClick={() => handleSelect(onOpenNote)}
-          >
-            <StickyNote className="w-6 h-6 text-yellow-600" />
-            <span className="font-semibold text-gray-700">Add Note</span>
-          </Button>
-
-          {/* Tombol Meeting */}
-          <Button 
-            variant="outline" 
-            className="h-24 flex flex-col items-center justify-center gap-2 hover:bg-gray-50 border-gray-200"
+          {/* --- BARIS 1: KOMUNIKASI (3 Item) --- */}
+          
+          {/* 1. Meeting */}
+          <Button
+            variant="brandInverse"
             onClick={() => handleSelect(onOpenMeeting)}
+            className="col-span-2 h-32 flex flex-col items-center justify-center gap-3 rounded-2xl shadow-sm hover:shadow-md transition-all"
           >
-            <Video className="w-6 h-6 text-blue-600" />
-            <span className="font-semibold text-gray-700">Schedule Meeting</span>
+            <VideoCameraIcon className="w-8 h-8" />
+            <span className="text-sm font-bold">Meeting</span>
           </Button>
 
-          {/* Tombol Call */}
-          <Button 
-            variant="outline" 
-            className="h-24 flex flex-col items-center justify-center gap-2 hover:bg-gray-50 border-gray-200"
+          {/* 2. Call */}
+          <Button
+            variant="brandInverse"
             onClick={() => handleSelect(onOpenCall)}
+            className="col-span-2 h-32 flex flex-col items-center justify-center gap-3 rounded-2xl shadow-sm hover:shadow-md transition-all"
           >
-            <Phone className="w-6 h-6 text-green-600" />
-            <span className="font-semibold text-gray-700">Log Call</span>
+            <PhoneIcon className="w-8 h-8" />
+            <span className="text-sm font-bold">Call</span>
           </Button>
 
-          {/* Tombol Email */}
-          <Button 
-            variant="outline" 
-            className="h-24 flex flex-col items-center justify-center gap-2 hover:bg-gray-50 border-gray-200"
+          {/* 3. Email */}
+          <Button
+            variant="brandInverse"
             onClick={() => handleSelect(onOpenEmail)}
+            className="col-span-2 h-32 flex flex-col items-center justify-center gap-3 rounded-2xl shadow-sm hover:shadow-md transition-all"
           >
-            <Mail className="w-6 h-6 text-indigo-600" />
-            <span className="font-semibold text-gray-700">Log Email</span>
+            <EnvelopeIcon className="w-8 h-8" />
+            <span className="text-sm font-bold">Email</span>
           </Button>
 
-          {/* Tombol Invoice */}
-          <Button 
-            variant="outline" 
-            className="h-24 flex flex-col items-center justify-center gap-2 hover:bg-gray-50 border-gray-200 col-span-2"
-            onClick={() => handleSelect(onOpenInvoice)}
+
+          {/* --- BARIS 2: ADMINISTRASI (2 Item Lebih Lebar) --- */}
+
+          {/* 4. Note */}
+          <Button
+            variant="brandInverse"
+            onClick={() => handleSelect(onOpenNote)}
+            className="col-span-3 h-24 flex flex-row items-center justify-start gap-4 px-6 rounded-2xl shadow-sm hover:shadow-md transition-all"
           >
-            <ReceiptText className="w-6 h-6 text-slate-900" />
-            <span className="font-semibold text-gray-700">Create Invoice</span>
+            <div className="p-2 rounded-lg bg-white/20">
+              <DocumentIcon className="w-6 h-6" />
+            </div>
+            <div className="flex flex-col items-start">
+              <span className="font-bold">Add Note</span>
+              <span className="text-[10px] opacity-80 font-normal">Quick details</span>
+            </div>
+          </Button>
+
+          {/* 5. Invoice */}
+          <Button
+            variant="brandInverse"
+            onClick={() => handleSelect(onOpenInvoice)}
+            className="col-span-3 h-24 flex flex-row items-center justify-start gap-4 px-6 rounded-2xl shadow-sm hover:shadow-md transition-all"
+          >
+            <div className="p-2 rounded-lg bg-white/20">
+              <DocumentCurrencyDollarIcon className="w-6 h-6" />
+            </div>
+            <div className="flex flex-col items-start">
+              <span className="font-bold">Invoice</span>
+              <span className="text-[10px] opacity-80 font-normal">Create bill</span>
+            </div>
           </Button>
 
         </div>
-      </DialogContent>
-    </Dialog>
-  );
+      </div>
+      
+      {/* FOOTER: Cancel Button */}
+      <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-center">
+        <Button 
+          variant="brand" 
+          onClick={() => onOpenChange(false)}
+          className="w-full sm:w-auto rounded-full"
+        >
+          Cancel
+        </Button>
+      </div>
+
+    </DialogContent>
+  </Dialog>
+);
 }
