@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Users, Globe, User, HelpCircle, Settings } from "lucide-react";
 import { HomeIcon, GlobeAltIcon, UsersIcon, UserIcon, InformationCircleIcon, Cog6ToothIcon } from "@heroicons/react/24/outline";
 import { cn } from "@/lib/utils";
 import Image from "next/image";

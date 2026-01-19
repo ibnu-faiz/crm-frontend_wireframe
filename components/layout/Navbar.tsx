@@ -4,25 +4,20 @@ import { useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import useSWR from "swr";
+import { ChevronDown } from "lucide-react";
+
 import {
-  Search,
-  Bell,
-  Moon,
-  Sun,
-  ChevronDown,
-  Menu,
-  Loader2,
-  LogOut,
-  User,
-  Settings,
-  Home,
-  Users,
-  Globe,
-  HelpCircle,
-} from "lucide-react";
+  ListBulletIcon,
+  HomeIcon,
+  GlobeAltIcon,
+  UsersIcon,
+  UserIcon,
+  InformationCircleIcon,
+  Cog6ToothIcon,
+  PowerIcon,
+} from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,15 +45,15 @@ import NotificationBell from "@/components/layout/NotificationBell";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const menuItems = [
-  { icon: Home, label: "Dashboard", href: "/dashboard" },
-  { icon: Globe, label: "Leads", href: "/leads" },
-  { icon: Users, label: "Team", href: "/team" },
-  { icon: User, label: "Profile", href: "/profile" },
+  { icon: HomeIcon, label: "Dashboard", href: "/dashboard" },
+  { icon: GlobeAltIcon, label: "Leads", href: "/leads" },
+  { icon: UsersIcon, label: "Team", href: "/team" },
+  { icon: UserIcon, label: "Profile", href: "/profile" },
 ];
 
 const bottomItems = [
-  { icon: HelpCircle, label: "Get Help", href: "/help" },
-  { icon: Settings, label: "Settings", href: "/settings" },
+  { icon: InformationCircleIcon, label: "Get Help", href: "/help" },
+  { icon: Cog6ToothIcon, label: "Settings", href: "/settings" },
 ];
 
 interface NavbarProps {
@@ -77,7 +72,7 @@ export default function Navbar({
 
   const { data, error, isLoading } = useSWR<{ user: TeamMember }>(
     `${API_URL}/auth/profile`,
-    fetcher
+    fetcher,
   );
   const user = data?.user;
 
@@ -95,8 +90,6 @@ export default function Navbar({
       .join("");
   };
 
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
   return (
     <header className="bg-transparent sticky top-0 z-10 transition-all duration-300 backdrop-blur-sm">
       <div className="flex items-center justify-between px-4 md:px-6 py-4">
@@ -104,21 +97,20 @@ export default function Navbar({
         <div className="flex items-center gap-4">
           {/* A. TOMBOL TOGGLE SIDEBAR (DESKTOP) */}
           <Button
-            variant="outline"
+            variant="brandInverse"
             size="icon"
             onClick={onToggleSidebar}
-            className="hidden lg:flex text-gray-500 hover:bg-gray-100"
+            className="hidden lg:flex"
           >
-            {/* Menggunakan Icon Menu Saja */}
-            <Menu className="w-5 h-5" />
+            <ListBulletIcon className="w-5 h-5 stroke-[2px]" />
           </Button>
 
           {/* B. TOMBOL MOBILE MENU */}
           <div className="lg:hidden">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="w-5 h-5" />
+                <Button variant="brandInverse" size="icon">
+                  <ListBulletIcon className="w-5 h-5" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-64 p-0">
@@ -150,7 +142,7 @@ export default function Navbar({
                           "flex items-center gap-3 px-4 py-3 rounded-lg transition-colors",
                           isActive
                             ? "bg-gray-200 text-gray-900 font-medium"
-                            : "text-gray-600 hover:bg-gray-100"
+                            : "text-gray-600 hover:bg-gray-100",
                         )}
                       >
                         <Icon className="w-5 h-5" />
@@ -199,25 +191,10 @@ export default function Navbar({
         {/* === AREA KANAN === */}
         <div className="flex items-center gap-2">
           <NotificationBell />
-          <Button
-            variant="outline"
-            size="icon"
-            className="hidden sm:flex transition-all duration-300"
-            onClick={() => setIsDarkMode(!isDarkMode)} // Logika Toggle Dummy
-            title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
-          >
-            {isDarkMode ? (
-              // Jika sedang Dark Mode, tampilkan Matahari (biar user klik untuk jadi terang)
-              <Sun className="w-5 h-5 text-gray-700 transition-transform hover:rotate-90" />
-            ) : (
-              // Jika sedang Light Mode, tampilkan Bulan (biar user klik untuk jadi gelap)
-              <Moon className="w-5 h-5 text-gray-700 transition-transform hover:-rotate-12" />
-            )}
-          </Button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="gap-2 pl-2">
+              <Button variant="brandInverse" className="gap-2 pl-2 pr-2">
                 {isLoading ? (
                   <>
                     <Skeleton className="w-6 h-6 rounded-full bg-black/5 dark:bg-white/10" />
@@ -225,11 +202,13 @@ export default function Navbar({
                   </>
                 ) : (
                   <>
-                    <Avatar className="w-6 h-6">
+                    <Avatar className="w-6 h-6 border border-[#5A4FB5]/20 shadow-sm">
                       <AvatarImage src={user?.avatar || undefined} />
-                      <AvatarFallback>
-                        {user ? getInitials(user.name) : "U"}
-                      </AvatarFallback>
+                      <AvatarFallback
+                        variant="brandSoft"
+                        className="text-[9px]" // Style tambahan
+                        name={user?.name || "User"} // Logic inisial otomatis disini
+                      />
                     </Avatar>
 
                     <span className="text-sm font-medium hidden sm:inline-block">
@@ -245,19 +224,19 @@ export default function Navbar({
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild className="cursor-pointer">
                 <Link href="/profile" className="flex items-center">
-                  <User className="w-4 h-4 mr-2" />
+                  <UserIcon className="w-4 h-4 mr-2" />
                   Profile
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="cursor-pointer">
                 <Link href="/help" className="flex items-center">
-                  <HelpCircle className="w-4 h-4 mr-2" />
+                  <InformationCircleIcon className="w-4 h-4 mr-2" />
                   Get Help
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="cursor-pointer">
                 <Link href="/settings" className="flex items-center">
-                  <Settings className="w-4 h-4 mr-2" />
+                  <Cog6ToothIcon className="w-4 h-4 mr-2" />
                   Settings
                 </Link>
               </DropdownMenuItem>
@@ -269,7 +248,7 @@ export default function Navbar({
                 }}
                 className="text-red-600 cursor-pointer flex items-center"
               >
-                <LogOut className="w-4 h-4 mr-2" />
+                <PowerIcon className="w-4 h-4 mr-2" />
                 Sign Out
               </DropdownMenuItem>
             </DropdownMenuContent>

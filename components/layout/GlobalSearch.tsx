@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Search, Loader2, X, Briefcase } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
 // Ambil URL Backend dari env
@@ -109,7 +109,7 @@ export default function GlobalSearch() {
           ${
             isActive
               ? "pl-9 bg-white border-2 !border-[#CAA9FF] placeholder:text-gray-400 text-gray-900"
-              : "pl-4 bg-[#5A4FB5]/5 border border-[#5A4FB5]/20 backdrop-blur-md placeholder:text-gray-400 text-gray-900" 
+              : "pl-4 bg-[#5A4FB5]/5 border border-[#5A4FB5]/20 backdrop-blur-md placeholder:text-gray-400 text-gray-900"
           }
         `}
         value={query}
@@ -119,7 +119,7 @@ export default function GlobalSearch() {
           if (query.length >= 2) setIsOpen(true);
         }}
         onBlur={() => {
-          setTimeout(() => setIsFocused(false), 100); 
+          setTimeout(() => setIsFocused(false), 100);
         }}
       />
 
@@ -132,7 +132,7 @@ export default function GlobalSearch() {
             setQuery("");
             setIsOpen(false);
             // Tetap fokus agar style tidak kembali pudar setelah clear
-            setIsFocused(true); 
+            setIsFocused(true);
           }}
           className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5A4FB5]/60 hover:text-[#5A4FB5]"
         >
@@ -163,13 +163,16 @@ export default function GlobalSearch() {
                     onClick={() => handleSelect(`/team/${member.id}`)}
                     className="w-full flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg text-left transition-colors group"
                   >
-                    <Avatar className="w-8 h-8">
-                      <AvatarFallback className="bg-blue-100 text-blue-700 text-xs font-bold">
-                        {member.name.substring(0, 2).toUpperCase()}
-                      </AvatarFallback>
+                    <Avatar className="w-8 h-8 border border-[#5A4FB5]/20 shadow-sm">
+                      <AvatarImage src={member.avatar || undefined} />
+                      <AvatarFallback
+                        variant="brandSoft"
+                        className="text-xs font-bold"
+                        name={member.name}
+                      />
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 group-hover:text-blue-600 truncate">
+                      <p className="text-sm font-medium text-gray-900 group-hover:text-[#5A4FB5] truncate">
                         {member.name}
                       </p>
                       <p className="text-xs text-gray-500 truncate">
@@ -196,11 +199,11 @@ export default function GlobalSearch() {
                     onClick={() => handleSelect(`/leads/${lead.id}`)}
                     className="w-full flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg text-left transition-colors group"
                   >
-                    <div className="w-8 h-8 flex items-center justify-center bg-orange-100 text-orange-600 rounded-full">
+                    <div className="w-8 h-8 flex items-center justify-center rounded-full bg-[#5A4FB5]/10 text-[#5A4FB5] border border-[#5A4FB5]/20 shadow-sm">
                       <Briefcase className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 group-hover:text-blue-600 truncate">
+                      <p className="text-sm font-medium text-gray-900 group-hover:text-[#5A4FB5] truncate">
                         {lead.title}
                       </p>
                       <p className="text-xs text-gray-500 truncate">

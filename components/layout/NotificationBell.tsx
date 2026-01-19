@@ -1,7 +1,15 @@
 "use client";
 
 import useSWR, { mutate } from "swr";
-import { Bell, Check, Info, AlertTriangle, XCircle, Loader2 } from "lucide-react";
+import {
+  Bell,
+  Check,
+  Info,
+  AlertTriangle,
+  XCircle,
+  Loader2,
+} from "lucide-react";
+import { BellIcon, BellAlertIcon } from "@heroicons/react/24/solid";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -21,11 +29,9 @@ export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
 
   // 1. Fetch Notifikasi (Polling setiap 15 detik)
-  const { data, isLoading } = useSWR(
-    `${API_URL}/notifications`, 
-    fetcher, 
-    { refreshInterval: 15000 }
-  );
+  const { data, isLoading } = useSWR(`${API_URL}/notifications`, fetcher, {
+    refreshInterval: 15000,
+  });
 
   const notifications = data?.notifications || [];
   const unreadCount = data?.unreadCount || 0;
@@ -41,7 +47,7 @@ export default function NotificationBell() {
           method: "PATCH",
           headers: { Authorization: `Bearer ${token}` },
         });
-        
+
         // Update local data SWR biar badge merah hilang instan
         mutate(`${API_URL}/notifications`);
       } catch (error) {
@@ -52,48 +58,59 @@ export default function NotificationBell() {
 
   // Helper untuk Icon berdasarkan Type
   const getIcon = (type: string) => {
-  switch (type) {
-    case "SUCCESS": return <Check className="w-4 h-4 text-green-600" />;
-    case "WARNING": return <AlertTriangle className="w-4 h-4 text-amber-600" />;
-    case "ERROR":   return <XCircle className="w-4 h-4 text-red-600" />; // GANTI "DANGER" JADI "ERROR"
-    // Tambahkan case "DANGER" juga boleh buat jaga-jaga
-    case "DANGER":  return <XCircle className="w-4 h-4 text-red-600" />;
-    default:        return <Info className="w-4 h-4 text-blue-600" />;
-  }
-};
+    switch (type) {
+      case "SUCCESS":
+        return <Check className="w-4 h-4 text-green-600" />;
+      case "WARNING":
+        return <AlertTriangle className="w-4 h-4 text-amber-600" />;
+      case "ERROR":
+        return <XCircle className="w-4 h-4 text-red-600" />; // GANTI "DANGER" JADI "ERROR"
+      // Tambahkan case "DANGER" juga boleh buat jaga-jaga
+      case "DANGER":
+        return <XCircle className="w-4 h-4 text-red-600" />;
+      default:
+        return <Info className="w-4 h-4 text-blue-600" />;
+    }
+  };
 
   const getBgColor = (type: string) => {
-  switch (type) {
-    case "SUCCESS": return "bg-green-50";
-    case "WARNING": return "bg-amber-50";
-    case "ERROR":   return "bg-red-50"; // GANTI "DANGER" JADI "ERROR"
-    case "DANGER":  return "bg-red-50";
-    default:        return "bg-blue-50";
-  }
-};
+    switch (type) {
+      case "SUCCESS":
+        return "bg-green-50";
+      case "WARNING":
+        return "bg-amber-50";
+      case "ERROR":
+        return "bg-red-50"; // GANTI "DANGER" JADI "ERROR"
+      case "DANGER":
+        return "bg-red-50";
+      default:
+        return "bg-blue-50";
+    }
+  };
 
   return (
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="relative rounded-full hover:bg-gray-100 border-gray-200"
-        >
-          <Bell className="w-5 h-5 text-gray-600 transition-transform hover:-rotate-12" />
-          
-          {/* Badge Merah jika ada unread */}
-          {unreadCount > 0 && (
-            <span className="absolute top-0 right-0 h-2.5 w-2.5 rounded-full bg-red-600 ring-2 ring-white animate-pulse" />
+        <Button variant="brandInverse" size="icon" className="rounded-full">
+          {unreadCount > 0 ? (
+            <BellAlertIcon className="w-5 h-5 text-red-600 animate-pulse hover:-rotate-12" />
+          ) : (
+            <BellIcon className="w-5 h-5 transition-transform duration-300 hover:-rotate-12" />
           )}
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-80 p-0 shadow-lg border-gray-200">
+      <PopoverContent
+        align="end"
+        className="w-80 p-0 shadow-lg border-gray-200"
+      >
         <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50/50">
           <h4 className="font-semibold text-sm">Notifications</h4>
           {unreadCount > 0 && (
-            <Badge variant="secondary" className="text-xs bg-white border-gray-200 text-gray-600">
+            <Badge
+              variant="secondary"
+              className="text-xs bg-white border-gray-200 text-gray-600"
+            >
               {unreadCount} new
             </Badge>
           )}
@@ -120,19 +137,24 @@ export default function NotificationBell() {
                     ${!notif.isRead ? "bg-blue-50/30" : ""}
                   `}
                 >
-                  <div className={`mt-1 h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 ${getBgColor(notif.type)}`}>
+                  <div
+                    className={`mt-1 h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0 ${getBgColor(notif.type)}`}
+                  >
                     {getIcon(notif.type)}
                   </div>
                   <div className="space-y-1">
-                    <p className={`text-sm ${!notif.isRead ? "font-semibold text-gray-900" : "font-medium text-gray-700"}`}>
+                    <p
+                      className={`text-sm ${!notif.isRead ? "font-semibold text-gray-900" : "font-medium text-gray-700"}`}
+                    >
                       {notif.title}
                     </p>
                     <p className="text-xs text-gray-500 line-clamp-2">
                       {notif.message}
                     </p>
                     <p className="text-[10px] text-gray-400">
-                      {new Date(notif.createdAt).toLocaleDateString("en-US", { 
-                        hour: '2-digit', minute:'2-digit' 
+                      {new Date(notif.createdAt).toLocaleDateString("en-US", {
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </p>
                   </div>
