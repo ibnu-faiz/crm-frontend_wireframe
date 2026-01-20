@@ -14,7 +14,7 @@ import DeleteLeadDialog from "@/components/leads/DeleteLeadDialog";
 import EditSummaryModal from "@/components/leads/EditSummaryModal";
 import { deleteLead, updateLead } from "@/lib/api/leads";
 import { Lead, LeadStatus } from "@/lib/types";
-import { Toaster, toast } from "sonner";
+import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu,
@@ -76,29 +76,47 @@ export default function LeadDetailPage({
   };
 
   const handleDelete = async () => {
-    try {
-      await deleteLead(leadId);
-      toast.success("Success", { description: "Lead deleted successfully" });
-      router.push("/leads");
-    } catch (error: any) {
-      toast.error("Error", { description: "Failed to delete lead" });
-    }
-  };
+  try {
+    await deleteLead(leadId);
+    toast.success(
+      <span className="text-sm text-gray-600">
+        <span className="font-bold text-gray-950">Notification : </span>
+        <span className="font-normal">Lead deleted successfully.</span>
+      </span>
+    );
+    
+    router.push("/leads");
+  } catch (error: any) {
+    toast.error(
+      <span className="text-sm text-gray-600">
+        <span className="font-bold text-gray-950">Notification : </span>
+        <span className="font-normal">Failed to delete lead.</span>
+      </span>
+    );
+  }
+};
 
   const handleStatusChange = async (newStatus: LeadStatus) => {
     if (!lead) return;
     try {
-      // Optimistic update (opsional, tapi bagus untuk UX)
-      // mutate({ ...lead, status: newStatus }, false);
-
       await updateLead(lead.id, { status: newStatus });
-      toast.success(
-        `Status updated to ${newStatus.replace(/_/g, " ").toLowerCase()}`
-      );
+      
+      // 👇 UPDATE INI (Pakai Format Large & Helper formatStatus)
+      const prettyStatus = formatStatus(newStatus); // Pakai helper yang sudah ada di file ini
+      
+      toast.success("Status Updated", {
+        description: `Lead status has been changed to ${prettyStatus}.`
+      });
 
-      mutate(); // Refresh data otomatis dari server
+      mutate(); 
     } catch (error) {
-      toast.error("Failed to update status");
+      // Error pakai Small (Bold Title) biar simple
+      toast.error(
+        <span className="text-sm">
+          <span className="font-bold text-gray-950">Error : </span>
+          <span className="font-normal text-gray-600">Failed to update status.</span>
+        </span>
+      );
     }
   };
 
@@ -117,7 +135,6 @@ export default function LeadDetailPage({
 
   return (
     <div className="p-6">
-      <Toaster position="top-right" />
       {/* Back Button */}
       <div className="flex items-center gap-3 mb-4">
         {/* 1. Tombol Bulat (Hanya Ikon) */}

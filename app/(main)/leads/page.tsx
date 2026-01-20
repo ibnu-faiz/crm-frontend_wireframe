@@ -25,8 +25,8 @@ import LostConfirmDialog from "@/components/leads/LostConfirmDialog";
 import LeadsDropZone from "@/components/leads/LeadsDropZone"; // Import DropZone
 import SalesReportModal from "@/components/leads/SalesReportModal";
 import { useLeadsByStatus } from "@/hooks/useLeads";
-import { LeadStatus, Lead, LeadPriority } from "@/lib/types";
-import { Toaster, toast } from "sonner";
+import { LeadStatus, Lead } from "@/lib/types";
+import { toast } from "sonner";
 import AIChatWidget from "@/components/ai/AIChatWidget";
 import {
   Popover,
@@ -154,12 +154,24 @@ export default function LeadsPage() {
   const hasActiveFilters = selectedTimeFilters.length > 0;
 
   const handleArchiveLead = async (id: string) => {
-    try {
-      await updateLead(id, { isArchived: !showArchived } as any);
-    } catch (error) {
-      console.error(error);
-    }
-  };
+  try {
+    await updateLead(id, { isArchived: !showArchived } as any);
+    
+    // 👇 CONTOH LARGE (Ada Description)
+    // Ini akan pakai warna HIJAU (Success) sesuai config layout
+    toast.success(showArchived ? "Lead Restored" : "Lead Archived", {
+      description: showArchived 
+        ? "Lead has been moved back to active list." 
+        : "Lead has been moved to archive safely."
+    });
+
+  } catch (error) {
+    console.error(error);
+    toast.error("Action failed", {
+      description: "Please check your connection and try again."
+    });
+  }
+};
 
   // --- Logic Drag Drop Handlers (Bubbling) ---
   const handleDragStart = () => {
@@ -197,22 +209,144 @@ export default function LeadsPage() {
   };
 
   // --- Backend Actions ---
-  const handleDeleteConfirm = async () => {
-    if (selectedLead) {
+ // Di dalam LeadsPage.tsx
+
+const handleDeleteConfirm = async () => {
+  if (selectedLead) {
+    try {
       await deleteLead(selectedLead.id);
+      
+      // 👇 GANTI INI: Kita bungkus pakai <span> biar bisa atur Bold/Normal
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Lead deleted successfully.</span>
+        </span>
+      );
+      
       setSelectedLead(null);
+    } catch (error) {
+      // Error juga sama
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Failed to delete lead.</span>
+        </span>
+      );
     }
-  };
-  const handleWonConfirm = async () => {
-    if (selectedLead) {
-      await updateLead(selectedLead.id, { status: LeadStatus.WON });
-      setSelectedLead(null);
-    }
-  };
+  }
+};
+
+const handleCreateSubmit = async (data: any) => {
+  try {
+    // 1. Panggil API Create
+    await createLead(data);
+
+    // 2. Tampilkan Notifikasi (Manual Style: Small & Bold)
+    // Gunakan 'toast.success' karena ini berhasil (Hijau)
+    toast.success(
+      <span className="text-sm text-gray-600">
+        <span className="font-bold text-gray-950">Notification : </span>
+        <span className="font-normal">Lead created successfully.</span>
+      </span>
+    );
+
+    // 3. Tutup Modal
+    setIsCreateModalOpen(false);
+
+  } catch (error) {
+    // Handle Error
+    toast.error(
+      <span className="text-sm text-gray-600">
+        <span className="font-bold text-gray-950">Notification : </span>
+        <span className="font-normal">Failed to create lead.</span>
+      </span>
+    );
+  }
+};
+ const handleWonConfirm = async () => {
+  if (selectedLead) {
+    await updateLead(selectedLead.id, { status: LeadStatus.WON });
+    
+    // 👇 CONTOH LARGE (Success / Info)
+    toast.success("Congratulations!", {
+      description: `Lead "${selectedLead.title}" has been marked as WON.`
+    });
+    
+    setSelectedLead(null);
+  }
+};
+
   const handleLostConfirm = async () => {
-    if (selectedLead) {
+  if (selectedLead) {
+    try {
+      // 1. Panggil API
       await updateLead(selectedLead.id, { status: LeadStatus.LOST });
+
+      // 2. Tampilkan Notifikasi (Large)
+      // Kita pakai 'success' (Hijau) karena aksi "Update Data" berhasil dilakukan sistem.
+      toast.success("Lead Marked as Lost", {
+        description: `Lead "${selectedLead.title}" has been moved to Lost category.`
+      });
+
+      // OPSI ALTERNATIF:
+      // Jika Anda ingin warnanya MERAH (biar kerasa "Lost"), ganti jadi:
+      // toast.error("Lead Lost", { description: ... });
+
+    } catch (error) {
+      // 3. Handle Error jika API gagal
+      toast.error("Failed to update status", {
+        description: "Please checks your internet connection."
+      });
+    } finally {
+      // 4. Bersihkan state & Tutup Modal
       setSelectedLead(null);
+      setIsLostDialogOpen(false); // Pastikan modal tertutup
+    }
+  }
+};
+
+// Helper untuk mempercantik status
+const formatStatus = (status: string) => {
+  // OPSI 1: Mapping Manual (Paling Rapi & Terkontrol)
+  const statusMap: Record<string, string> = {
+    LEAD_IN: "Lead In",
+    CONTACTED: "Contacted",
+    QUALIFIED: "Qualified",
+    PROPOSAL: "Proposal",
+    NEGOTIATION: "Negotiation",
+    WON: "Won",
+    LOST: "Lost"
+  };
+
+  // Jika ada di map, pakai itu. Jika tidak, pakai format otomatis.
+  if (statusMap[status]) return statusMap[status];
+
+  // OPSI 2: Format Otomatis (Backup)
+  // Mengubah "SOME_STATUS_TEXT" menjadi "Some Status Text"
+  return status
+    .replace(/_/g, " ")       // Ganti underscore jadi spasi
+    .toLowerCase()            // Kecilkan semua huruf
+    .replace(/\b\w/g, (char) => char.toUpperCase()); // Huruf besar di awal kata
+};
+
+const handleLeadMove = async (id: string, data: any) => {
+    try {
+      // 1. Panggil API Inti
+      await updateLead(id, data);
+      
+      // 2. Toast Notifikasi
+      if (data.status) {
+         // 👇 PAKAI FORMATTER DISINI
+         const prettyStatus = formatStatus(data.status); 
+
+         toast.success("Lead Moved", { 
+           // Hasilnya: "Lead status has been updated to Negotiation."
+           description: `Lead status has been updated to ${prettyStatus}.` 
+         });
+      }
+    } catch (error) {
+      toast.error("Failed to move lead");
     }
   };
 
@@ -262,7 +396,6 @@ export default function LeadsPage() {
 
   return (
     <div className="h-[calc(100vh-65px)] flex flex-col bg-transparent overflow-hidden relative">
-      <Toaster position="top-right" />
 
       <div className="p-6 pb-0 flex-shrink-0 z-20 bg-transparent">
         <div className="flex items-center justify-between mb-6">
@@ -550,7 +683,7 @@ export default function LeadsPage() {
               selectedTimeFilters.length > 0 || showUnassignedOnly
             }
             stats={stats}
-            onUpdateLead={updateLead}
+            onUpdateLead={handleLeadMove}
             onArchiveLead={handleArchiveLead}
             viewMode={viewMode}
           />
@@ -572,7 +705,7 @@ export default function LeadsPage() {
       <CreateLeadModal
         open={isCreateModalOpen}
         onOpenChange={setIsCreateModalOpen}
-        onSubmit={createLead}
+        onSubmit={handleCreateSubmit}
       />
       <DeleteLeadDialog
         open={isDeleteDialogOpen}
