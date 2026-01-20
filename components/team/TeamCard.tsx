@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { JSX, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal } from "lucide-react";
-import { BriefcaseIcon, EnvelopeIcon } from "@heroicons/react/24/solid";
+import { BriefcaseIcon, EnvelopeIcon, PlayIcon, PauseIcon, RocketLaunchIcon } from "@heroicons/react/24/solid";
 import { TeamMember, UserStatus } from "@/lib/types";
 import { toast } from "sonner";
 import DeleteConfirmDialog from "@/components/team/DeleteConfirmDialog";
@@ -33,9 +33,16 @@ const statusColors: Record<string, string> = {
 
 const statusLabels: Record<string, string> = {
   [UserStatus.ACTIVE]: "Active",
-  [UserStatus.INACTIVE]: "Inactive",
+  [UserStatus.INACTIVE]: "Inactive",  
   [UserStatus.ONBOARDING]: "Onboarding",
   [UserStatus.ON_LEAVE]: "On Leave",
+};
+
+const statusIcons: Record<string, JSX.Element> = {
+  [UserStatus.ACTIVE]: <PlayIcon className="w-3 h-3 mr-1 inline-block" />,
+  [UserStatus.INACTIVE]: <PauseIcon className="w-3 h-3 mr-1 inline-block" />,
+  [UserStatus.ONBOARDING]: <RocketLaunchIcon className="w-3 h-3 mr-1 inline-block" />,
+  [UserStatus.ON_LEAVE]: <BriefcaseIcon className="w-3 h-3 mr-1 inline-block" />,
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -63,13 +70,26 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
         const err = await res.json();
         throw new Error(err.error);
       }
-      toast.success("Anggota tim telah dihapus.");
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Team member deleted successfully.</span>
+        </span>
+      );
       setIsDeleteDialogOpen(false);
 
       // Refresh list di parent
       onTeamUpdated();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gagal menghapus");
+      const msg = err instanceof Error ? err.message : "Failed to delete member";
+
+      // 👇 FORMAT ERROR (Small Custom)
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">{msg}</span>
+        </span>
+      );
     }
   };
 
@@ -79,12 +99,12 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
         <CardContent className="p-3">
           {/* PERUBAHAN: Ganti items-start jadi items-center */}
           <div className="flex items-center justify-between mb-3">
-            <Badge className={statusColors[member.status]}>
-              {statusLabels[member.status]}
-            </Badge>
+            <Badge className={`${statusColors[member.status]} font-medium w-fit px-1.5 flex items-center`}>
+              {statusIcons[member.status]}{statusLabels[member.status]}
+            </Badge>  
 
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+              <DropdownMenuTrigger asChild>                                                             
                 <Button variant="brandGhost" size="icon">
                   <MoreHorizontal className="w-4 h-4" />
                 </Button>

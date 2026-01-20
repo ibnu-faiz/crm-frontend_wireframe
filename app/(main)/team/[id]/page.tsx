@@ -1,17 +1,25 @@
 "use client";
 
-import { useState, use } from "react";
+import { useState, use, JSX } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
-import { BriefcaseIcon, EnvelopeIcon, ChartBarSquareIcon, UserIcon, CalendarDaysIcon, TrashIcon, PencilSquareIcon } from "@heroicons/react/24/solid";
+  BriefcaseIcon,
+  EnvelopeIcon,
+  PlayIcon,
+  PauseIcon,
+  RocketLaunchIcon,
+  ChartBarSquareIcon,
+  UserIcon,
+  CalendarDaysIcon,
+  TrashIcon,
+  PencilSquareIcon,
+} from "@heroicons/react/24/solid";
 import {
   BarChart,
   Bar,
@@ -78,6 +86,17 @@ const statusLabels: Record<string, string> = {
   [UserStatus.ON_LEAVE]: "On Leave",
 };
 
+const statusIcons: Record<string, JSX.Element> = {
+  [UserStatus.ACTIVE]: <PlayIcon className="w-3 h-3 mr-1 inline-block" />,
+  [UserStatus.INACTIVE]: <PauseIcon className="w-3 h-3 mr-1 inline-block" />,
+  [UserStatus.ONBOARDING]: (
+    <RocketLaunchIcon className="w-3 h-3 mr-1 inline-block" />
+  ),
+  [UserStatus.ON_LEAVE]: (
+    <BriefcaseIcon className="w-3 h-3 mr-1 inline-block" />
+  ),
+};
+
 export default function TeamDetailPage({
   params,
 }: {
@@ -129,11 +148,24 @@ export default function TeamDetailPage({
         const err = await res.json();
         throw new Error(err.error);
       }
-      toast.success("Anggota tim telah dihapus.");
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Team member deleted successfully.</span>
+        </span>
+      );
       setIsDeleteDialogOpen(false);
       router.push("/team");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Gagal menghapus");
+      const msg = err instanceof Error ? err.message : "Failed to delete member";
+
+      // 👇 FORMAT ERROR (Small Custom)
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">{msg}</span>
+        </span>
+      );
     }
   };
 
@@ -192,15 +224,16 @@ export default function TeamDetailPage({
                   name={member.name}
                 />
               </Avatar>
-              <h3 className="font-bold text-gray-900">
-                {member.name}
-              </h3>
+              <h3 className="font-bold text-gray-900">{member.name}</h3>
               <p className="text-sm text-gray-800 mb-3">{member.role}</p>
               <div className="flex items-center gap-2 mb-6">
-                <Badge className="bg-gray-600">
+                <Badge className="font-medium w-fit px-2 flex items-center bg-[#5A4FB5] text-[#ffffff]">
                   {member.department || "N/A"}
                 </Badge>
-                <Badge className={statusColors[member.status] || "bg-gray-400"}>
+                <Badge
+                  className={`${statusColors[member.status]} font-medium w-fit px-2 flex items-center`}
+                >
+                  {statusIcons[member.status]}
                   {statusLabels[member.status]}
                 </Badge>
               </div>
@@ -226,7 +259,7 @@ export default function TeamDetailPage({
                   onClick={() => setIsEditModalOpen(true)}
                 >
                   <PencilSquareIcon className="w-4 h-4 text-[#5A4FB5]" />
-                  <span className="text-[#5A4FB5]" >Edit</span>
+                  <span className="text-[#5A4FB5]">Edit</span>
                 </Button>
                 <Button
                   variant="outline"
@@ -248,19 +281,21 @@ export default function TeamDetailPage({
               <div className="w-full border-b-2 h-15 border-gray-200 bg-white">
                 <TabsList className="flex w-full h-full p-0 bg-transparent justify-start items-end">
                   <TabsTrigger value="overview" className={leadTabStyle}>
-                    <UserIcon className="w-4 h-4 mr-2" />
+                    <UserIcon className="!w-5 !h-5" />
                     Overview
                   </TabsTrigger>
                   <TabsTrigger value="deals" className={leadTabStyle}>
-                    <BriefcaseIcon className="w-4 h-4 mr-2" />
+                    <BriefcaseIcon className="!w-5 !h-5" />
                     Deals
-                    <Badge variant="secondary" className="ml-2">
-                      {/* Tampilkan jumlah leads sesuai role */}
+                    <Badge
+                      variant="secondary"
+                      className="bg-gray-100 text-current shadow-none rounded-full h-5 w-5 p-0 text-[10px] flex items-center justify-center"
+                    >
                       {leadsToDisplay.length}
                     </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="performance" className={leadTabStyle}>
-                    <ChartBarSquareIcon className="w-4 h-4 mr-2" />
+                    <ChartBarSquareIcon className="!w-5 !h-5" />
                     Performance
                   </TabsTrigger>
                 </TabsList>

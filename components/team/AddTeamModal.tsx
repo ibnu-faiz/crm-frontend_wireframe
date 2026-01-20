@@ -104,12 +104,25 @@ export default function AddTeamModal({
         throw new Error(err.error || "Failed to create team member");
       }
 
-      toast.success("Team member added successfully");
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Team member added successfully.</span>
+        </span>
+      );
       onTeamAdded(); // Refresh list
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
-      toast.error(err instanceof Error ? err.message : "An error occurred");
+     const msg = err instanceof Error ? err.message : "An error occurred";
+      setError(msg);
+
+      // 👇 FORMAT ERROR (Small Custom)
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">{msg}</span>
+        </span>
+      );
     } finally {
       setLoading(false);
     }
