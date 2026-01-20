@@ -1,34 +1,10 @@
 // hooks/useLeads.ts
 import { useState, useEffect } from 'react';
 import { leadsApi, UpdateLeadData, getLeadsByStatus } from '@/lib/api/leads';
-import { toast } from 'sonner';
+// import { toast } from 'sonner'; // 1. HAPUS/KOMENTAR IMPORT INI (Jika tidak dipakai lagi)
 import { Lead, LeadStatus, CreateLeadData } from '@/lib/types';
 
-export function useLeads() {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchLeads = async () => {
-    try {
-      setLoading(true);
-      const data = await leadsApi.getAll();
-      setLeads(data.leads);
-      setError(null);
-    } catch (err: any) {
-      setError(err.message);
-      toast.error('Failed to load leads');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchLeads();
-  }, []);
-
-  return { leads, loading, error, refetch: fetchLeads };
-}
+// ... (Bagian useLeads biasa biarkan saja atau sesuaikan jika perlu)
 
 export function useLeadsByStatus(showArchived: boolean = false) {
   const [grouped, setGrouped] = useState<Record<LeadStatus, Lead[]>>({} as Record<LeadStatus, Lead[]>);
@@ -39,7 +15,6 @@ export function useLeadsByStatus(showArchived: boolean = false) {
   const fetchLeadsByStatus = async () => {
     try {
       setLoading(true);
-      // 2. KIRIM PARAMETER KE API
       const data = await getLeadsByStatus(showArchived);
       
       setGrouped(data.grouped);
@@ -47,13 +22,12 @@ export function useLeadsByStatus(showArchived: boolean = false) {
       setError(null);
     } catch (err: any) {
       setError(err.message);
-      // toast.error('Failed to load leads'); // Opsional, biar gak spam error saat loading awal
+      // toast.error dibiarkan mati agar tidak spam saat loading awal
     } finally {
       setLoading(false);
     }
   };
 
-  // 3. REFRESH SAAT showArchived BERUBAH
   useEffect(() => {
     fetchLeadsByStatus();
   }, [showArchived]);
@@ -62,11 +36,15 @@ export function useLeadsByStatus(showArchived: boolean = false) {
   const createLead = async (data: CreateLeadData) => {
     try {
       const result = await leadsApi.create(data);
-      toast.success(result.message);
-      await fetchLeadsByStatus(); // Refresh data
+      
+      // 2. MATIKAN TOAST INI (Biar FE yang handle pesan Large/Small)
+      // toast.success(result.message); 
+      
+      await fetchLeadsByStatus(); 
       return result.lead;
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to create lead');
+      // 3. MATIKAN ERROR DISINI (Opsional, lempar ke FE biar FE yang tampilkan Error Toast)
+      // toast.error(err.response?.data?.error || 'Failed to create lead');
       throw err;
     }
   };
@@ -74,11 +52,14 @@ export function useLeadsByStatus(showArchived: boolean = false) {
   const updateLead = async (id: string, data: UpdateLeadData) => {
     try {
       const result = await leadsApi.update(id, data);
-      toast.success(result.message);
-      await fetchLeadsByStatus(); // Refresh data
+      
+      // 4. MATIKAN TOAST INI (PENTING! Ini penyebab double toast saat Archive/Won)
+      // toast.success(result.message);
+      
+      await fetchLeadsByStatus(); 
       return result.lead;
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to update lead');
+      // toast.error(err.response?.data?.error || 'Failed to update lead');
       throw err;
     }
   };
@@ -86,10 +67,13 @@ export function useLeadsByStatus(showArchived: boolean = false) {
   const deleteLead = async (id: string) => {
     try {
       const result = await leadsApi.delete(id);
-      toast.success(result.message);
-      await fetchLeadsByStatus(); // Refresh data
+      
+      // 5. MATIKAN TOAST INI
+      // toast.success(result.message);
+      
+      await fetchLeadsByStatus(); 
     } catch (err: any) {
-      toast.error(err.response?.data?.error || 'Failed to delete lead');
+      // toast.error(err.response?.data?.error || 'Failed to delete lead');
       throw err;
     }
   };
