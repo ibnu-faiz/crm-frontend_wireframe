@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, FormEvent, ChangeEvent } from "react";
+import { useState, useEffect, ChangeEvent } from "react";
 import {
   Dialog,
   DialogContent,
@@ -104,7 +104,12 @@ export default function AddEmailModal({
 
           setAttachment(null);
         } catch (err) {
-          toast.error("Failed to load Email data");
+          toast.error(
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-950">Notification : </span>
+              <span className="font-normal">Failed to load Email data.</span>
+            </span>,
+          );
         } finally {
           setLoading(false);
         }
@@ -190,14 +195,26 @@ export default function AddEmailModal({
       }
 
       const responseData = await res.json();
-      toast.success(responseData.message || "Success");
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">
+            {responseData.message || "Email processed successfully."}
+          </span>
+        </span>,
+      );
       onEmailAdded();
       onOpenChange(false);
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : "Error processing request";
       setError(msg);
-      toast.error(msg);
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">{msg}</span>
+        </span>,
+      );
     } finally {
       setLoading(false);
     }

@@ -21,7 +21,7 @@ import {
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { fetcher } from "@/lib/fetcher";
-import { LeadActivity, ActivityType, TeamMember } from "@/lib/types";
+import { ActivityType, TeamMember } from "@/lib/types";
 import useSWR from "swr";
 import { MultiSelect } from "@/components/ui/multi-select";
 
@@ -88,7 +88,7 @@ export default function AddMeetingModal({
   // --- Ambil data Sales ---
   const { data: salesTeam, error: teamError } = useSWR<TeamMember[]>(
     `${API_URL}/sales`,
-    fetcher
+    fetcher,
   );
 
   const salesOptions =
@@ -104,7 +104,7 @@ export default function AddMeetingModal({
         setLoading(true);
         try {
           const data = (await fetcher(
-            `${API_URL}/leads/${leadId}/meetings/${meetingId}`
+            `${API_URL}/leads/${leadId}/meetings/${meetingId}`,
           )) as any;
 
           const meta = data.meta || {};
@@ -135,7 +135,12 @@ export default function AddMeetingModal({
           setOutcome(meta.outcome || "");
         } catch (err) {
           setError("Failed to load Meeting data");
-          toast.error("Failed to load Meeting data");
+          toast.error(
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-950">Notification : </span>
+              <span className="font-normal">Failed to load Meeting data.</span>
+            </span>,
+          );
         } finally {
           setLoading(false);
         }
@@ -217,17 +222,26 @@ export default function AddMeetingModal({
         const errData = await res.json();
         throw new Error(errData.error || "Failed to save Meeting");
       }
-
       toast.success(
-        isEditMode
-          ? "Meeting successfully updated"
-          : "Meeting successfully created"
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">
+            {isEditMode
+              ? "Meeting successfully updated."
+              : "Meeting successfully created."}
+          </span>
+        </span>,
       );
       onMeetingAdded();
       onOpenChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "There is an error");
-      toast.error(err instanceof Error ? err.message : "There is an error");
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">There is an error</span>
+        </span>,
+      );
     } finally {
       setLoading(false);
     }
@@ -297,8 +311,8 @@ export default function AddMeetingModal({
                     teamError
                       ? "Failed to load team"
                       : !salesTeam
-                      ? "Loading team..."
-                      : "Leave empty if all team"
+                        ? "Loading team..."
+                        : "Leave empty if all team"
                   }
                   className="w-full"
                   disabled={loading || !!teamError || !salesTeam}
@@ -345,7 +359,9 @@ export default function AddMeetingModal({
                     <SelectItem value="America/New_York" disabled>
                       America/New York
                     </SelectItem>
-                    <SelectItem value="Europe/London" disabled>Europe/London</SelectItem>
+                    <SelectItem value="Europe/London" disabled>
+                      Europe/London
+                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>

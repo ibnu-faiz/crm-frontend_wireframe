@@ -98,7 +98,7 @@ export default function AddInvoiceModal({
 
   const { data: fetchedLead } = useSWR(
     open && leadId && !lead ? `${API_URL}/leads/${leadId}` : null,
-    fetcher
+    fetcher,
   );
 
   const rawData = lead || fetchedLead;
@@ -185,7 +185,7 @@ export default function AddInvoiceModal({
         setLoading(true);
         try {
           const data = (await fetcher(
-            `${API_URL}/leads/${leadId}/invoices/${invoiceId}`
+            `${API_URL}/leads/${leadId}/invoices/${invoiceId}`,
           )) as LeadActivity;
 
           const meta = data.meta || {};
@@ -223,11 +223,16 @@ export default function AddInvoiceModal({
           }
 
           setItems(
-            meta.items || [{ name: "", qty: 0, unitPrice: 0, total: 0 }]
+            meta.items || [{ name: "", qty: 0, unitPrice: 0, total: 0 }],
           );
           setNotes(meta.notes || "");
         } catch (err) {
-          toast.error("Gagal memuat data invoice");
+          toast.error(
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-950">Notification : </span>
+              <span className="font-normal">Failed to load invoice data.</span>
+            </span>,
+          );
         } finally {
           setLoading(false);
         }
@@ -306,12 +311,30 @@ export default function AddInvoiceModal({
         throw new Error(errData.error || "Failed to save Invoice");
       }
 
-      toast.success(isEditMode ? "Invoice updated" : "Invoice created");
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">
+            {isEditMode
+              ? "Invoice updated successfully."
+              : "Invoice created successfully."}
+          </span>
+        </span>,
+      );
       onInvoiceAdded();
       onOpenChange(false);
     } catch (err: any) {
       console.error(err);
-      setError(err.message || "Gagal menyimpan invoice");
+      const msg = err.message || "Failed to save invoice"; // Disarankan Inggris biar seragam
+      setError(msg);
+
+      // 👇 FORMAT ERROR (Small Custom)
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">{msg}</span>
+        </span>,
+      );
     } finally {
       setLoading(false);
     }
