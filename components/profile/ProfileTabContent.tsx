@@ -7,15 +7,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { User, Building, Edit2, Save, Loader2, Plus, X } from "lucide-react";
+import { Edit2, Save, Loader2, Plus, X } from "lucide-react";
+import { UserIcon, BuildingOfficeIcon } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
-import { TeamMember, UserRole } from "@/lib/types";
+import { TeamMember } from "@/lib/types";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@/components/ui/tooltip"
+} from "@/components/ui/tooltip";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -24,7 +25,7 @@ const formatToDate = (isoString?: string | null) => {
   if (!isoString) return "";
   return new Date(isoString).toLocaleDateString("en-UK", {
     year: "numeric",
-    month: "long",   // Ini kuncinya (long = Oktober, short = Oct, numeric = 10)
+    month: "long", // Ini kuncinya (long = Oktober, short = Oct, numeric = 10)
     day: "numeric",
   });
 };
@@ -94,11 +95,21 @@ export default function ProfileTabContent({ user, mutate }: Props) {
 
       if (!res.ok) throw new Error("Failed update");
 
-      toast.success("Profile updated");
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Profile updated successfully.</span>
+        </span>
+      );
       mutate(); // Refresh data parent!
       setIsEditing(false);
     } catch (err) {
-      toast.error("Error updating profile");
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Failed to update profile.</span>
+        </span>
+      );
     } finally {
       setLoading(false);
     }
@@ -116,19 +127,25 @@ export default function ProfileTabContent({ user, mutate }: Props) {
   const formatLeadStatus = (status: string) => {
     // Kamus terjemahan: Kiri (Database) -> Kanan (Tampilan Layar)
     const statusMap: Record<string, string> = {
-      LEAD_IN: "New Lead",            // Lebih profesional daripada "Lead In"
+      LEAD_IN: "New Lead", // Lebih profesional daripada "Lead In"
       CONTACT_MADE: "Contact Made",
       NEED_IDENTIFIED: "Needs Identified", // Pakai "Needs" (jamak) lebih umum
       PROPOSAL_MADE: "Proposal Sent",
       NEGOTIATION: "Negotiation",
       CONTRACT_SEND: "Contract Sent", // Perbaiki grammar (Send -> Sent)
       WON: "Closed Won",
-      LOST: "Closed Lost"
+      LOST: "Closed Lost",
     };
 
-    // Kembalikan hasil terjemahan. 
+    // Kembalikan hasil terjemahan.
     // Jika tidak ada di kamus, ganti underscore jadi spasi dan rapikan hurufnya.
-    return statusMap[status] || status.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, l => l.toUpperCase());
+    return (
+      statusMap[status] ||
+      status
+        .replace(/_/g, " ")
+        .toLowerCase()
+        .replace(/\b\w/g, (l) => l.toUpperCase())
+    );
   };
 
   return (
@@ -147,7 +164,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           {!isEditing ? (
             <Button
               onClick={() => setIsEditing(true)}
-              variant="brand"
+              variant="brandInverse"
               size="sm"
               className="gap-2"
             >
@@ -158,7 +175,6 @@ export default function ProfileTabContent({ user, mutate }: Props) {
               onClick={() => setIsEditing(false)}
               variant="brand"
               size="sm"
-              className="text-red-500 hover:bg-red-50"
             >
               Cancel
             </Button>
@@ -171,7 +187,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           {/* Basic Info */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-300">
-              <User className="w-4 h-4 text-gray-500" />
+              <UserIcon className="w-4 h-4 text-[#5A4FB5] stroke-[2px]" />
               <h4 className="font-semibold text-gray-900">Basic Details</h4>
             </div>
             <div className="space-y-4">
@@ -235,7 +251,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           {/* Work Info */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-300">
-              <Building className="w-4 h-4 text-gray-500" />
+              <BuildingOfficeIcon className="w-4 h-4 text-[#5A4FB5] stroke-[2px]" />
               <h4 className="font-semibold text-gray-900">Work Details</h4>
             </div>
             <div className="space-y-4">
@@ -260,7 +276,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                   ${inputStyle} 
                   ${isEditing ? "!text-gray-400 !bg-gray-200" : ""}
                   `}
-                 />
+                />
               </div>
 
               {/* Joined Date (Permanen Disabled) */}
@@ -274,7 +290,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                   ${inputStyle} 
                   ${isEditing ? "!text-gray-400 !bg-gray-200" : ""}
                  `}
-                 />
+                />
               </div>
 
               {/* Skills (Div Kustom) */}
@@ -325,62 +341,65 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                 )}
               </div>
 
-{/* HANYA TAMPIL JIKA ROLE = SALES */}
-{user.role === 'SALES' && (
-  <div className="grid gap-1.5">
-    <Label className="text-gray-900">Assigned Leads</Label>
-    
-    <div className="min-h-[42px] p-2 border rounded-md bg-gray-100 flex flex-wrap gap-2 items-center">
-      
-      {user.assignedLeads && user.assignedLeads.length > 0 ? (
-        <TooltipProvider delayDuration={100}> 
-          {user.assignedLeads.map((lead: any) => (
-            <Tooltip key={lead.id}>
-              <TooltipTrigger asChild>
-                <div className="px-3 py-1 bg-white border border-gray-200 rounded-full text-xs text-gray-700 shadow-sm cursor-help select-none hover:border-gray-400 transition-colors h-auto">
-                  <span className="font-medium">
-                    {lead.title}
-                  </span>
-                </div>
-              </TooltipTrigger>
-              
-              <TooltipContent className="bg-gray-900 text-white text-xs border-none p-3 shadow-xl">
-                <div className="text-center space-y-1">
-                    <p className="font-bold text-sm">{lead.company || 'Unknown Company'}</p>
-                    
-                    {/* 2. PANGGIL FUNGSI FORMATTER DI SINI */}
-                    <div className="flex items-center justify-center gap-1.5 opacity-90">
-                        <span className="text-gray-300">Status:</span>
-                        <span className={`font-semibold ${
-                            lead.status === 'WON' ? 'text-green-400' : 
-                            lead.status === 'LOST' ? 'text-red-400' : 
-                            'text-blue-300'
-                        }`}>
-                            {formatLeadStatus(lead.status)}
-                        </span>
-                    </div>
+              {/* HANYA TAMPIL JIKA ROLE = SALES */}
+              {user.role === "SALES" && (
+                <div className="grid gap-1.5">
+                  <Label className="text-gray-900">Assigned Leads</Label>
 
+                  <div className="min-h-[42px] p-2 border rounded-md bg-gray-100 flex flex-wrap gap-2 items-center">
+                    {user.assignedLeads && user.assignedLeads.length > 0 ? (
+                      <TooltipProvider delayDuration={100}>
+                        {user.assignedLeads.map((lead: any) => (
+                          <Tooltip key={lead.id}>
+                            <TooltipTrigger asChild>
+                              <div className="px-3 py-1 bg-white border border-gray-200 rounded-full text-xs text-gray-700 shadow-sm cursor-help select-none hover:border-gray-400 transition-colors h-auto">
+                                <span className="font-medium">
+                                  {lead.title}
+                                </span>
+                              </div>
+                            </TooltipTrigger>
+
+                            <TooltipContent className="bg-gray-900 text-white text-xs border-none p-3 shadow-xl">
+                              <div className="text-center space-y-1">
+                                <p className="font-bold text-sm">
+                                  {lead.company || "Unknown Company"}
+                                </p>
+
+                                {/* 2. PANGGIL FUNGSI FORMATTER DI SINI */}
+                                <div className="flex items-center justify-center gap-1.5 opacity-90">
+                                  <span className="text-gray-300">Status:</span>
+                                  <span
+                                    className={`font-semibold ${
+                                      lead.status === "WON"
+                                        ? "text-green-400"
+                                        : lead.status === "LOST"
+                                          ? "text-red-400"
+                                          : "text-blue-300"
+                                    }`}
+                                  >
+                                    {formatLeadStatus(lead.status)}
+                                  </span>
+                                </div>
+                              </div>
+                            </TooltipContent>
+                          </Tooltip>
+                        ))}
+                      </TooltipProvider>
+                    ) : (
+                      <span className="text-sm text-gray-400 italic px-1">
+                        - Empty -
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </TooltipContent>
-            </Tooltip>
-          ))}
-        </TooltipProvider>
-      ) : (
-        <span className="text-sm text-gray-400 italic px-1">
-          - Empty -
-        </span>
-      )}
-      
-    </div>
-  </div>
-)}
+              )}
             </div>
           </div>
         </div>
 
         {isEditing && (
           <div className="flex justify-end pt-6 mt-8 border-t border-gray-100">
-            <Button type="submit" className="bg-gray-900" disabled={loading}>
+            <Button variant="brand" type="submit" disabled={loading}>
               {loading ? (
                 <Loader2 className="animate-spin w-4 h-4 mr-2" />
               ) : (

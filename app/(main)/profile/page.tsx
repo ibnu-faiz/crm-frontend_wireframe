@@ -1,9 +1,11 @@
 "use client";
 
-// --- 1. Imports ---
-// External Libraries
 import useSWR from "swr";
-import { User, Lock, Bell, Loader2 } from "lucide-react";
+import {
+  UserIcon,
+  LockClosedIcon,
+  BellIcon,
+} from "@heroicons/react/24/outline";
 
 // UI Components
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -57,7 +59,7 @@ const leadTabStyle = `
 export default function ProfilePage() {
   const { data, error, isLoading, mutate } = useSWR<{ user: TeamMember }>(
     `${API_URL}/auth/profile`,
-    fetcher
+    fetcher,
   );
   const user = data?.user;
 
@@ -98,16 +100,30 @@ export default function ProfilePage() {
               <div className="w-full border-b-2 h-15 border-gray-200 bg-white">
                 {/* Tambahkan items-end agar tab menempel ke bawah */}
                 <TabsList className="flex w-full h-full p-0 bg-transparent justify-start items-end">
-                  <TabsTrigger value="profile" className={leadTabStyle}>
-                    <User className="w-4 h-4" /> Profile
+                  {/* 1. Tambahkan 'group' di sini (di dalam backtick string template) */}
+                  <TabsTrigger
+                    value="profile"
+                    className={`${leadTabStyle} group`}
+                  >
+                    {/* 2. Ubah selector jadi 'group-data-...' */}
+                    <UserIcon className="!w-5 !h-5 group-data-[state=active]:stroke-[2px] transition-all" />
+                    Profile
                   </TabsTrigger>
 
-                  <TabsTrigger value="account" className={leadTabStyle}>
-                    <Lock className="w-4 h-4" /> Account
+                  <TabsTrigger
+                    value="account"
+                    className={`${leadTabStyle} group`}
+                  >
+                    <LockClosedIcon className="!w-5 !h-5 group-data-[state=active]:stroke-[2px] transition-all" />
+                    Account
                   </TabsTrigger>
 
-                  <TabsTrigger value="notifications" className={leadTabStyle}>
-                    <Bell className="w-4 h-4" /> Notifications
+                  <TabsTrigger
+                    value="notifications"
+                    className={`${leadTabStyle} group`}
+                  >
+                    <BellIcon className="!w-5 !h-5 group-data-[state=active]:stroke-[2px] transition-all" />
+                    Notifications
                   </TabsTrigger>
                 </TabsList>
               </div>

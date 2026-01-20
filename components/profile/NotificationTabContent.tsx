@@ -2,7 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
-import { DollarSign, Calendar, Users } from "lucide-react";
+import {
+  DocumentCurrencyDollarIcon,
+  BriefcaseIcon,
+  DocumentDuplicateIcon,
+} from "@heroicons/react/24/outline";
+
 import { toast } from "sonner";
 import useSWR from "swr";
 
@@ -21,13 +26,12 @@ interface UserData {
 }
 
 export default function NotificationTabContent() {
-  
   // 2. Fetcher Khusus dengan Token (Agar tidak ditolak Backend)
   const fetcherWithToken = async (url: string) => {
     const token = localStorage.getItem("token"); // Ambil token
-    
-    // console.log("🚀 [DEBUG] Fetching:", url); 
-    
+
+    // console.log("🚀 [DEBUG] Fetching:", url);
+
     const res = await fetch(url, {
       headers: {
         "Content-Type": "application/json",
@@ -44,10 +48,12 @@ export default function NotificationTabContent() {
   };
 
   // 3. Panggil useSWR dengan URL lengkap & Fetcher khusus
-  const { data: user, error, isLoading, mutate } = useSWR<UserData>(
-    `${API_URL}/profile`, 
-    fetcherWithToken
-  );
+  const {
+    data: user,
+    error,
+    isLoading,
+    mutate,
+  } = useSWR<UserData>(`${API_URL}/profile`, fetcherWithToken);
 
   // State Lokal untuk Switch
   const [prefs, setPrefs] = useState({
@@ -89,11 +95,21 @@ export default function NotificationTabContent() {
       });
 
       if (!res.ok) throw new Error("Failed update");
-      
+
       mutate(); // Refresh data background
-      toast.success("Settings saved successfully");
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Settings saved successfully.</span>
+        </span>,
+      );
     } catch (err) {
-      toast.error("Failed to save settings");
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Failed to save settings.</span>
+        </span>,
+      );
       setPrefs((prev) => ({ ...prev, [key]: !value })); // Rollback
     }
   };
@@ -110,24 +126,27 @@ export default function NotificationTabContent() {
 
         {/* Group 1 Skeleton */}
         <div className="space-y-4">
-           <div className="h-5 w-32 bg-gray-200 rounded animate-pulse mb-4" />
-           <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
-                    <div className="space-y-2">
-                        <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
-                        <div className="h-3 w-48 bg-gray-100 rounded animate-pulse" />
-                    </div>
-                    <div className="h-6 w-11 bg-gray-200 rounded-full animate-pulse" />
+          <div className="h-5 w-32 bg-gray-200 rounded animate-pulse mb-4" />
+          <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between py-2 border-b border-gray-50 last:border-0"
+              >
+                <div className="space-y-2">
+                  <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
+                  <div className="h-3 w-48 bg-gray-100 rounded animate-pulse" />
                 </div>
-              ))}
-           </div>
+                <div className="h-6 w-11 bg-gray-200 rounded-full animate-pulse" />
+              </div>
+            ))}
+          </div>
         </div>
-        
+
         {/* Group 2 Skeleton */}
         <div className="space-y-4">
-           <div className="h-5 w-32 bg-gray-200 rounded animate-pulse mb-4" />
-           <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 h-20 animate-pulse" />
+          <div className="h-5 w-32 bg-gray-200 rounded animate-pulse mb-4" />
+          <div className="bg-gray-50 border border-gray-100 rounded-lg p-4 h-20 animate-pulse" />
         </div>
       </div>
     );
@@ -152,7 +171,9 @@ export default function NotificationTabContent() {
   return (
     <div className="max-w-3xl animate-in fade-in duration-500">
       <div className="mb-8">
-        <h3 className="text-lg font-bold text-gray-900">Notification Preferences</h3>
+        <h3 className="text-lg font-bold text-gray-900">
+          Notification Preferences
+        </h3>
         <p className="text-sm text-gray-500">
           Manage which notifications you want to receive.
         </p>
@@ -162,53 +183,71 @@ export default function NotificationTabContent() {
         {/* GROUP 1: LEADS & WORKFLOW */}
         <div>
           <h4 className="font-semibold mb-4 text-gray-900 flex items-center gap-2">
-            <Users className="w-4 h-4" /> Leads & Workflow
+            <BriefcaseIcon className="w-4 h-4 stroke-[2px] text-[#5A4FB5]" />{" "}
+            Leads & Workflow
           </h4>
           <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
-            
             {/* Sales Only */}
             {isSales && (
-                <div className="flex items-center justify-between py-2">
-                    <div>
-                        <p className="font-medium text-sm text-gray-900">New Assignment</p>
-                        <p className="text-xs text-gray-500">When Admin assigns a new lead to you.</p>
-                    </div>
-                    <Switch 
-                        checked={prefs.notifyLeadAssign} 
-                        onCheckedChange={(v) => handleToggle('notifyLeadAssign', v)} 
-                    />
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <p className="font-medium text-sm text-gray-900">
+                    New Assignment
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    When Admin assigns a new lead to you.
+                  </p>
                 </div>
+                <Switch
+                  variant="brand"
+                  checked={prefs.notifyLeadAssign}
+                  onCheckedChange={(v) => handleToggle("notifyLeadAssign", v)}
+                />
+              </div>
             )}
 
             {/* Admin Only */}
             {isAdmin && (
-                <div className="flex items-center justify-between py-2">
-                    <div>
-                        <p className="font-medium text-sm text-gray-900">Unassigned Leads</p>
-                        <p className="text-xs text-gray-500">When a new lead arrives without an assigned Sales person.</p>
-                    </div>
-                    <Switch 
-                        checked={prefs.notifyNewLead} 
-                        onCheckedChange={(v) => handleToggle('notifyNewLead', v)} 
-                    />
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <p className="font-medium text-sm text-gray-900">
+                    Unassigned Leads
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    When a new lead arrives without an assigned Sales person.
+                  </p>
                 </div>
+                <Switch
+                  variant="brand"
+                  checked={prefs.notifyNewLead}
+                  onCheckedChange={(v) => handleToggle("notifyNewLead", v)}
+                />
+              </div>
             )}
 
             <div className="flex items-center justify-between py-2 border-t border-gray-50 pt-4">
-                <div>
-                    <p className="font-medium text-sm text-gray-900">
-                        {isSales ? "Status Updates" : "Deal Alerts"}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                        {isSales 
-                            ? "When Admin updates your lead's status." 
-                            : "When Sales marks a lead as WON or LOST."}
-                    </p>
-                </div>
-                <Switch 
-                    checked={isSales ? prefs.notifyLeadUpdate : prefs.notifyDealStatus} 
-                    onCheckedChange={(v) => handleToggle(isSales ? 'notifyLeadUpdate' : 'notifyDealStatus', v)} 
-                />
+              <div>
+                <p className="font-medium text-sm text-gray-900">
+                  {isSales ? "Status Updates" : "Deal Alerts"}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {isSales
+                    ? "When Admin updates your lead's status."
+                    : "When Sales marks a lead as WON or LOST."}
+                </p>
+              </div>
+              <Switch
+                variant="brand"
+                checked={
+                  isSales ? prefs.notifyLeadUpdate : prefs.notifyDealStatus
+                }
+                onCheckedChange={(v) =>
+                  handleToggle(
+                    isSales ? "notifyLeadUpdate" : "notifyDealStatus",
+                    v,
+                  )
+                }
+              />
             </div>
           </div>
         </div>
@@ -216,41 +255,51 @@ export default function NotificationTabContent() {
         {/* GROUP 2: FINANCE */}
         <div>
           <h4 className="font-semibold mb-4 text-gray-900 flex items-center gap-2">
-            <DollarSign className="w-4 h-4" /> Finance
+            <DocumentCurrencyDollarIcon className="w-4 h-4 stroke-[2px] text-[#5A4FB5]" />{" "}
+            Finance
           </h4>
           <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
-             <div className="flex items-center justify-between py-2">
-                <div>
-                    <p className="font-medium text-sm text-gray-900">Invoices</p>
-                    <p className="text-xs text-gray-500">Updates on payments and new invoices.</p>
-                </div>
-                <Switch 
-                    checked={prefs.notifyInvoice} 
-                    onCheckedChange={(v) => handleToggle('notifyInvoice', v)} 
-                />
+            <div className="flex items-center justify-between py-2">
+              <div>
+                <p className="font-medium text-sm text-gray-900">Invoices</p>
+                <p className="text-xs text-gray-500">
+                  Updates on payments and new invoices.
+                </p>
+              </div>
+              <Switch
+                checked={prefs.notifyInvoice}
+                onCheckedChange={(v) => handleToggle("notifyInvoice", v)}
+                variant="brand"
+              />
             </div>
           </div>
         </div>
 
         {/* GROUP 3: PRODUCTIVITY (Sales Only) */}
         {isSales && (
-            <div>
+          <div>
             <h4 className="font-semibold mb-4 text-gray-900 flex items-center gap-2">
-                <Calendar className="w-4 h-4" /> Productivity
+              <DocumentDuplicateIcon className="w-4 h-4 stroke-[2px] text-[#5A4FB5]" />{" "}
+              Productivity
             </h4>
             <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
-                <div className="flex items-center justify-between py-2">
-                    <div>
-                        <p className="font-medium text-sm text-gray-900">Activity Reminders</p>
-                        <p className="text-xs text-gray-500">Get notified about newly scheduled meetings/calls.</p>
-                    </div>
-                    <Switch 
-                        checked={prefs.notifyActivity} 
-                        onCheckedChange={(v) => handleToggle('notifyActivity', v)} 
-                    />
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <p className="font-medium text-sm text-gray-900">
+                    Activity Reminders
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    Get notified about newly scheduled meetings/calls.
+                  </p>
                 </div>
+                <Switch
+                  checked={prefs.notifyActivity}
+                  onCheckedChange={(v) => handleToggle("notifyActivity", v)}
+                  variant="brand"
+                />
+              </div>
             </div>
-            </div>
+          </div>
         )}
       </div>
     </div>
