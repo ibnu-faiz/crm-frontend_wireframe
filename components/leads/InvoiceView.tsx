@@ -74,7 +74,6 @@ export default function InvoiceView({
   onPreviewInvoice,
   onUpdateStatus,
 }: InvoiceViewProps) {
-  
   // --- INTEGRASI HIGHLIGHT DARI DASHBOARD ---
   const searchParams = useSearchParams();
   const highlightId = searchParams.get("highlight");
@@ -99,30 +98,29 @@ export default function InvoiceView({
     <div className="space-y-4 w-full overflow-hidden">
       <div className="border rounded-lg bg-white shadow-sm overflow-hidden py-0 mt-1 mx-1">
         <Table className="table-fixed w-full">
-           <TableHeader>
+          <TableHeader>
             {/* Background Ungu Muda & Border Ungu Tipis */}
             <TableRow className="bg-[#5A4FB5]/5 hover:bg-[#5A4FB5]/10 border-b border-[#5A4FB5]/20">
-              
               <TableHead className="w-[25%] px-2 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Invoice No.
               </TableHead>
-              
+
               <TableHead className="w-[15%] px-1 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Date
               </TableHead>
-              
+
               <TableHead className="w-[15%] px-2 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Due Date
               </TableHead>
-              
+
               <TableHead className="w-[15%] px-4 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-center">
                 Status
               </TableHead>
-              
+
               <TableHead className="w-[20%] px-7 py-3 text-xs font-bold text-gray-900 uppercase tracking-wider text-right">
                 Total
               </TableHead>
-              
+
               <TableHead className="w-[10%] px-6 py-3" />
             </TableRow>
           </TableHeader>
@@ -142,11 +140,13 @@ export default function InvoiceView({
                 return (
                   <TableRow
                     key={invoice.id}
-                    ref={(el) => { itemRefs.current[invoice.id] = el; }} // Pasang REF disini
+                    ref={(el) => {
+                      itemRefs.current[invoice.id] = el;
+                    }} // Pasang REF disini
                     className={`transition-colors border-b border-gray-100 last:border-0 ${
-                        isHighlighted 
-                          ? "bg-[#CAA9FF]/15 hover:bg-[#CAA9FF]/25 border-[#CAA9FF]/30 shadow-sm z-10 relative"
-      : "hover:bg-gray-50/50"
+                      isHighlighted
+                        ? "bg-[#CAA9FF]/15 hover:bg-[#CAA9FF]/25 border-[#CAA9FF]/30 shadow-sm z-10 relative"
+                        : "hover:bg-gray-50/50"
                     }`}
                   >
                     {/* Invoice No: TITLE */}
@@ -154,7 +154,7 @@ export default function InvoiceView({
                       <button
                         onClick={() => onPreviewInvoice(invoice.id)}
                         className="text-left text-gray-900 hover:text-[#483F90] hover:underline font-semibold text-sm"
-                        title={invoice.title || invoice.content} 
+                        title={invoice.title || invoice.content}
                       >
                         {invoice.title || invoice.content || "(No Number)"}
                       </button>
@@ -170,9 +170,13 @@ export default function InvoiceView({
                     </TableCell>
 
                     {/* Due Date */}
-                    <TableCell className={`px-2 py-2 text-sm align-middle whitespace-nowrap text-center ${
-                        status === 'overdue' ? 'text-red-600 font-semibold' : 'text-gray-600'
-                    }`}>
+                    <TableCell
+                      className={`px-2 py-2 text-sm align-middle whitespace-nowrap text-center ${
+                        status === "overdue"
+                          ? "text-red-600 font-semibold"
+                          : "text-gray-600"
+                      }`}
+                    >
                       {formatDate(meta.dueDate)}
                     </TableCell>
 
@@ -244,8 +248,11 @@ export default function InvoiceView({
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
-                            onClick={() => onDeleteInvoice(invoice.id)}
-                            className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteInvoice(invoice.id);
+                            }}
+                            className="text-red-500 focus:text-red-600 focus:bg-red-50"
                           >
                             Delete
                           </DropdownMenuItem>

@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Calendar, Clock, MoreHorizontal, User } from 'lucide-react';
-import { PhoneIcon } from '@heroicons/react/24/solid';
-import { LeadActivity } from '@/lib/types';
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Calendar, Clock, MoreHorizontal, User } from "lucide-react";
+import { PhoneIcon } from "@heroicons/react/24/solid";
+import { LeadActivity } from "@/lib/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,35 +19,35 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Label } from '@/components/ui/label';
-import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { Label } from "@/components/ui/label";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 // --- Helper Functions ---
 // Format untuk tanggal di header (Created At)
 const formatCreationDate = (isoString?: string) => {
-  if (!isoString) return '-';
+  if (!isoString) return "-";
   // Contoh: 17 Nov 2025
-  return new Date(isoString).toLocaleString('en-US', {
-    dateStyle: 'short',
-    timeStyle: 'short',
+  return new Date(isoString).toLocaleString("en-US", {
+    dateStyle: "short",
+    timeStyle: "short",
   });
 };
 
 // Format untuk tanggal & waktu call
 const formatCallDate = (isoString?: string) => {
-  if (!isoString) return 'Not scheduled';
+  if (!isoString) return "Not scheduled";
   // Contoh: 18 Nov 2025, 10:00
-  return new Date(isoString).toLocaleString('en-UK', {
-    dateStyle: 'full',
+  return new Date(isoString).toLocaleString("en-UK", {
+    dateStyle: "full",
   });
 };
 
 const formatCallTime = (isoString?: string) => {
-  if (!isoString) return 'Not scheduled';
+  if (!isoString) return "Not scheduled";
   // Contoh: 18 Nov 2025, 10:00
-  return new Date(isoString).toLocaleString('en-US', {
-    timeStyle: 'short',
+  return new Date(isoString).toLocaleString("en-US", {
+    timeStyle: "short",
   });
 };
 // ---
@@ -61,24 +61,33 @@ interface CallViewProps {
   onUpdateCall: (callId: string, metaUpdate: any) => void; // Prop baru untuk update
 }
 
-export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpdateCall }: CallViewProps) {
-
+export default function CallView({
+  calls,
+  error,
+  onEditCall,
+  onDeleteCall,
+  onUpdateCall,
+}: CallViewProps) {
   const searchParams = useSearchParams();
-  const highlightId = searchParams.get('highlight');
+  const highlightId = searchParams.get("highlight");
 
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     if (highlightId && itemRefs.current[highlightId]) {
-      itemRefs.current[highlightId]?.scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'center' 
+      itemRefs.current[highlightId]?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
       });
     }
   }, [highlightId, calls]);
-  
+
   if (error) {
-    return <div className="text-red-500 p-4">Failed to load Call {(error as any).info?.error}</div>;
+    return (
+      <div className="text-red-500 p-4">
+        Failed to load Call {(error as any).info?.error}
+      </div>
+    );
   }
 
   if (!calls || calls.length === 0) {
@@ -88,17 +97,19 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
           <PhoneIcon className="w-6 h-6 text-gray-400" />
         </div>
         <p className="text-gray-900 font-medium">No calls logged yet</p>
-        <p className="text-sm text-gray-500 mt-1 max-w-xs">Scheduled calls and call logs will appear here.</p>
+        <p className="text-sm text-gray-500 mt-1 max-w-xs">
+          Scheduled calls and call logs will appear here.
+        </p>
       </div>
     );
   }
 
- return (
+  return (
     <div className="space-y-3">
       <div className="space-y-3">
         {calls && calls.length > 0 ? (
           calls.map((call) => {
-            const title = call.title || call.content || '(No Title)';
+            const title = call.title || call.content || "(No Title)";
             const meta = call.meta || {};
             const callTime = meta.callTime;
             const callNotes = meta.callNotes;
@@ -111,11 +122,13 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
             const isHighlighted = highlightId === call.id;
 
             return (
-              <div 
-                key={call.id} 
-                ref={(el) => { itemRefs.current[call.id] = el; }}
+              <div
+                key={call.id}
+                ref={(el) => {
+                  itemRefs.current[call.id] = el;
+                }}
               >
-               <Card
+                <Card
                   // 2. SEMUA LOGIKA VISUAL PINDAH KE SINI
                   // Gunakan 'ring-inset' agar border menyatu ke dalam dan menutupi ujung background
                   // Gunakan 'border-transparent' agar tidak ada garis ganda
@@ -144,7 +157,7 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                             )}
                           </h4>
                           <p className="text-sm text-gray-500">
-                            Created by {call.createdBy?.name || 'User'}
+                            Created by {call.createdBy?.name || "User"}
                           </p>
                         </div>
                       </div>
@@ -153,7 +166,7 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                           <Calendar className="w-4 h-4 text-[#5A4FB5]" />
                           <span>{formatCreationDate(call.createdAt)}</span>
                         </div>
-                        
+
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="brandGhost" size="icon">
@@ -161,10 +174,18 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => onEditCall(call.id)}>
+                            <DropdownMenuItem
+                              onClick={() => onEditCall(call.id)}
+                            >
                               Edit
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => onDeleteCall(call.id)} className="text-red-500">
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDeleteCall(call.id);
+                              }}
+                              className="text-red-500 focus:text-red-600 focus:bg-red-50"
+                            >
                               Delete
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -178,30 +199,42 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                         <User className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Contact</p>
-                          <p className="text-sm text-gray-600">{contactName || '-'}</p>
+                          <p className="text-sm text-gray-600">
+                            {contactName || "-"}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-start gap-3">
                         <Clock className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Duration</p>
-                          <p className="text-sm text-gray-600">{duration || '-'}</p>
+                          <p className="text-sm text-gray-600">
+                            {duration || "-"}
+                          </p>
                         </div>
                       </div>
                       <div className="flex items-start gap-3 col-span-2">
                         <Calendar className="w-5 h-5 text-[#5A4FB5] mt-1" />
                         <div>
                           <p className="text-sm font-medium">Call Time</p>
-                          <p className="text-sm text-gray-600">{formatCallDate(callTime)}</p>
-                          <p className="text-sm text-gray-600">at {formatCallTime(callTime)}</p>
+                          <p className="text-sm text-gray-600">
+                            {formatCallDate(callTime)}
+                          </p>
+                          <p className="text-sm text-gray-600">
+                            at {formatCallTime(callTime)}
+                          </p>
                         </div>
                       </div>
                     </div>
 
                     {callNotes && (
                       <div className="mb-4">
-                        <p className="text-sm font-medium text-gray-700 mb-1">Call Notes</p>
-                        <p className="text-sm text-gray-600 whitespace-pre-wrap">{callNotes}</p>
+                        <p className="text-sm font-medium text-gray-700 mb-1">
+                          Call Notes
+                        </p>
+                        <p className="text-sm text-gray-600 whitespace-pre-wrap">
+                          {callNotes}
+                        </p>
                       </div>
                     )}
 
@@ -210,39 +243,55 @@ export default function CallView({ calls, error, onEditCall, onDeleteCall, onUpd
                         <div className="grid gap-1.5">
                           <Label>Status</Label>
                           <Select
-                        value={callStatus}
-                        onValueChange={(newStatus) => {
-                          const updatedMeta = { ...meta, callStatus: newStatus };
-                          onUpdateCall(call.id, updatedMeta); 
-                        }}
-                      >
+                            value={callStatus}
+                            onValueChange={(newStatus) => {
+                              const updatedMeta = {
+                                ...meta,
+                                callStatus: newStatus,
+                              };
+                              onUpdateCall(call.id, updatedMeta);
+                            }}
+                          >
                             <SelectTrigger>
                               <SelectValue placeholder="Set status..." />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="scheduled">Scheduled</SelectItem>
-                              <SelectItem value="completed">Completed</SelectItem>
+                              <SelectItem value="scheduled">
+                                Scheduled
+                              </SelectItem>
+                              <SelectItem value="completed">
+                                Completed
+                              </SelectItem>
                               <SelectItem value="missed">Missed</SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
-                        
+
                         <div className="grid gap-1.5">
                           <Label>Result</Label>
                           <Select
-                        value={callResult}
-                        onValueChange={(newResult) => {
-                          const updatedMeta = { ...meta, callResult: newResult };
-                          onUpdateCall(call.id, updatedMeta);
-                        }}
-                      >
+                            value={callResult}
+                            onValueChange={(newResult) => {
+                              const updatedMeta = {
+                                ...meta,
+                                callResult: newResult,
+                              };
+                              onUpdateCall(call.id, updatedMeta);
+                            }}
+                          >
                             <SelectTrigger>
                               <SelectValue placeholder="Set result..." />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="interested">Interested</SelectItem>
-                              <SelectItem value="not-interested">Not Interested</SelectItem>
-                              <SelectItem value="callback">Call Back Later</SelectItem>
+                              <SelectItem value="interested">
+                                Interested
+                              </SelectItem>
+                              <SelectItem value="not-interested">
+                                Not Interested
+                              </SelectItem>
+                              <SelectItem value="callback">
+                                Call Back Later
+                              </SelectItem>
                             </SelectContent>
                           </Select>
                         </div>

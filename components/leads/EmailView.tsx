@@ -128,7 +128,13 @@ export default function EmailView({
                       <div>
                         <h4 className="font-semibold text-gray-900 flex items-center gap-2">
                           <span>Status:</span>
-                          <span className={isDraft ? "text-gray-500 font-bold" : "text-green-700 font-semibold"}>
+                          <span
+                            className={
+                              isDraft
+                                ? "text-gray-500 font-bold"
+                                : "text-green-700 font-semibold"
+                            }
+                          >
                             {isDraft ? "Draft" : "Sent"}
                           </span>
 
@@ -139,7 +145,7 @@ export default function EmailView({
                           )}
                         </h4>
                         <p className="text-sm text-gray-500">
-                          Created by {email.createdBy?.name || 'System'}
+                          Created by {email.createdBy?.name || "System"}
                         </p>
                       </div>
                     </div>
@@ -167,8 +173,11 @@ export default function EmailView({
                             Edit
                           </DropdownMenuItem>
                           <DropdownMenuItem
-                            onClick={() => onDeleteEmail(email.id)}
-                            className="text-red-500"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteEmail(email.id);
+                            }}
+                            className="text-red-500 focus:text-red-600 focus:bg-red-50"
                           >
                             Delete
                           </DropdownMenuItem>

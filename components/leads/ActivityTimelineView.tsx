@@ -2,7 +2,7 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { CheckSquare, ReceiptText, MapPin, Clock, Users } from "lucide-react";
+import { CheckSquare, MapPin, Clock, Users } from "lucide-react";
 import {
   DocumentDuplicateIcon,
   DocumentIcon,

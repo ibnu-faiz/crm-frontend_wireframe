@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react"; // Import useEffect, useRef
-import { useSearchParams } from "next/navigation"; // Import useSearchParams
+import { useEffect, useRef } from "react"; 
+import { useSearchParams } from "next/navigation"; 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -15,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// ... (Helper Functions biarkan sama) ...
+
 const formatCreationDate = (isoString?: string) => {
   if (!isoString) return "-";
   return new Date(isoString).toLocaleString("en-US", {
@@ -205,8 +205,11 @@ export default function MeetingView({
                               Edit
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onClick={() => onDeleteMeeting(meeting.id)}
-                              className="text-red-500"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDeleteMeeting(meeting.id);
+                              }}
+                              className="text-red-500 focus:text-red-600 focus:bg-red-50"
                             >
                               Delete
                             </DropdownMenuItem>
