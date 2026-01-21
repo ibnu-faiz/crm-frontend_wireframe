@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import {  usePathname } from "next/navigation";
 import Link from "next/link";
 import useSWR from "swr";
 import { ChevronDown } from "lucide-react";
@@ -65,7 +65,6 @@ export default function Navbar({
   onToggleSidebar,
   isSidebarOpen = true,
 }: NavbarProps) {
-  const router = useRouter();
   const pathname = usePathname();
   const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -77,18 +76,24 @@ export default function Navbar({
   const user = data?.user;
 
   const handleLogoutConfirm = () => {
+    // 1. HAPUS DARI SESSION STORAGE (Wajib)
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    
+    // (Opsional) Bersihkan localStorage juga untuk jaga-jaga kalau ada sisa sampah lama
     localStorage.removeItem("token");
     localStorage.removeItem("user");
-    router.push("/login");
-    setIsLogoutDialogOpen(false);
-  };
 
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("");
-  };
+    // 2. TUTUP DIALOG
+    setIsLogoutDialogOpen(false);
+
+    // 3. FORCE REDIRECT
+    // Gunakan window.location agar state aplikasi bersih total
+    window.location.href = "/login";
+    
+    // Kalau mau tetap pakai router.push juga boleh:
+    // router.push("/login");
+};
 
   return (
     <header className="bg-transparent sticky top-0 z-10 transition-all duration-300 backdrop-blur-sm">
@@ -246,7 +251,8 @@ export default function Navbar({
                   e.preventDefault();
                   setIsLogoutDialogOpen(true);
                 }}
-                className="text-red-600 cursor-pointer flex items-center"
+                
+                className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer flex items-center"
               >
                 <PowerIcon className="w-4 h-4 mr-2" />
                 Sign Out

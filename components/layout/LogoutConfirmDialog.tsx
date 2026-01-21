@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { LogOut } from 'lucide-react';
+import { PowerIcon } from '@heroicons/react/24/outline';
 
 interface LogoutConfirmDialogProps {
   open: boolean;
@@ -27,7 +27,7 @@ export default function LogoutConfirmDialog({
      <AlertDialogContent className="max-w-md">
         <AlertDialogHeader className="flex flex-col items-center">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
-            <LogOut className="w-8 h-8 text-red-600" />
+            <PowerIcon className="w-8 h-8 text-red-600 stroke-[2px]" />
           </div>
           <div className="text-center space-y-2">
             <AlertDialogTitle className="text-xl">Sign out?</AlertDialogTitle>
