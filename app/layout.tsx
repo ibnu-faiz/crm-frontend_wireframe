@@ -1,8 +1,9 @@
 // src/app/layout.tsx
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google"; // Pastikan import Poppins
+import { Poppins } from "next/font/google"; 
 import "./globals.css";
 import AuthProvider from "@/components/providers/AuthProvider";
+import AuthGuard from "@/components/auth/AuthGuard"; 
 
 const poppins = Poppins({ 
   subsets: ["latin"],
@@ -26,17 +27,15 @@ export default function RootLayout({
         className={`
           ${poppins.className} 
           min-h-screen w-full
-          
-          /* 👇 PASANG GRADIENT DISINI */
           bg-brand-gradient dark:bg-brand-gradient-dark
-          
-          /* Agar gambar tidak berulang dan diam saat scroll */
           bg-no-repeat bg-cover bg-fixed
         `}
         suppressHydrationWarning={true}
       >
         <AuthProvider>
-          {children}
+          <AuthGuard>
+            {children}
+          </AuthGuard>
         </AuthProvider>
       </body>
     </html>
