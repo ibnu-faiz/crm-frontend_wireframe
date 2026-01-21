@@ -105,7 +105,7 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
             {/* Deal Value */}
             <div>
               <p className="font-semibold">Deal Value</p>
-              <p className="text-gray-500">
+              <p className="text-gray-900">
                 {lead.currency ?? "IDR"}{" "}
                 {typeof lead.value === "number"
                   ? lead.value.toLocaleString("id-ID")
@@ -117,7 +117,7 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
             {lead.company && (
               <div>
                 <p className="font-semibold">Company</p>
-                <p className="text-gray-500">{lead.company}</p>
+                <p className="text-gray-900">{lead.company}</p>
               </div>
             )}
 
@@ -125,12 +125,12 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
             {lead.contacts && (
               <div>
                 <p className="font-semibold">Contact Person</p>
-                <p className="text-gray-500">{lead.contacts}</p>
+                <p className="text-gray-900">{lead.contacts}</p>
               </div>
             )}
 
             {/* Badges */}
-            <div className="flex flex-wrap gap-2 justify-between">
+            <div className="flex flex-wrap gap-2 justify-left">
               <Badge
                 variant="outline" // Gunakan 'outline' atau 'secondary' sebagai base
                 className={`border ${
@@ -191,7 +191,7 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
         {detailOpen && (
           <CardContent className="text-sm space-y-2">
             {lead.description ? (
-              <p className="text-gray-600 whitespace-pre-wrap">
+              <p className="text-gray-900 whitespace-pre-wrap">
                 {lead.description}
               </p>
             ) : (
