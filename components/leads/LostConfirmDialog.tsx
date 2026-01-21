@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { XCircle } from 'lucide-react';
+import { XCircleIcon } from '@heroicons/react/24/solid';
 
 interface LostConfirmDialogProps {
   open: boolean;
@@ -34,10 +35,10 @@ export default function LostConfirmDialog({
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader className="flex flex-col items-center">
           <div className="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mb-4">
-            <XCircle className="w-8 h-8 text-orange-600" />
-          </div>
+            <XCircleIcon className="w-10 h-10 text-orange-600" />
+          </div>  
           <AlertDialogTitle className="text-center text-xl">
-            Mark as Lost?
+            Lost Lead?
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center">
             {leadTitle 

@@ -129,7 +129,7 @@ export default function AddActivityTimelineModal({
         <Button 
           variant="brand" 
           onClick={() => onOpenChange(false)}
-          className="w-full sm:w-auto rounded-full"
+          className="w-full rounded-full"
         >
           Cancel
         </Button>

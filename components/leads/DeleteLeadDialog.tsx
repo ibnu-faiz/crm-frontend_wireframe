@@ -8,7 +8,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Trash2 } from 'lucide-react';
+import { TrashIcon } from '@heroicons/react/24/solid';
 
 interface DeleteLeadDialogProps {
   open: boolean;
@@ -34,7 +34,7 @@ export default function DeleteLeadDialog({
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader className="flex flex-col items-center">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-            <Trash2 className="w-8 h-8 text-red-600" />
+            <TrashIcon className="w-8 h-8 text-red-600" />
           </div>
           <AlertDialogTitle className="text-center text-xl">
             Delete Lead?

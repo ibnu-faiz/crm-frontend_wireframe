@@ -8,8 +8,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { CircleCheck } from 'lucide-react';
-
+import { CheckCircleIcon } from '@heroicons/react/24/solid';
 interface WonConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,10 +33,10 @@ export default function WonConfirmDialog({
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader className="flex flex-col items-center">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-            <CircleCheck className="w-8 h-8 text-green-600" />
+            <CheckCircleIcon className="w-10 h-10 text-green-600" />
           </div>
           <AlertDialogTitle className="text-center text-xl">
-            Are you sure you want to won this leads?
+            Won Lead?
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center">
             {leadTitle 

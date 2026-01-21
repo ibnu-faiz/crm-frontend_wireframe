@@ -9,7 +9,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Loader2, Trash2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { TrashIcon } from '@heroicons/react/24/solid';
 
 interface ConfirmDeleteModalProps {
   open: boolean;
@@ -34,7 +35,7 @@ export function DeleteActivityModal({
         <AlertDialogHeader className="flex flex-col items-center">
           {/* ICON SAMPAH MERAH */}
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-            <Trash2 className="w-8 h-8 text-red-600" />
+            <TrashIcon className="w-8 h-8 text-red-600" />
           </div>
 
           <AlertDialogTitle className="text-center text-xl">
@@ -64,7 +65,7 @@ export function DeleteActivityModal({
             className="flex-1 bg-red-600 hover:bg-red-700 text-white"
           >
             {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            Delete
+            Confirm
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
