@@ -24,7 +24,6 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // --- 2. LOGIKA GOOGLE REGISTER ---
   const handleGoogleRegister = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       setLoading(true);
@@ -32,22 +31,18 @@ export default function RegisterPage() {
       setSuccessMessage("");
 
       try {
-        // Panggil endpoint cek Google untuk dapat data Nama & Email
         const data = await authAPI.googleRegisterCheck(
-          tokenResponse.access_token
+          tokenResponse.access_token,
         );
 
-        // Isi form otomatis dengan data dari Google
         setFormData((prev) => ({
           ...prev,
           name: data.name,
           email: data.email,
-          // Password & Phone tetap kosong, user harus isi sendiri
         }));
 
-        // Beri feedback visual
         setSuccessMessage(
-          "Data retrieved from Google! Please create a password."
+          "Data retrieved from Google! Please create a password.",
         );
       } catch (err: any) {
         setError(err.message || "Failed to get Google data");
@@ -61,7 +56,7 @@ export default function RegisterPage() {
   });
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
     setError("");
@@ -83,8 +78,9 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await authAPI.register(formData);
-      alert("Registration successful!");
-      router.push("/dashboard");
+      alert("Registration successful! Please login with your new account.");
+
+      router.push("/login");
     } catch (err: any) {
       console.error("Registration error:", err);
       setError(err.message || "Registration failed");
@@ -96,10 +92,9 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 py-10">
       <div className="bg-white backdrop-blur-md rounded-3xl shadow-xl overflow-hidden w-full max-w-4xl flex flex-col md:flex-row">
-        {/* Panel Kiri */}
         <div className="hidden md:flex md:w-1/2 bg-[#5A4FB5] text-white items-center justify-center p-12 relative overflow-hidden">
-         <div className="absolute top-0 left-0 -ml-20 -mt-20 w-64 h-64 rounded-full bg-[#C7FB00] opacity-50 blur-3xl"></div>
-        <div className="absolute bottom-0 right-0 -mr-20 -mb-20 w-64 h-64 rounded-full bg-[#CAA9FF] opacity-50 blur-3xl"></div>
+          <div className="absolute top-0 left-0 -ml-20 -mt-20 w-64 h-64 rounded-full bg-[#C7FB00] opacity-50 blur-3xl"></div>
+          <div className="absolute bottom-0 right-0 -mr-20 -mb-20 w-64 h-64 rounded-full bg-[#CAA9FF] opacity-50 blur-3xl"></div>
           <div className="text-center relative z-10">
             <h2 className="text-3xl font-bold mb-4">Hello, Cmlabs</h2>
             <p className="text-gray-300 mb-8 leading-relaxed">
@@ -116,13 +111,11 @@ export default function RegisterPage() {
           </div>
         </div>
 
-        {/* Panel Kanan */}
         <div className="w-full md:w-1/2 p-8 md:p-12">
           <h1 className="text-3xl font-bold text-center mb-6">
             Create Account
           </h1>
 
-          {/* Google Button */}
           <div className="flex justify-center gap-4 mb-4">
             <button
               onClick={() => handleGoogleRegister()}
@@ -162,7 +155,6 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* Pesan Sukses (Google Data Loaded) */}
           {successMessage && (
             <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded-lg text-sm text-center">
               {successMessage}
@@ -190,7 +182,7 @@ export default function RegisterPage() {
                 successMessage ? "cursor-not-allowed opacity-70" : ""
               }`}
               required
-              readOnly={!!successMessage} // Kunci email jika dari google
+              readOnly={!!successMessage}
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -274,7 +266,6 @@ export default function RegisterPage() {
             </div>
           </form>
 
-          {/* Mobile Only Link */}
           <div className="mt-6 text-center md:hidden">
             <p className="text-sm text-gray-600">
               Already have an account?{" "}

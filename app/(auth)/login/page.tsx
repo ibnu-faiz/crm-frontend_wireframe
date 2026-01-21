@@ -15,34 +15,22 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // --- 2. LOGIKA GOOGLE LOGIN ---
   const handleGoogleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
       setLoading(true);
       setError("");
       try {
-        // 1. TANGKAP DATA BALIKAN DARI BACKEND
-        // Pastikan authAPI.googleLogin me-return response.data
         const response = await authAPI.googleLogin(tokenResponse.access_token);
-
-        // Debugging: Cek di Console browser apa isi response-nya
         console.log("Google Login Success Data:", response);
 
-        // 2. SIMPAN TOKEN KE LOCALSTORAGE
         if (response.token) {
-          localStorage.setItem("token", response.token);
+          sessionStorage.setItem("token", response.token);
         }
 
-        // 3. WAJIB: SIMPAN DATA USER KE LOCALSTORAGE
-        // Asumsi backend mengirim object { user: { id, name, role... } }
         if (response.user) {
-          localStorage.setItem("user", JSON.stringify(response.user));
+          sessionStorage.setItem("user", JSON.stringify(response.user));
         } else {
-          // JAGA-JAGA: Jika backend ternyata tidak kirim object user, tapi data ada di dalam token
-          // Anda perlu install 'jwt-decode' dan decode tokennya di sini.
-          console.warn(
-            "⚠️ Backend tidak mengirim object 'user'. Cek console log."
-          );
+          console.warn("⚠️ Backend tidak mengirim object 'user'.");
         }
 
         router.push("/dashboard");
@@ -57,7 +45,6 @@ export default function LoginPage() {
       setError("Google Login Failed");
     },
   });
-  // -----------------------------
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -70,8 +57,16 @@ export default function LoginPage() {
     setError("");
 
     try {
-      await authAPI.login(formData.email, formData.password);
-      router.push("/dashboard");
+      const response = await authAPI.login(formData.email, formData.password);
+
+      if (response.token) {
+        sessionStorage.setItem("token", response.token);
+        sessionStorage.setItem("user", JSON.stringify(response.user || {}));
+
+        router.push("/dashboard");
+      } else {
+        throw new Error("Token tidak ditemukan dalam response server");
+      }
     } catch (err: any) {
       console.error("Login error:", err);
       setError(err.message || "Invalid email or password");
@@ -79,23 +74,17 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
-
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4">
       <div className="bg-white backdrop-blur-md rounded-3xl shadow-xl overflow-hidden w-full max-w-4xl flex flex-col md:flex-row">
-        {/* Bagian Kiri - Form Login */}
         <div className="w-full md:w-1/2 p-8 md:p-12">
           <h1 className="text-3xl font-bold text-center mb-6">Sign In</h1>
-
-          {/* Social Buttons */}
           <div className="flex justify-center gap-4 mb-4">
             <button
-              // 3. PASANG HANDLER DI SINI
               onClick={() => handleGoogleLogin()}
               disabled={loading}
               className="w-12 h-12 border-2 border-[#F0F2F5] rounded-full flex items-center justify-center hover:bg-gray-50 transition disabled:opacity-50"
             >
-              {/* Ikon Google */}
               <svg className="w-6 h-6" viewBox="0 0 24 24">
                 <path
                   d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -182,8 +171,6 @@ export default function LoginPage() {
               </Button>
             </div>
           </form>
-
-          {/* Link Sign Up untuk Mobile */}
           <div className="mt-6 text-center md:hidden">
             <p className="text-sm text-gray-600">
               Don't have an account?{" "}
@@ -196,11 +183,9 @@ export default function LoginPage() {
             </p>
           </div>
         </div>
-
-        {/* Bagian Kanan - Sign Up Prompt */}
         <div className="hidden md:flex md:w-1/2 bg-[#5A4FB5] text-white items-center justify-center p-12 relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-[#C7FB00] opacity-50 blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-[#CAA9FF] opacity-50 blur-3xl"></div>
+          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-[#C7FB00] opacity-50 blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-[#CAA9FF] opacity-50 blur-3xl"></div>
           <div className="text-center relative z-10">
             <h2 className="text-3xl font-bold mb-4">Hello, Cmlabs</h2>
             <p className="text-gray-300 mb-8 leading-relaxed">
