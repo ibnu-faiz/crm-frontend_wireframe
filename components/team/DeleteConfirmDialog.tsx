@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   AlertDialog,
@@ -7,10 +7,10 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { TrashIcon } from "@heroicons/react/24/solid";
+import { useState } from "react";
 
 interface DeleteConfirmDialogProps {
   open: boolean;
@@ -38,13 +38,14 @@ export default function DeleteConfirmDialog({
       <AlertDialogContent className="max-w-md">
         <AlertDialogHeader className="flex flex-col items-center">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-4">
-            <Trash2 className="w-8 h-8 text-red-600" />
+            <TrashIcon className="w-8 h-8 text-red-600" />
           </div>
           <AlertDialogTitle className="text-center text-xl">
             Delete {memberName}?
           </AlertDialogTitle>
           <AlertDialogDescription className="text-center">
-           Are you sure you want to delete this team member? This action cannot be undone.
+            Are you sure you want to delete this team member? This action cannot
+            be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="flex-row gap-2 sm:gap-2">
@@ -61,7 +62,7 @@ export default function DeleteConfirmDialog({
             className="flex-1 bg-red-600 hover:bg-red-700 text-white"
             disabled={isLoading}
           >
-            {isLoading ? 'Deleting...' : 'Confirm'}
+            {isLoading ? "Deleting..." : "Confirm"}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
