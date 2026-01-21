@@ -1,12 +1,12 @@
 // lib/fetcher.ts
 export const fetcher = async (url: string) => {
-  // SESUAIKAN: Dapatkan token Anda dari mana pun Anda menyimpannya
-  const token = localStorage.getItem('token'); 
+  
+  const token = typeof window !== 'undefined' ? sessionStorage.getItem('token') : null; 
 
   const res = await fetch(url, {
     headers: {
       'Content-Type': 'application/json',
-      // Kirim token jika ada
+    
       ...(token && { 'Authorization': `Bearer ${token}` }),
     },
   });

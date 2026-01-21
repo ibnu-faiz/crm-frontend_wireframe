@@ -1,12 +1,12 @@
 // lib/api.ts
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
-// Helper function untuk handle API calls
 async function apiCall<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+ 
+  const token = typeof window !== 'undefined' ? sessionStorage.getItem('token') : null;
   
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
@@ -28,9 +28,9 @@ async function apiCall<T>(
   return data;
 }
 
-// Auth API
+
 export const authAPI = {
-  // Register
+
   register: async (userData: {
     name: string;
     email: string;
@@ -47,14 +47,13 @@ export const authAPI = {
     );
     
     if (response.token) {
-      localStorage.setItem('token', response.token);
-      localStorage.setItem('user', JSON.stringify(response.user));
+      sessionStorage.setItem('token', response.token);
+      sessionStorage.setItem('user', JSON.stringify(response.user));
     }
     
     return response;
   },
 
-  // Login
   login: async (email: string, password: string) => {
     const response = await apiCall<{ token: string; user: any; message: string }>(
       '/auth/login',
@@ -65,17 +64,16 @@ export const authAPI = {
     );
     
     if (response.token) {
-      localStorage.setItem('token', response.token);
-      localStorage.setItem('user', JSON.stringify(response.user));
+      sessionStorage.setItem('token', response.token);
+      sessionStorage.setItem('user', JSON.stringify(response.user));
     }
     
     return response;
   },
 
-  // Google Login (DIPERBAIKI)
   googleLogin: async (token: string) => {
     const response = await apiCall<{ token: string; user: any; message: string }>(
-      '/auth/google-login', // Endpoint baru
+      '/auth/google-login', 
       {
         method: 'POST',
         body: JSON.stringify({ token }),
@@ -83,14 +81,16 @@ export const authAPI = {
     );
     
     if (response.token) {
-      localStorage.setItem('token', response.token);
-      // Simpan user
+      sessionStorage.setItem('token', response.token);
+     
+      if (response.user) {
+         sessionStorage.setItem('user', JSON.stringify(response.user));
+      }
     }
     return response;
   },
 
   googleRegisterCheck: async (token: string) => {
-    // Kita gunakan fetch manual karena apiCall mungkin melempar error generik
     const response = await fetch(`${API_BASE_URL}/auth/google-check`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -103,33 +103,29 @@ export const authAPI = {
       throw new Error(data.error || 'Google check failed');
     }
     
-    // Return data: { email, name, avatar }
     return data;
   },
 
-  // Get Profile
   getProfile: async () => {
     return apiCall<{ user: any }>('/auth/profile', {
       method: 'GET',
     });
   },
 
-  // Logout
   logout: () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    sessionStorage.clear();
   },
 
-  // Check if logged in
   isAuthenticated: () => {
     if (typeof window === 'undefined') return false;
-    return !!localStorage.getItem('token');
+    return !!sessionStorage.getItem('token');
   },
 
-  // Get current user from localStorage
   getCurrentUser: () => {
     if (typeof window === 'undefined') return null;
-    const userStr = localStorage.getItem('user');
+    const userStr = sessionStorage.getItem('user');
     return userStr ? JSON.parse(userStr) : null;
   },
 
@@ -146,5 +142,4 @@ export const authAPI = {
       body: JSON.stringify({ email, code, newPassword }),
     });
   },
-  
 };
