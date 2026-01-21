@@ -128,7 +128,7 @@ export default function LeadsKanban({
       <div className="px-1 pb-20 space-y-4">
         {stageConfig.map((stage) => {
           const { leads: originalLeads, isCompletedStage } = getStageLeadsOnly(
-            stage.id
+            stage.id,
           );
           const isDragOver = dragOverStage === stage.id;
 
@@ -139,7 +139,7 @@ export default function LeadsKanban({
           if (isCompletedStage && !hasActiveFilters) {
             leadsToDisplay = originalLeads.filter((lead: Lead) => {
               const date = new Date(
-                lead.wonAt || lead.lostAt || lead.createdAt
+                lead.wonAt || lead.lostAt || lead.createdAt,
               );
               return (
                 date.getMonth() === historyDate.getMonth() &&
@@ -151,7 +151,7 @@ export default function LeadsKanban({
           // --- [PERBAIKAN UTAMA] HITUNG STATS DARI DATA YANG TAMPIL ---
           const valueToDisplay = leadsToDisplay.reduce(
             (s, l) => s + Number(l.value || 0),
-            0
+            0,
           );
           const countToDisplay = leadsToDisplay.length;
           // -----------------------------------------------------------
@@ -240,11 +240,13 @@ export default function LeadsKanban({
                       <div className="grid grid-cols-12 gap-4 text-[12px] font-bold text-gray-900 capitalize tracking-wider">
                         <div className="col-span-4">Lead Details</div>
                         <div className="col-span-3">Value</div>
-                        <div className="col-span-2">Priority & Client</div>
-                        <div className="col-span-2">
-                          {isCompletedStage ? "Date Closed" : "Due Date"} & Team
+                        <div className="col-span-2 text-center">
+                          Priority & Client
                         </div>
-                        <div className="col-span-1 text-right">Action</div>
+                        <div className="col-span-2 text-center">
+                          {isCompletedStage ? "Closed" : "Due Date"} & Team
+                        </div>
+                        <div className="col-span-1 text-center">Action</div>
                       </div>
                     </div>
                     <div className="divide-y divide-gray-100">
@@ -273,7 +275,7 @@ export default function LeadsKanban({
                       {isCompletedStage && !hasActiveFilters
                         ? `No data in ${historyDate.toLocaleDateString(
                             "en-US",
-                            { month: "long" }
+                            { month: "long" },
                           )}`
                         : "No leads in this stage yet"}
                     </p>
@@ -294,7 +296,7 @@ export default function LeadsKanban({
     <div className="flex gap-3 pb-20 min-w-max px-1 items-stretch">
       {stageConfig.map((stage) => {
         const { leads: originalLeads, isCompletedStage } = getStageLeadsOnly(
-          stage.id
+          stage.id,
         );
         const isDragOver = dragOverStage === stage.id;
 
@@ -314,7 +316,7 @@ export default function LeadsKanban({
         // --- [PERBAIKAN UTAMA] HITUNG STATS DARI DATA YANG TAMPIL ---
         const valueToDisplay = leadsToDisplay.reduce(
           (s, l) => s + Number(l.value || 0),
-          0
+          0,
         );
         const countToDisplay = leadsToDisplay.length;
         // -----------------------------------------------------------
@@ -440,7 +442,7 @@ export default function LeadsKanban({
                       {isCompletedStage && !hasActiveFilters
                         ? `No data in ${historyDate.toLocaleDateString(
                             "en-US",
-                            { month: "long" }
+                            { month: "long" },
                           )}`
                         : "No leads in this stage yet"}
                     </span>

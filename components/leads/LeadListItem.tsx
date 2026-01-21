@@ -1,9 +1,16 @@
 "use client";
 import { Lead, LeadPriority } from "@/lib/types";
-import { CalendarClock, CalendarCheck, CalendarX, Archive, ArchiveRestore } from "lucide-react"; // Hanya pakai CalendarClock agar konsisten
+import {
+  CalendarClock,
+  CalendarCheck,
+  CalendarX,
+  Archive,
+  ArchiveRestore,
+} from "lucide-react"; // Hanya pakai CalendarClock agar konsisten
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
+import { BanknotesIcon } from "@heroicons/react/24/outline";
 
 interface LeadListItemProps {
   lead: Lead;
@@ -18,33 +25,37 @@ const priorityColors = {
 };
 
 const getPriorityLabel = (type: string) => {
-  if (type === 'low') return 'Low Priority';
-  if (type === 'medium') return 'Medium Priority';
-  if (type === 'high') return 'High Priority';
+  if (type === "low") return "Low Priority";
+  if (type === "medium") return "Medium Priority";
+  if (type === "high") return "High Priority";
   return type;
-}
+};
 
 const clientTypeColors: Record<string, string> = {
-  new: "bg-blue-100 text-blue-700",       // Biru untuk New Client
+  new: "bg-blue-100 text-blue-700", // Biru untuk New Client
   existing: "bg-emerald-100 text-emerald-700", // Hijau/Emerald untuk Existing
 };
 
 const getClientTypeLabel = (type: string) => {
-  if (type === 'new') return 'New Client';
-  if (type === 'existing') return 'Existing Client';
+  if (type === "new") return "New Client";
+  if (type === "existing") return "Existing Client";
   return type;
 };
 
 // Helper Format Date (Sama persis dengan LeadCard: Month Short, Year 2-digit)
 const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "2-digit",
-    });
+  return new Date(dateString).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "2-digit",
+  });
 };
 
-export default function LeadListItem({ lead, onArchive, isDragDisabled }: LeadListItemProps) {
+export default function LeadListItem({
+  lead,
+  onArchive,
+  isDragDisabled,
+}: LeadListItemProps) {
   const router = useRouter();
 
   const handleDragStart = (e: React.DragEvent) => {
@@ -91,34 +102,40 @@ export default function LeadListItem({ lead, onArchive, isDragDisabled }: LeadLi
 
       {/* 1. Lead Details (COL-SPAN-4) */}
       <div className="col-span-4 flex flex-col justify-center gap-1">
-        <h4 className="font-bold text-l text-gray-900 line-clamp-2 group-hover:text-[#5A4FB5] transition-colors">
+        <h4 className="font-semibold text-lg text-gray-900 line-clamp-2 group-hover:text-[#5A4FB5] transition-colors">
           {lead.title}
         </h4>
-        <p className="text-xs text-gray-500 truncate font-medium">
-            {lead.company || "No Company"}
+        <p className="text-xs text-gray-900 truncate font-medium">
+          {lead.company || "No Company"}
         </p>
       </div>
 
       {/* 2. Value (COL-SPAN-2) */}
-      <div className="col-span-3 flex items-center">
-        {/* Hapus background, font samakan dengan Card (text-base font-bold) */}
-        <span className="text-base font-bold text-gray-900">
-             {lead.currency} {(lead.value || 0).toLocaleString("id-ID")}
+      <div className="col-span-3 flex items-center gap-2">
+        <BanknotesIcon className="w-5 h-5 text-gray-900" />
+        <span className="text-lg font-medium text-gray-900">
+          {lead.currency} {(lead.value || 0).toLocaleString("id-ID")}
         </span>
       </div>
 
       {/* 3. Priority & Label (COL-SPAN-3) */}
-      <div className="col-span-2 flex flex-col items-start gap-1.5" data-no-navigate>
+      <div
+        className="col-span-2 flex flex-col items-center justify-center gap-1.5"
+        data-no-navigate
+      >
+        {/* BADGE 1: PRIORITY */}
         <span
-          className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+          className={`w-full flex justify-center items-center px-2 py-1 rounded-full text-xs font-medium capitalize border ${
             priorityColors[lead.priority]
           }`}
         >
           {getPriorityLabel(lead.priority.toLowerCase())}
         </span>
+
+        {/* BADGE 2: CLIENT TYPE */}
         {lead.clientType && (
           <span
-            className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+            className={`w-full flex justify-center items-center px-2 py-1 rounded-full text-xs font-medium capitalize border ${
               clientTypeColors[lead.clientType.toLowerCase()] ||
               "bg-gray-100 text-gray-700"
             }`}
@@ -128,56 +145,56 @@ export default function LeadListItem({ lead, onArchive, isDragDisabled }: LeadLi
         )}
       </div>
 
-    {/* 4. Dates & Team (COL-SPAN-2) */}
-      <div className="col-span-2 flex flex-col justify-center gap-1.5">
-        
-        {/* Date Display Logic Based on status */}
-        <div className="flex items-center gap-1.5 text-xs text-gray-500">
-           
-           {/* LOGIC: Cek status terlebih dahulu */}
-           {lead.status === "WON" ? (
-              /* KONDISI 1: status WON (Hijau & Check) */
-              <>
-                <CalendarCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span className="text-emerald-600 font-medium">
-                    {/* Tampilkan wonAt, fallback ke string kosong biar aman TS */}
-                    {formatDate(lead.wonAt || "")}
-                </span>
-              </>
-           ) : lead.status === "LOST" ? (
-              /* KONDISI 2: status LOST (Merah & Silang) */
-              <>
-                <CalendarX className="w-3.5 h-3.5 text-red-600" />
-                <span className="text-red-600 font-medium">
-                    {formatDate(lead.lostAt || "")}
-                </span>
-              </>
-           ) : (
-              /* KONDISI 3: status OPEN / Lainnya (Abu-abu & Jam) */
-              <>
-                <CalendarClock className="w-3.5 h-3.5" />
-                <span>
-                    {lead.dueDate ? formatDate(lead.dueDate) : "-"}
-                </span>
-              </>
-           )}
+      {/* 4. Dates & Team (COL-SPAN-2) */}
+      <div className="col-span-2 flex flex-col justify-center items-center gap-1.5">
+        {/* Date Display: Tambahkan 'justify-center' agar icon & teks tanggal pas di tengah */}
+        <div className="flex items-center justify-center gap-1.5 text-xs text-gray-500 w-full">
+          {lead.status === "WON" ? (
+            <>
+              <CalendarCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="text-emerald-600 font-medium">
+                {formatDate(lead.wonAt || "")}
+              </span>
+            </>
+          ) : lead.status === "LOST" ? (
+            <>
+              <CalendarX className="w-3.5 h-3.5 text-red-600" />
+              <span className="text-red-600 font-medium">
+                {formatDate(lead.lostAt || "")}
+              </span>
+            </>
+          ) : (
+            <>
+              <CalendarClock className="text-[#5A4FB5] w-3.5 h-3.5" />
+              <span className="text-[#5A4FB5] font-medium">
+                {lead.dueDate ? formatDate(lead.dueDate) : "-"}
+              </span>
+            </>
+          )}
         </div>
-        
-        {/* Assigned Users (Tetap sama) */}
-        <div className="flex -space-x-2 overflow-hidden pl-0.5" data-no-navigate>
+
+        {/* Assigned Users: Tambahkan 'justify-center' agar avatar berada di tengah */}
+        <div
+          className="flex justify-center -space-x-2 overflow-hidden pl-0.5 w-full"
+          data-no-navigate
+        >
           {lead.assignedUsers && lead.assignedUsers.length > 0 ? (
             lead.assignedUsers.slice(0, 3).map((user) => (
               <Avatar key={user.id} className="w-6 h-6 border border-white">
                 <AvatarImage src={user.avatar || undefined} />
-                <AvatarFallback variant="brand" className="text-[9px]" name={user.name} />
+                <AvatarFallback
+                  variant="brand"
+                  className="text-[9px]"
+                  name={user.name}
+                />
               </Avatar>
             ))
           ) : (
             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white">
-               <span className="text-[10px] text-gray-400">?</span>
+              <span className="text-[10px] text-gray-400">?</span>
             </div>
           )}
-           {lead.assignedUsers && lead.assignedUsers.length > 3 && (
+          {lead.assignedUsers && lead.assignedUsers.length > 3 && (
             <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white text-[9px] text-gray-600 font-medium">
               +{lead.assignedUsers.length - 3}
             </div>
@@ -186,16 +203,16 @@ export default function LeadListItem({ lead, onArchive, isDragDisabled }: LeadLi
       </div>
 
       {/* 5. Archive Action (COL-SPAN-1) */}
-      <div className="col-span-1 flex items-center justify-end">
+      <div className="col-span-1 flex items-center justify-center">
         {onArchive && (
           <Button
             onClick={handleArchiveClick}
             variant="ghost"
             size="icon"
             className={`h-7 w-7 rounded-full transition-all hover:scale-110 active:scale-95 ${
-              lead.isArchived 
-              ? "text-blue-600 bg-blue-50 hover:bg-blue-100" 
-              : "text-gray-400 hover:text-gray-900 hover:bg-gray-100"
+              lead.isArchived
+                ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
+                : "text-gray-400 hover:text-[#5A4FB5] hover:bg-gray-100"
             }`}
           >
             {lead.isArchived ? (

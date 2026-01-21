@@ -10,6 +10,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
+import { BanknotesIcon } from "@heroicons/react/24/outline";
 
 interface LeadCardProps {
   lead: Lead;
@@ -93,8 +94,8 @@ export default function LeadCard({
       }`}
     >
       {/* Header & Archive Button */}
-      <div className="flex items-start justify-between mb-3 gap-2">
-        <h4 className="font-bold text-l text-gray-900 line-clamp-2 group-hover:text-[#5A4FB5] transition-colors">
+      <div className="flex items-start justify-between mb-0 gap-2">
+        <h4 className="font-semibold text-lg text-gray-900 line-clamp-2 group-hover:text-[#5A4FB5] transition-colors">
           {lead.title}
         </h4>
 
@@ -107,7 +108,7 @@ export default function LeadCard({
             className={`h-7 w-7 rounded-full transition-all hover:scale-110 active:scale-95 ${
               lead.isArchived
                 ? "bg-blue-50 text-blue-600 hover:bg-blue-100" // Warna untuk Restore (Unarchive)
-                : "text-gray-400 hover:text-gray-900 hover:bg-gray-100" // Warna untuk Archive biasa
+                : "text-gray-400 hover:text-[#5A4FB5] hover:bg-gray-100" // Warna untuk Archive biasa
             }`}
           >
             {lead.isArchived ? (
@@ -121,28 +122,31 @@ export default function LeadCard({
 
       {/* Company */}
       {lead.company && (
-        <p className="text-xs text-gray-500 mb-2">{lead.company}</p>
+        <p className="text-xs text-gray-900 font-medium mb-3">{lead.company}</p>
       )}
 
       {/* Value */}
-      <div className="mb-3">
-        <p className="text-lg font-bold text-gray-900">
+      <div className="mb-1 flex items-center gap-2">
+        {/* Icon Banknotes */}
+        <BanknotesIcon className="w-5 h-5 text-gray-900" />
+
+        <p className="text-lg font-medium text-gray-900">
           {lead.currency} {(lead.value || 0).toLocaleString("id-ID")}
         </p>
       </div>
 
-      {/* Tags */}
-      <div className="flex flex-wrap gap-3 mb-3 justify-between">
+      <div className="flex w-full gap-3 mb-3">
         <span
-          className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+          className={`flex-1 flex justify-center items-center px-2 py-1 rounded-full text-xs font-medium capitalize border ${
             priorityColors[lead.priority]
           }`}
         >
           {getPriorityLabel(lead.priority.toLowerCase())}
         </span>
+
         {lead.clientType && (
           <span
-            className={`px-2 py-1 rounded-full text-xs font-medium capitalize ${
+            className={`flex-1 flex justify-center items-center px-2 py-1 rounded-full text-xs font-medium capitalize border ${
               clientTypeColors[lead.clientType.toLowerCase()] ||
               "bg-gray-100 text-gray-700"
             }`}
@@ -177,8 +181,10 @@ export default function LeadCard({
           ) : (
             /* KONDISI 3: status OPEN / Lainnya (Abu-abu & Jam) */
             <>
-              <CalendarClock className="w-3.5 h-3.5" />
-              <span>Due: {lead.dueDate ? formatDate(lead.dueDate) : "-"}</span>
+              <CalendarClock className="w-3.5 h-3.5 text-[#5A4FB5]" />
+              <span className="text-[#5A4FB5] font-medium">
+                Due: {lead.dueDate ? formatDate(lead.dueDate) : "-"}
+              </span>
             </>
           )}
         </div>
@@ -189,8 +195,11 @@ export default function LeadCard({
             lead.assignedUsers.slice(0, 3).map((user) => (
               <Avatar key={user.id} className="w-6 h-6 border border-white">
                 <AvatarImage src={user.avatar || undefined} />
-                <AvatarFallback variant="brand" className="text-[9px]" name={user.name} />
-               
+                <AvatarFallback
+                  variant="brand"
+                  className="text-[9px]"
+                  name={user.name}
+                />
               </Avatar>
             ))
           ) : (

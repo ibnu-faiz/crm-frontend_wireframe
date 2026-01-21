@@ -128,7 +128,7 @@ export default function LeadDetailPage({
     return (
       <div className="flex flex-col items-center justify-center h-screen">
         <p className="text-gray-500 mb-4">Lead not found</p>
-        <Button onClick={handleBack}>Back to Leads</Button>
+        <Button variant="brand" onClick={handleBack}>Back to Leads</Button>
       </div>
     );
   }
@@ -164,7 +164,7 @@ export default function LeadDetailPage({
                   {lead.title || "No Title"}
                 </h1>
                 {lead.company && (
-                  <p className="text-sm text-gray-500">{lead.company}</p>
+                  <p className="text-sm text-gray-900 font-medium ">{lead.company}</p>
                 )}
               </div>
             </div>
