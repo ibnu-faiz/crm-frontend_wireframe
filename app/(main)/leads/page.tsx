@@ -22,7 +22,7 @@ import CreateLeadModal from "@/components/leads/CreateLeadModal";
 import DeleteLeadDialog from "@/components/leads/DeleteLeadDialog";
 import WonConfirmDialog from "@/components/leads/WonConfirmDialog";
 import LostConfirmDialog from "@/components/leads/LostConfirmDialog";
-import LeadsDropZone from "@/components/leads/LeadsDropZone"; // Import DropZone
+import LeadsDropZone from "@/components/leads/LeadsDropZone";
 import SalesReportModal from "@/components/leads/SalesReportModal";
 import { useLeadsByStatus } from "@/hooks/useLeads";
 import { LeadStatus, Lead } from "@/lib/types";
@@ -382,7 +382,7 @@ const handleLeadMove = async (id: string, data: any) => {
     }
   };
   useEffect(() => {
-    const savedView = localStorage.getItem("leadsViewMode");
+    const savedView = sessionStorage.getItem("leadsViewMode");
     if (savedView === "grid" || savedView === "list") {
       setViewMode(savedView);
     }
@@ -391,7 +391,7 @@ const handleLeadMove = async (id: string, data: any) => {
 
   const changeViewMode = (mode: "grid" | "list") => {
     setViewMode(mode);
-    localStorage.setItem("leadsViewMode", mode);
+    sessionStorage.setItem("leadsViewMode", mode);
   };
 
   return (

@@ -1,9 +1,5 @@
 import { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -12,11 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Loader2,
-  Calendar,
-  Download,
-} from "lucide-react";
+import { Loader2, Calendar, Download } from "lucide-react";
 import { DocumentTextIcon } from "@heroicons/react/24/solid";
 import axios from "axios";
 import * as XLSX from "xlsx-js-style";
@@ -42,18 +34,16 @@ export default function SalesReportModal({
   const [data, setData] = useState<any[]>([]);
   const [summary, setSummary] = useState<any>(null);
 
-  // Filter State
   const [viewType, setViewType] = useState<"MONTHLY" | "QUARTERLY">("MONTHLY");
   const [year, setYear] = useState(new Date().getFullYear().toString());
   const [month, setMonth] = useState((new Date().getMonth() + 1).toString());
   const [quarter, setQuarter] = useState("1");
 
-  // --- FUNGSI 1: FETCH DATA (DENGAN FIX AUTH 401) ---
   const fetchReport = async () => {
     setLoading(true);
     try {
-      // AMBIL TOKEN DARI LOCAL STORAGE (Sesuaikan dengan cara Anda menyimpan token login)
-      const token = localStorage.getItem("token"); // Atau "accessToken" / cookie
+    
+      const token = sessionStorage.getItem("token"); 
 
       const response = await axios.post(
         `${API_URL}/reports/sales`,
@@ -64,11 +54,10 @@ export default function SalesReportModal({
           quarter: parseInt(quarter),
         },
         {
-          // PENTING: HEADER AUTHENTICATION AGAR TIDAK 401
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       if (response.data.success) {
@@ -85,7 +74,7 @@ export default function SalesReportModal({
     }
   };
 
- // --- FUNGSI EXPORT EXCEL FINAL ---
+  // --- FUNGSI EXPORT EXCEL FINAL ---
   const handleExportExcel = () => {
     if (data.length === 0) return;
 
@@ -104,10 +93,10 @@ export default function SalesReportModal({
       const statusLower = item.status ? item.status.toLowerCase() : "";
 
       // Split Value Logic
-      if (statusLower === 'won') {
+      if (statusLower === "won") {
         valWon = item.value;
         sumWon += item.value;
-      } else if (statusLower === 'lost') {
+      } else if (statusLower === "lost") {
         valLost = item.value;
         sumLost += item.value;
       } else {
@@ -119,60 +108,66 @@ export default function SalesReportModal({
       grandTotal += item.value;
 
       return [
-        item.no,                // 0
-        item.title,             // 1
-        item.company,           // 2
-        item.contacts,          // 3
-        item.phone,             // 4
-        item.email,             // 5
-        item.sourceOrigin,      // 6
-        item.sourceChannel,     // 7
-        item.createdAt,         // 8
-        item.dueDate,           // 9
-        item.wonLostAt,         // 10
-        item.status,            // 11
-        valOngoing,             // 12: Ongoing
-        valWon,                 // 13: Won
-        valLost,                // 14: Lost
-        item.value              // 15: TOTAL PER BARIS (New)
+        item.no, // 0
+        item.title, // 1
+        item.company, // 2
+        item.contacts, // 3
+        item.phone, // 4
+        item.email, // 5
+        item.sourceOrigin, // 6
+        item.sourceChannel, // 7
+        item.createdAt, // 8
+        item.dueDate, // 9
+        item.wonLostAt, // 10
+        item.status, // 11
+        valOngoing, // 12: Ongoing
+        valWon, // 13: Won
+        valLost, // 14: Lost
+        item.value, // 15: TOTAL PER BARIS (New)
       ];
     });
 
     // ---------------------------------------------------------
     // 2. HEADER & JUDUL
     // ---------------------------------------------------------
-   const shortYear = year.slice(-2);
-    
+    const shortYear = year.slice(-2);
+
     // Array for English Quarter Ranges
     const quarterRanges = [
-        "JANUARY - MARCH",      // Q1
-        "APRIL - JUNE",         // Q2
-        "JULY - SEPTEMBER",     // Q3
-        "OCTOBER - DECEMBER"    // Q4
+      "JANUARY - MARCH", // Q1
+      "APRIL - JUNE", // Q2
+      "JULY - SEPTEMBER", // Q3
+      "OCTOBER - DECEMBER", // Q4
     ];
 
     let sheetNameStr = "";
     let periodTitle = "";
 
     if (viewType === "MONTHLY") {
-        // Monthly Logic (English)
-        // Example: Jan 26
-        const monthShort = new Date(0, parseInt(month) - 1).toLocaleString("en-US", { month: "short" });
-        // Example: JANUARY
-        const monthLong = new Date(0, parseInt(month) - 1).toLocaleString("en-US", { month: "long" });
-        
-        sheetNameStr = `${monthShort} ${shortYear}`;
-        // Result: REPORT PERIOD: JANUARY 2026
-        periodTitle = `REPORT PERIOD: ${monthLong.toUpperCase()} ${year}`;
+      // Monthly Logic (English)
+      // Example: Jan 26
+      const monthShort = new Date(0, parseInt(month) - 1).toLocaleString(
+        "en-US",
+        { month: "short" },
+      );
+      // Example: JANUARY
+      const monthLong = new Date(0, parseInt(month) - 1).toLocaleString(
+        "en-US",
+        { month: "long" },
+      );
+
+      sheetNameStr = `${monthShort} ${shortYear}`;
+      // Result: REPORT PERIOD: JANUARY 2026
+      periodTitle = `REPORT PERIOD: ${monthLong.toUpperCase()} ${year}`;
     } else {
-        // Quarterly Logic (English)
-        sheetNameStr = `Q${quarter} ${shortYear}`;
-        
-        // Get the range text based on quarter index (0-3)
-        const rangeText = quarterRanges[parseInt(quarter) - 1];
-        
-        // Result: REPORT PERIOD: QUARTER 1 (JANUARY - MARCH) 2026
-        periodTitle = `REPORT PERIOD: QUARTER ${quarter} (${rangeText}) ${year}`;
+      // Quarterly Logic (English)
+      sheetNameStr = `Q${quarter} ${shortYear}`;
+
+      // Get the range text based on quarter index (0-3)
+      const rangeText = quarterRanges[parseInt(quarter) - 1];
+
+      // Result: REPORT PERIOD: QUARTER 1 (JANUARY - MARCH) 2026
+      periodTitle = `REPORT PERIOD: QUARTER ${quarter} (${rangeText}) ${year}`;
     }
 
     // Header Rows
@@ -182,37 +177,72 @@ export default function SalesReportModal({
 
     // Header Utama
     const headerRow1 = [
-        "No", "Title", "Company", 
-        "Contact Details", "", "", 
-        "Source Info", "",         
-        "Key Dates", "", "",       
-        "Status", 
-        "Valuation Breakdown (Rp)", "", "", // Merge 3 Kolom
-        "Total Value"                       // Kolom Baru
+      "No",
+      "Title",
+      "Company",
+      "Contact Details",
+      "",
+      "",
+      "Source Info",
+      "",
+      "Key Dates",
+      "",
+      "",
+      "Status",
+      "Valuation Breakdown (Rp)",
+      "",
+      "", // Merge 3 Kolom
+      "Total Value", // Kolom Baru
     ];
 
     // Sub Header
     const headerRow2 = [
-        "", "", "",                         
-        "Name", "Phone", "Email",           
-        "Origin", "Channel",                
-        "Created", "Due", "Closing",        
-        "",                                 
-        "Ongoing", "Won", "Lost",           
-        "All Status"                        // Sub dari Total Value
+      "",
+      "",
+      "",
+      "Name",
+      "Phone",
+      "Email",
+      "Origin",
+      "Channel",
+      "Created",
+      "Due",
+      "Closing",
+      "",
+      "Ongoing",
+      "Won",
+      "Lost",
+      "All Status", // Sub dari Total Value
     ];
 
     // Footer Total
     const totalRow = [
-        "", "", "", "", "", "", "", "", "", "", "", "GRAND TOTAL", 
-        sumOngoing, sumWon, sumLost, grandTotal
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "GRAND TOTAL",
+      sumOngoing,
+      sumWon,
+      sumLost,
+      grandTotal,
     ];
 
     const wsData = [
-        rowTitle, rowPeriod, rowSpacer,
-        headerRow1, headerRow2,
-        ...tableRows,
-        totalRow
+      rowTitle,
+      rowPeriod,
+      rowSpacer,
+      headerRow1,
+      headerRow2,
+      ...tableRows,
+      totalRow,
     ];
 
     const worksheet = XLSX.utils.aoa_to_sheet(wsData);
@@ -221,36 +251,41 @@ export default function SalesReportModal({
     // 3. MERGING
     // ---------------------------------------------------------
     // Kita sesuaikan range merge karena ada tambahan 1 kolom (Total) -> Kolom P (Index 15)
-    worksheet['!merges'] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: 15 } }, // Judul (A-P)
-        { s: { r: 1, c: 0 }, e: { r: 1, c: 15 } }, // Periode (A-P)
+    worksheet["!merges"] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 15 } }, // Judul (A-P)
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 15 } }, // Periode (A-P)
 
-        // Header Vertikal
-        { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } }, // No
-        { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } }, // Title
-        { s: { r: 3, c: 2 }, e: { r: 4, c: 2 } }, // Company
-        { s: { r: 3, c: 11 }, e: { r: 4, c: 11 } }, // Status
-        { s: { r: 3, c: 15 }, e: { r: 4, c: 15 } }, // Total Value (Kolom Baru)
+      // Header Vertikal
+      { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } }, // No
+      { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } }, // Title
+      { s: { r: 3, c: 2 }, e: { r: 4, c: 2 } }, // Company
+      { s: { r: 3, c: 11 }, e: { r: 4, c: 11 } }, // Status
+      { s: { r: 3, c: 15 }, e: { r: 4, c: 15 } }, // Total Value (Kolom Baru)
 
-        // Header Horizontal
-        { s: { r: 3, c: 3 }, e: { r: 3, c: 5 } }, // Contact
-        { s: { r: 3, c: 6 }, e: { r: 3, c: 7 } }, // Source
-        { s: { r: 3, c: 8 }, e: { r: 3, c: 10 } }, // Dates
-        { s: { r: 3, c: 12 }, e: { r: 3, c: 14 } }, // Valuation Breakdown (Ongoing, Won, Lost)
+      // Header Horizontal
+      { s: { r: 3, c: 3 }, e: { r: 3, c: 5 } }, // Contact
+      { s: { r: 3, c: 6 }, e: { r: 3, c: 7 } }, // Source
+      { s: { r: 3, c: 8 }, e: { r: 3, c: 10 } }, // Dates
+      { s: { r: 3, c: 12 }, e: { r: 3, c: 14 } }, // Valuation Breakdown (Ongoing, Won, Lost)
 
-        // Footer "GRAND TOTAL" (Merge A-L)
-        { s: { r: wsData.length - 1, c: 0 }, e: { r: wsData.length - 1, c: 11 } }
+      // Footer "GRAND TOTAL" (Merge A-L)
+      { s: { r: wsData.length - 1, c: 0 }, e: { r: wsData.length - 1, c: 11 } },
     ];
 
     // ---------------------------------------------------------
     // 4. STYLING & FORMATTING (Rp & Strip)
     // ---------------------------------------------------------
-    
+
     // Style Dasar
     const baseStyle = {
-        font: { name: "Calibri", sz: 11 },
-        alignment: { horizontal: "center", vertical: "center", wrapText: true },
-        border: { top: { style: "thin" }, bottom: { style: "thin" }, left: { style: "thin" }, right: { style: "thin" } }
+      font: { name: "Calibri", sz: 11 },
+      alignment: { horizontal: "center", vertical: "center", wrapText: true },
+      border: {
+        top: { style: "thin" },
+        bottom: { style: "thin" },
+        left: { style: "thin" },
+        right: { style: "thin" },
+      },
     };
 
     // Format Khusus: "Rp" + Angka, jika 0 jadi "-"
@@ -258,15 +293,20 @@ export default function SalesReportModal({
     const customFormatRp = '"Rp" #,##0;"Rp" -#,##0;"-"';
 
     const styleCurrency = {
-        ...baseStyle,
-        numFmt: customFormatRp 
+      ...baseStyle,
+      numFmt: customFormatRp,
     };
 
     const styleTotal = {
-        ...styleCurrency,
-        font: { bold: true },
-        fill: { fgColor: { rgb: "EFEFEF" } },
-        border: { top: { style: "double" }, bottom: { style: "double" }, left: { style: "thin" }, right: { style: "thin" } }
+      ...styleCurrency,
+      font: { bold: true },
+      fill: { fgColor: { rgb: "EFEFEF" } },
+      border: {
+        top: { style: "double" },
+        bottom: { style: "double" },
+        left: { style: "thin" },
+        right: { style: "thin" },
+      },
     };
 
     // Loop Apply Style
@@ -278,48 +318,61 @@ export default function SalesReportModal({
 
         // Judul
         if (R === 0 || R === 1) {
-            worksheet[addr].s = { font: { bold: true, sz: 14 }, alignment: { horizontal: "center", vertical: "center" } };
+          worksheet[addr].s = {
+            font: { bold: true, sz: 14 },
+            alignment: { horizontal: "center", vertical: "center" },
+          };
         }
         // Header
         else if (R === 3 || R === 4) {
-            worksheet[addr].s = {
-                ...baseStyle,
-                font: { bold: true, color: { rgb: "000000" } },
-                fill: { fgColor: { rgb: "EFEFEF" } }
-            };
+          worksheet[addr].s = {
+            ...baseStyle,
+            font: { bold: true, color: { rgb: "000000" } },
+            fill: { fgColor: { rgb: "EFEFEF" } },
+          };
         }
         // Footer Total
         else if (R === wsData.length - 1) {
-            worksheet[addr].s = styleTotal;
-            if (C === 11) { // Teks "GRAND TOTAL"
-                 worksheet[addr].s = { 
-                     ...styleTotal, 
-                     alignment: { horizontal: "right", vertical: "center" },
-                     numFmt: undefined 
-                 };
-            }
+          worksheet[addr].s = styleTotal;
+          if (C === 11) {
+            // Teks "GRAND TOTAL"
+            worksheet[addr].s = {
+              ...styleTotal,
+              alignment: { horizontal: "right", vertical: "center" },
+              numFmt: undefined,
+            };
+          }
         }
         // Data Body
         else {
-            // Kolom 12, 13, 14, 15 adalah Uang
-            if (C >= 12) {
-                worksheet[addr].s = styleCurrency;
-            } else {
-                worksheet[addr].s = baseStyle;
-            }
+          // Kolom 12, 13, 14, 15 adalah Uang
+          if (C >= 12) {
+            worksheet[addr].s = styleCurrency;
+          } else {
+            worksheet[addr].s = baseStyle;
+          }
         }
       }
     }
 
     // Lebar Kolom
     worksheet["!cols"] = [
-      { wch: 5 }, { wch: 30 }, { wch: 20 }, // No, Title, Company
-      { wch: 20 }, { wch: 15 }, { wch: 25 }, // Contact Details
-      { wch: 15 }, { wch: 15 }, // Source
-      { wch: 12 }, { wch: 12 }, { wch: 12 }, // Dates
+      { wch: 5 },
+      { wch: 30 },
+      { wch: 20 }, // No, Title, Company
+      { wch: 20 },
+      { wch: 15 },
+      { wch: 25 }, // Contact Details
+      { wch: 15 },
+      { wch: 15 }, // Source
+      { wch: 12 },
+      { wch: 12 },
+      { wch: 12 }, // Dates
       { wch: 15 }, // Status
-      { wch: 18 }, { wch: 18 }, { wch: 18 }, // Breakdown (Ongoing, Won, Lost)
-      { wch: 20 }  // Total Value
+      { wch: 18 },
+      { wch: 18 },
+      { wch: 18 }, // Breakdown (Ongoing, Won, Lost)
+      { wch: 20 }, // Total Value
     ];
 
     // ---------------------------------------------------------
@@ -330,11 +383,13 @@ export default function SalesReportModal({
 
     let exporterName = "User";
     try {
-        const userStr = localStorage.getItem("user");
-        if (userStr) {
-            const userObj = JSON.parse(userStr);
-            exporterName = userObj.name ? userObj.name.replace(/\s+/g, "_") : "User";
-        }
+      const userStr = sessionStorage.getItem("user");
+      if (userStr) {
+        const userObj = JSON.parse(userStr);
+        exporterName = userObj.name
+          ? userObj.name.replace(/\s+/g, "_")
+          : "User";
+      }
     } catch {}
 
     const fileName = `Leads_Report_${sheetNameStr.replace(/\s+/g, "_")}_by_${exporterName}.xlsx`;
@@ -346,10 +401,9 @@ export default function SalesReportModal({
     if (isOpen) fetchReport();
   }, [isOpen, viewType, year, month, quarter]);
 
- return (
+  return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[90vw] w-full h-[90vh] flex flex-col p-0 overflow-hidden sm:max-w-[1200px] border-none shadow-2xl">
-        
         {/* HEADER */}
         <div className="p-6 border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white z-10 shrink-0">
           <div>
@@ -465,7 +519,7 @@ export default function SalesReportModal({
           {loading ? (
             <div className="h-full flex flex-col items-center justify-center text-gray-400 gap-3">
               <div className="p-4 bg-white rounded-full shadow-sm">
-                 <Loader2 className="w-8 h-8 animate-spin text-[#5A4FB5]" />
+                <Loader2 className="w-8 h-8 animate-spin text-[#5A4FB5]" />
               </div>
               <p className="text-sm font-medium">Retrieving report data...</p>
             </div>
@@ -485,29 +539,37 @@ export default function SalesReportModal({
                 <tbody className="divide-y divide-gray-50">
                   {data.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="p-12 text-center text-gray-400">
+                      <td
+                        colSpan={5}
+                        className="p-12 text-center text-gray-400"
+                      >
                         <div className="flex flex-col items-center justify-center gap-2">
-                           <DocumentTextIcon className="w-10 h-10 opacity-20" />
-                           <p>No data found for this period.</p>
+                          <DocumentTextIcon className="w-10 h-10 opacity-20" />
+                          <p>No data found for this period.</p>
                         </div>
                       </td>
                     </tr>
                   ) : (
                     data.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-[#5A4FB5]/5 transition-colors group">
+                      <tr
+                        key={idx}
+                        className="hover:bg-[#5A4FB5]/5 transition-colors group"
+                      >
                         <td className="p-4 text-center text-gray-400 group-hover:text-[#5A4FB5]">
                           {item.no}
                         </td>
-                        <td className="p-4 font-medium text-gray-900">{item.title}</td>
+                        <td className="p-4 font-medium text-gray-900">
+                          {item.title}
+                        </td>
                         <td className="p-4 text-gray-500">{item.company}</td>
                         <td className="p-4">
                           <span
                             className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
-                              item.status === "WON"
+                              item.status?.toUpperCase() === "WON"
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                : item.status === "LOST"
-                                ? "bg-red-50 text-red-700 border-red-200"
-                                : "bg-[#5A4FB5]/10 text-[#5A4FB5] border-[#5A4FB5]/20" // Default/Open pakai Brand Color
+                                : item.status?.toUpperCase() === "LOST"
+                                  ? "bg-red-50 text-red-700 border-red-200"
+                                  : "bg-[#5A4FB5]/10 text-[#5A4FB5] border-[#5A4FB5]/20"
                             }`}
                           >
                             {item.status}
@@ -547,12 +609,8 @@ export default function SalesReportModal({
                 Conversion
               </p>
               <div className="flex items-center gap-3 mt-2 text-sm font-medium">
-                <div className="text-emerald-600">
-                  Won: {summary.countWon}
-                </div>
-                <div className="text-red-600">
-                  Lost: {summary.countLost}
-                </div>
+                <div className="text-emerald-600">Won: {summary.countWon}</div>
+                <div className="text-red-600">Lost: {summary.countLost}</div>
                 {/* On Going pakai warna Brand */}
                 <div className="text-[#5A4FB5]">
                   Ongoing: {summary.countOpen}
@@ -568,24 +626,22 @@ export default function SalesReportModal({
               <div className="text-xl font-bold text-gray-900 mt-1">
                 {formatIDR(summary.totalValuePipeline)}
               </div>
-              <div className="text-xs text-gray-400 mt-1">
-                Potential value
-              </div>
+              <div className="text-xs text-gray-400 mt-1">Potential value</div>
             </div>
 
             {/* Card 4: Real Revenue (Highlight Brand Color) */}
-            <div className="bg-[#5A4FB5]/5 p-4 rounded-xl border border-[#5A4FB5]/20 relative overflow-hidden">
-               {/* Hiasan background */}
-               <div className="absolute -right-2 -top-2 w-16 h-16 bg-[#5A4FB5]/10 rounded-full blur-xl"></div>
-              
-              <p className="text-[10px] font-bold text-[#5A4FB5] uppercase tracking-wider relative z-10">
+            <div className="bg-[#059669]/5 p-4 rounded-xl border border-[#059669]/20 relative overflow-hidden">
+              {/* Hiasan background */}
+              <div className="absolute -right-2 -top-2 w-16 h-16 bg-[#059669]/10 rounded-full blur-xl"></div>
+
+              <p className="text-[10px] font-bold text-[#059669] uppercase tracking-wider relative z-10">
                 Real Revenue (Won)
               </p>
-              <div className="text-xl font-bold text-[#5A4FB5] mt-1 relative z-10">
+              <div className="text-xl font-bold text-[#059669] mt-1 relative z-10">
                 {formatIDR(summary.totalRevenue)}
               </div>
-              <div className="text-xs text-[#5A4FB5]/70 mt-1 relative z-10">
-                 Secured income
+              <div className="text-xs text-[#059669]/70 mt-1 relative z-10">
+                Secured income
               </div>
             </div>
           </div>

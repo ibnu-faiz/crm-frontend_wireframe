@@ -219,7 +219,7 @@ export default function LeadsKanban({
                       </button>
                     </div>
                   ) : (
-                    <div className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-bold uppercase tracking-wider rounded-full border border-indigo-100">
+                    <div className="px-3 py-1 bg-[#5A4FB5]/10 text-[#5A4FB5] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#5A4FB5]/20">
                       Based on Filters
                     </div>
                   )
@@ -385,8 +385,8 @@ export default function LeadsKanban({
                     </div>
                   ) : (
                     /* B. GLOBAL FILTER ON */
-                    <div className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[10px] font-bold uppercase tracking-wider rounded-full border border-indigo-100">
-                      Based on Filters
+                    <div className="px-3 py-1 bg-[#5A4FB5]/10 text-[#5A4FB5] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#5A4FB5]/20">
+                      Filtered
                     </div>
                   )
                 ) : (
