@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react"; // Pastikan useEffect ada
-import { useSearchParams } from "next/navigation"; // <--- 1. TAMBAHAN PENTING
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,8 @@ import AddEmailModal from "./AddEmailModal";
 import AddInvoiceModal from "./AddInvoiceModal";
 import AddActivityTimelineModal from "./AddActivityTimelineModal";
 import InvoicePreviewModal from "./InvoicePreviewModal";
+// ✅ IMPORT MODAL DELETE BARU
+import { DeleteActivityModal } from "./DeleteActivityModal";
 
 import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
@@ -49,6 +51,7 @@ import { toast } from "sonner";
 interface LeadActivitiesProps {
   onAddActivity?: () => void;
   leadId: string;
+  
 }
 
 const tabs = [
@@ -60,34 +63,37 @@ const tabs = [
   { id: "invoice", label: "Invoice" },
 ];
 
+// Tipe untuk target penghapusan
+type DeleteType = "NOTE" | "MEETING" | "CALL" | "EMAIL" | "INVOICE";
+type DeleteTarget = {
+  id: string;
+  type: DeleteType;
+} | null;
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function LeadActivities({ leadId }: LeadActivitiesProps) {
-  // --- 2. LOGIKA BACA URL ---
+  // --- LOGIKA BACA URL ---
   const searchParams = useSearchParams();
-  const tabFromUrl = searchParams.get("tab"); // Ambil ?tab=... dari URL
+  const tabFromUrl = searchParams.get("tab");
 
-  // Default ke 'timeline' jika URL kosong
   const [activeTab, setActiveTab] = useState("timeline");
 
-  // Efek Otomatis Ganti Tab saat URL Berubah
   useEffect(() => {
     if (tabFromUrl) {
-      // Validasi: Pastikan tab yang diminta ada di daftar tabs kita
       const isValidTab = tabs.some((t) => t.id === tabFromUrl);
       if (isValidTab) {
         setActiveTab(tabFromUrl);
       }
     }
-  }, [tabFromUrl]); // Jalankan setiap kali URL berubah
-  // ---------------------------
+  }, [tabFromUrl]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFilter, setDateFilter] = useState("all");
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
 
-  // Modal states
+  // Modal states Add/Edit
   const [isAddNotesOpen, setIsAddNotesOpen] = useState(false);
   const [isAddMeetingOpen, setIsAddMeetingOpen] = useState(false);
   const [isAddCallOpen, setIsAddCallOpen] = useState(false);
@@ -96,15 +102,20 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isAddActivityOpen, setIsAddActivityOpen] = useState(false);
 
-  // State ID Terpilih
+  // ✅ STATE BARU UNTUK DELETE (FIX BLINK ISSUE)
+  const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null); // Data yang mau dihapus
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false); // Status Buka/Tutup Modal
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // State ID Terpilih untuk Edit
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(
-    null
+    null,
   );
   const [selectedCallId, setSelectedCallId] = useState<string | null>(null);
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string | null>(
-    null
+    null,
   );
 
   const { data: lead } = useSWR<Lead>(`${API_URL}/leads/${leadId}`, fetcher);
@@ -116,62 +127,62 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
     isLoading: activitiesLoading,
     mutate: mutateActivities,
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/activities`, fetcher);
+
   const {
     data: notes,
     error: notesError,
     isLoading: notesLoading,
     mutate: mutateNotes,
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/notes`, fetcher);
+
   const {
     data: meetings,
     error: meetingsError,
     isLoading: meetingsLoading,
     mutate: mutateMeetings,
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/meetings`, fetcher);
+
   const {
     data: calls,
     error: callsError,
     isLoading: callsLoading,
     mutate: mutateCalls,
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/calls`, fetcher);
+
   const {
     data: emails,
     error: emailsError,
     isLoading: emailsLoading,
     mutate: mutateEmails,
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/emails`, fetcher);
+
   const {
     data: invoices,
     error: invoicesError,
     isLoading: invoicesLoading,
     mutate: mutateInvoices,
   } = useSWR<LeadActivity[]>(`${API_URL}/leads/${leadId}/invoices`, fetcher);
+
   const { data: salesTeam, isLoading: salesTeamLoading } = useSWR<TeamMember[]>(
     `${API_URL}/sales`,
-    fetcher
+    fetcher,
   );
 
   // --- Handlers Added ---
-  const handleNoteAdded = () => {
+  const refreshAll = () => {
+    mutateActivities();
     mutateNotes();
-    mutateActivities();
-  };
-  const handleMeetingAdded = () => {
     mutateMeetings();
-    mutateActivities();
-  };
-  const handleCallAdded = () => {
     mutateCalls();
-    mutateActivities();
-  };
-  const handleEmailAdded = () => {
     mutateEmails();
-    mutateActivities();
-  };
-  const handleInvoiceAdded = () => {
     mutateInvoices();
-    mutateActivities();
   };
+
+  const handleNoteAdded = () => refreshAll();
+  const handleMeetingAdded = () => refreshAll();
+  const handleCallAdded = () => refreshAll();
+  const handleEmailAdded = () => refreshAll();
+  const handleInvoiceAdded = () => refreshAll();
 
   // --- Handlers Edit ---
   const handleEditNote = (noteId: string) => {
@@ -194,190 +205,125 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
     setSelectedInvoiceId(invoiceId);
     setIsAddInvoiceOpen(true);
   };
-
   const handlePreviewInvoice = (invoiceId: string) => {
     setSelectedInvoiceId(invoiceId);
     setIsPreviewOpen(true);
   };
 
-  // --- Handlers Delete ---
+  // ✅ HANDLER DELETE TERPUSAT (UPDATED)
+  const requestDelete = (id: string, type: DeleteType) => {
+    setDeleteTarget({ id, type }); // 1. Set Data
+    setIsDeleteOpen(true); // 2. Buka Modal
+  };
 
-  const handleDeleteNote = async (noteId: string) => {
-    if (!window.confirm("Are you sure you want to delete this note?")) return;
-    mutateNotes(
-      notes?.filter((n) => n.id !== noteId),
-      false
-    );
-    mutateActivities(
-      activities?.filter((a) => a.id !== noteId),
-      false
-    );
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+
+    setIsDeleting(true);
+    const { id, type } = deleteTarget;
+    const token = sessionStorage.getItem("token");
+
+    // Optimistic Update Helpers
+    const filterItem = (items: LeadActivity[] | undefined) =>
+      items?.filter((i) => i.id !== id);
+
     try {
-      const token = localStorage.getItem("token");
-      await fetch(`${API_URL}/leads/${leadId}/notes/${noteId}`, {
+      let endpoint = "";
+
+      // Tentukan endpoint & lakukan optimistic update berdasarkan tipe
+      switch (type) {
+        case "NOTE":
+          endpoint = `${API_URL}/leads/${leadId}/notes/${id}`;
+          mutateNotes(filterItem(notes), false);
+          break;
+        case "MEETING":
+          endpoint = `${API_URL}/leads/${leadId}/meetings/${id}`;
+          mutateMeetings(filterItem(meetings), false);
+          break;
+        case "CALL":
+          endpoint = `${API_URL}/leads/${leadId}/calls/${id}`;
+          mutateCalls(filterItem(calls), false);
+          break;
+        case "EMAIL":
+          endpoint = `${API_URL}/leads/${leadId}/emails/${id}`;
+          mutateEmails(filterItem(emails), false);
+          break;
+        case "INVOICE":
+          endpoint = `${API_URL}/leads/${leadId}/invoices/${id}`;
+          mutateInvoices(filterItem(invoices), false);
+          break;
+      }
+
+      // Update Activity Timeline juga secara optimis
+      mutateActivities(filterItem(activities), false);
+
+      // Eksekusi ke API
+      const res = await fetch(endpoint, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      toast.success("Note deleted successfully");
-      mutateNotes();
-      mutateActivities();
+
+      if (!res.ok) throw new Error("Failed to delete");
+
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">
+            {/* Logika huruf besar di awal tetap jalan */}
+            {type.charAt(0) + type.slice(1).toLowerCase()} deleted successfully.
+          </span>
+        </span>,
+      );
+
+      // Revalidasi data asli
+      refreshAll();
     } catch (err) {
-      toast.error("Failed to delete note");
-      mutateNotes();
-      mutateActivities();
+      console.error(err);
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">
+            Failed to delete {type.toLowerCase()}.
+          </span>
+        </span>,
+      );
+      // Rollback data jika gagal
+      refreshAll();
+    } finally {
+      setIsDeleting(false);
+      setIsDeleteOpen(false); // ✅ Tutup modal via boolean (Data jangan di null kan dulu agar tidak blink)
     }
   };
 
-  const handleDeleteMeeting = async (meetingId: string) => {
-    if (!window.confirm("Are you sure you want to delete this meeting?"))
-      return;
-    mutateMeetings(
-      meetings?.filter((m) => m.id !== meetingId),
-      false
-    );
-    mutateActivities(
-      activities?.filter((a) => a.id !== meetingId),
-      false
-    );
-    try {
-      const token = localStorage.getItem("token");
-      await fetch(`${API_URL}/leads/${leadId}/meetings/${meetingId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success("Meeting deleted successfully");
-      mutateMeetings();
-      mutateActivities();
-    } catch (err) {
-      toast.error("Failed to delete meeting");
-      mutateMeetings();
-      mutateActivities();
-    }
-  };
-
-  const handleDeleteCall = async (callId: string) => {
-    if (!window.confirm("Are you sure you want to delete this call?")) return;
-    mutateCalls(
-      calls?.filter((c) => c.id !== callId),
-      false
-    );
-    mutateActivities(
-      activities?.filter((a) => a.id !== callId),
-      false
-    );
-    try {
-      const token = localStorage.getItem("token");
-      await fetch(`${API_URL}/leads/${leadId}/calls/${callId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success("Call deleted successfully");
-      mutateCalls();
-      mutateActivities();
-    } catch (err) {
-      toast.error("Failed to delete call");
-      mutateCalls();
-      mutateActivities();
-    }
-  };
-
-  const handleDeleteEmail = async (emailId: string) => {
-    if (!window.confirm("Are you sure you want to delete this email?")) return;
-    mutateEmails(
-      emails?.filter((e) => e.id !== emailId),
-      false
-    );
-    mutateActivities(
-      activities?.filter((a) => a.id !== emailId),
-      false
-    );
-    try {
-      const token = localStorage.getItem("token");
-      await fetch(`${API_URL}/leads/${leadId}/emails/${emailId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success("Email deleted successfully");
-      mutateEmails();
-      mutateActivities();
-    } catch (err) {
-      toast.error("Failed to delete email");
-      mutateEmails();
-      mutateActivities();
-    }
-  };
-
-  const handleDeleteInvoice = async (invoiceId: string) => {
-    if (!window.confirm("Are you sure you want to delete this invoice?"))
-      return;
-    mutateInvoices(
-      invoices?.filter((i) => i.id !== invoiceId),
-      false
-    );
-    mutateActivities(
-      activities?.filter((a) => a.id !== invoiceId),
-      false
-    );
-    try {
-      const token = localStorage.getItem("token");
-      await fetch(`${API_URL}/leads/${leadId}/invoices/${invoiceId}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      toast.success("Invoice deleted successfully");
-      mutateInvoices();
-      mutateActivities();
-    } catch (err) {
-      toast.error("Failed to delete invoice");
-      mutateInvoices();
-      mutateActivities();
-    }
-  };
-
-  // LeadActivities.tsx
-
+  // --- Handlers Update (Existing) ---
   const handleUpdateCall = async (callId: string, updateData: any) => {
     if (!calls) return;
-
     const call = calls.find((c) => c.id === callId);
     if (!call) return;
 
-    // 1. GABUNGKAN DATA LAMA + BARU
-    // Di sini kita pastikan data yang dikirim selengkap Modal
     const currentMeta = call.meta || {};
     const newMeta = { ...currentMeta, ...updateData };
 
-    // --- OPTIMISTIC UPDATE UI (Supaya cepat) ---
     mutateCalls(
       calls.map((c) => (c.id === callId ? { ...c, meta: newMeta } : c)),
-      false
+      false,
     );
     if (activities) {
       mutateActivities(
         activities.map((a) => (a.id === callId ? { ...a, meta: newMeta } : a)),
-        false
+        false,
       );
     }
 
     try {
-      const token = localStorage.getItem("token");
-
-      // GANTI URL KE ENDPOINT ACTIVITY (YANG SAMA DENGAN MODAL)
-      // Modal pakai: `${API_URL}/leads/${leadId}/calls/${callId}` (Jika edit)
-      // TAPI TADI ANDA BILANG URL ITU MUNGKIN SALAH?
-      // Mari kita pakai URL yang SAMA PERSIS dengan di Modal Edit Mode:
+      const token = sessionStorage.getItem("token");
       const endpoint = `${API_URL}/leads/${leadId}/calls/${callId}`;
-
-      // --- BENTUK PAYLOAD SUPAYA MIRIP MODAL ---
       const payload = {
-        // Field wajib yang mungkin dicek backend
         type: call.type,
         title: call.title || call.content,
         content: call.content || call.title,
         description: call.description,
         scheduledAt: call.scheduledAt,
-
-        // Meta yang sudah diupdate
         meta: newMeta,
       };
 
@@ -390,40 +336,42 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) {
-        // Debugging error agar jelas
-        const text = await res.text();
-        console.error("Server Error:", text);
-        throw new Error("Server rejected update");
-      }
+      if (!res.ok) throw new Error("Server rejected update");
 
-      toast.success("Call updated");
-      mutateCalls(); // Refresh data asli dari server
-      mutateActivities();
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Call updated successfully.</span>
+        </span>,
+      );
+      refreshAll();
     } catch (err) {
       console.error("Update failed:", err);
-      toast.error("Failed to update call");
-      mutateCalls(); // Rollback jika gagal
-      mutateActivities();
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Failed to update call.</span>
+        </span>,
+      );
+      refreshAll();
     }
   };
 
   const handleUpdateInvoiceStatus = async (
     invoiceId: string,
-    newStatus: string
+    newStatus: string,
   ) => {
     const targetInvoice = invoices?.find((inv) => inv.id === invoiceId);
     if (!targetInvoice) return;
 
     const oldMeta = targetInvoice.meta || {};
-
     const fullPayload = {
       ...oldMeta,
       status: newStatus,
     };
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await fetch(
         `${API_URL}/leads/${leadId}/invoices/${invoiceId}`,
         {
@@ -433,68 +381,79 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(fullPayload),
-        }
+        },
       );
 
       if (!res.ok) throw new Error("Failed to update status");
 
-      toast.success(`Status updated to ${newStatus}`);
-      mutateInvoices();
-      mutateActivities();
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">
+            Status updated to {newStatus.replace(/_/g, " ")}.
+          </span>
+        </span>,
+      );
+      refreshAll();
     } catch (error) {
       console.error(error);
-      toast.error("Failed to update status");
-      mutateInvoices();
-      mutateActivities();
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Failed to update status.</span>
+        </span>,
+      );
+      refreshAll();
     }
   };
 
+  // --- Filters & Search Logic ---
   const toggleTypeFilter = (type: string) => {
     setSelectedTypes((prev) =>
-      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type],
     );
   };
   const toggleStatusFilter = (status: string) => {
     setSelectedStatuses((prev) =>
       prev.includes(status)
         ? prev.filter((s) => s !== status)
-        : [...prev, status]
+        : [...prev, status],
     );
   };
 
   const getFilteredData = (data: LeadActivity[] | undefined) => {
     if (!data) return [];
-
     let filtered = [...data];
 
-    // --- LOGIKA SEARCH YANG DIPERBAIKI ---
     if (searchQuery) {
       const query = searchQuery.toLowerCase().trim();
-      
-      filtered = filtered.filter((item: any) => { 
-        // Kita pakai 'any' sebentar agar bisa akses semua field tanpa error TypeScript
-        
-        // 1. Cek Content & Description (Root & Meta)
+      filtered = filtered.filter((item: any) => {
         const content = (item.content || "").toLowerCase();
-        const description = (item.description || item.meta?.description || "").toLowerCase();
-
-        // 2. Cek Title & Subject (PENTING: Cek Root Title juga!)
+        const description = (
+          item.description ||
+          item.meta?.description ||
+          ""
+        ).toLowerCase();
         const title = (item.title || item.meta?.title || "").toLowerCase();
-        const subject = (item.subject || item.meta?.subject || "").toLowerCase();
-
-        // 3. Cek Status & Lokasi
+        const subject = (
+          item.subject ||
+          item.meta?.subject ||
+          ""
+        ).toLowerCase();
         const status = (item.status || item.meta?.status || "").toLowerCase();
-        const location = (item.location || item.meta?.location || "").toLowerCase();
-
-        // 4. Cek Spesifik Invoice (Nomor Invoice)
+        const location = (
+          item.location ||
+          item.meta?.location ||
+          ""
+        ).toLowerCase();
         const invoiceNo = (item.meta?.invoiceNumber || "").toLowerCase();
-
-        // 5. Cek Peserta/Attendees (Jika user cari nama orang di meeting)
-        const attendeesName = Array.isArray(item.attendees) 
-          ? item.attendees.map((a: any) => a.name || "").join(" ").toLowerCase()
+        const attendeesName = Array.isArray(item.attendees)
+          ? item.attendees
+              .map((a: any) => a.name || "")
+              .join(" ")
+              .toLowerCase()
           : "";
 
-        // Gabungkan semua pencarian
         return (
           content.includes(query) ||
           description.includes(query) ||
@@ -507,7 +466,6 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         );
       });
     }
-    // -------------------------------------
 
     if (dateFilter !== "all") {
       const now = new Date();
@@ -582,9 +540,9 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
   };
 
   const [isFocused, setIsFocused] = useState(false);
-
   const isActive = isFocused || searchQuery.length > 0;
 
+  // --- RENDER CONTENT ---
   const renderTabContent = () => {
     const isLoading =
       activitiesLoading ||
@@ -610,7 +568,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
             notes={getFilteredData(notes)}
             error={notesError}
             onEditNote={handleEditNote}
-            onDeleteNote={handleDeleteNote}
+            onDeleteNote={(id) => requestDelete(id, "NOTE")} // ✅ Pakai requestDelete
           />
         );
       case "meeting":
@@ -619,7 +577,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
             meetings={getFilteredData(meetings)}
             error={meetingsError}
             onEditMeeting={handleEditMeeting}
-            onDeleteMeeting={handleDeleteMeeting}
+            onDeleteMeeting={(id) => requestDelete(id, "MEETING")} // ✅ Pakai requestDelete
             salesTeam={salesTeam}
           />
         );
@@ -629,7 +587,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
             calls={getFilteredData(calls)}
             error={callsError}
             onEditCall={handleEditCall}
-            onDeleteCall={handleDeleteCall}
+            onDeleteCall={(id) => requestDelete(id, "CALL")} // ✅ Pakai requestDelete
             onUpdateCall={handleUpdateCall}
           />
         );
@@ -639,7 +597,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
             emails={getFilteredData(emails)}
             error={emailsError}
             onEditEmail={handleEditEmail}
-            onDeleteEmail={handleDeleteEmail}
+            onDeleteEmail={(id) => requestDelete(id, "EMAIL")} // ✅ Pakai requestDelete
           />
         );
       case "invoice":
@@ -648,7 +606,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
             invoices={getFilteredData(invoices)}
             error={invoicesError}
             onEditInvoice={handleEditInvoice}
-            onDeleteInvoice={handleDeleteInvoice}
+            onDeleteInvoice={(id) => requestDelete(id, "INVOICE")} // ✅ Pakai requestDelete
             onPreviewInvoice={handlePreviewInvoice}
             onUpdateStatus={handleUpdateInvoiceStatus}
           />
@@ -676,13 +634,12 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
 
   return (
     <Card className="shadow-sm border border-gray-200 overflow-hidden flex flex-col h-full bg-white">
-      {/* Header: Search */}
+      {/* Header Search */}
       <div className="ml-3 mr-3 bg-white">
         <div className="relative">
           {isActive && (
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#CAA9FF] stroke-[2.5] animate-in fade-in duration-200" />
           )}
-
           <Input
             type="text"
             placeholder={getSearchPlaceholder()}
@@ -701,7 +658,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         </div>
       </div>
 
-     {/* Header: Tabs */}
+      {/* Tabs */}
       <div className="w-full bg-white h-11 px-4">
         <div className="flex w-full h-11 border-b-2 border-gray-200">
           {tabs.map((tab) => {
@@ -722,7 +679,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
                   group flex-1 flex items-center justify-center gap-2 h-11 text-sm transition-all whitespace-nowrap
                   ${
                     isActive
-                      ? "text-gray-900 border-b-2 border-[#5A4FB5] font-semibold" // Teks Hitam, Garis Ungu
+                      ? "text-gray-900 border-b-2 border-gray-900 font-semibold"
                       : "text-gray-500 hover:text-gray-800 border-b-2 border-transparent font-medium"
                   }
                 `}
@@ -733,8 +690,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
                     variant="secondary"
                     className={`h-5 px-1.5 text-[10px] rounded-full transition-colors ${
                       isActive
-                        // Style Glass: Background Ungu Transparan, Teks Ungu
-                        ? "bg-[#5A4FB5]/10 text-[#5A4FB5] font-bold"
+                        ? "bg-[#5A4FB5]/10 text-gray-900 font-bold"
                         : "bg-gray-100 text-gray-500 group-hover:text-gray-800"
                     }`}
                   >
@@ -747,8 +703,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         </div>
       </div>
 
-      {/* Header: Toolbar (Rata Kiri) */}
-     {/* Header: Toolbar (Rata Kiri) */}
+      {/* Toolbar Filter */}
       <div className="flex items-center justify-start gap-3 pl-4 pb-3 border-b border-gray-100 bg-white">
         <Popover>
           <PopoverTrigger asChild>
@@ -759,7 +714,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
                 selectedTypes.length > 0 ||
                 selectedStatuses.length > 0
                   ? "bg-[#5A4FB5]/10 backdrop-blur-sm border-[#CAA9FF] text-[#5A4FB5] shadow-sm"
-                 : ""
+                  : ""
               }`}
             >
               <FunnelIcon className="w-4 h-4" /> Filters
@@ -821,7 +776,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
                               {status}
                             </Label>
                           </div>
-                        )
+                        ),
                       )}
                     </div>
                   </div>
@@ -852,7 +807,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
                               {type.toLowerCase()}
                             </Label>
                           </div>
-                        )
+                        ),
                       )}
                     </div>
                   </div>
@@ -874,8 +829,6 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
             </div>
           </PopoverContent>
         </Popover>
-
-        {/* --- ADD BUTTONS (Menggunakan variant="brand") --- */}
 
         {activeTab === "timeline" && (
           <Button
@@ -938,7 +891,7 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         {renderTabContent()}
       </div>
 
-      {/* --- Modals --- */}
+      {/* --- Modals Add/Edit --- */}
 
       <AddNotesModal
         open={isAddNotesOpen}
@@ -1018,6 +971,23 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
           setSelectedInvoiceId(null);
           setIsAddInvoiceOpen(true);
         }}
+      />
+
+      {/* ✅ MODAL DELETE (Unified & Blink Fix) */}
+      <DeleteActivityModal
+        open={isDeleteOpen} // 1. Pakai boolean state
+        onOpenChange={setIsDeleteOpen} // 2. Hanya ubah boolean saat close
+        onConfirm={handleConfirmDelete}
+        loading={isDeleting}
+        title={`Delete ${
+          deleteTarget
+            ? deleteTarget.type.charAt(0) +
+              deleteTarget.type.slice(1).toLowerCase()
+            : "Item"
+        }?`}
+        description={`Are you sure you want to delete this ${
+          deleteTarget?.type.toLowerCase() || "item"
+        }? This action cannot be undone.`}
       />
     </Card>
   );

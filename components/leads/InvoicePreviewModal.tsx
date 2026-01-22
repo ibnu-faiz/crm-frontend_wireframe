@@ -64,7 +64,7 @@ export default function InvoicePreviewModal({
     setIsDownloading(true);
     
     try {
-       const token = localStorage.getItem('token'); 
+       const token = sessionStorage.getItem('token'); 
        const pdfUrl = `/api/invoices/${invoiceId}/pdf?leadId=${leadId}&token=${token}`;
        window.open(pdfUrl, '_blank');
        

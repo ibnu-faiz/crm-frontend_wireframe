@@ -153,7 +153,7 @@ export default function InvoiceView({
                     <TableCell className="px-2 py-2 align-middle text-center">
                       <button
                         onClick={() => onPreviewInvoice(invoice.id)}
-                        className="text-left text-gray-900 hover:text-[#483F90] hover:underline font-semibold text-sm"
+                        className="text-left text-gray-900 hover:text-[#483F90] hover:underline text-sm"
                         title={invoice.title || invoice.content}
                       >
                         {invoice.title || invoice.content || "(No Number)"}
@@ -172,9 +172,7 @@ export default function InvoiceView({
                     {/* Due Date */}
                     <TableCell
                       className={`px-2 py-2 text-sm align-middle whitespace-nowrap text-center ${
-                        status === "overdue"
-                          ? "text-red-600 font-semibold"
-                          : "text-gray-600"
+                        status === "overdue" ? "text-red-600" : "text-gray-600"
                       }`}
                     >
                       {formatDate(meta.dueDate)}
@@ -216,7 +214,7 @@ export default function InvoiceView({
                     </TableCell>
 
                     {/* Total */}
-                    <TableCell className="px-7 py-2 text-right font-bold text-gray-900 text-sm align-middle whitespace-nowrap">
+                    <TableCell className="px-7 py-2 text-right text-gray-900 text-sm align-middle whitespace-nowrap">
                       {formatCurrency(total)}
                     </TableCell>
 
