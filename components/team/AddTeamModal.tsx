@@ -89,7 +89,7 @@ export default function AddTeamModal({
     };
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await fetch(`${API_URL}/team`, {
         method: "POST",
         headers: {

@@ -70,7 +70,7 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
 
   const handleDelete = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await fetch(`${API_URL}/team/${member.id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },

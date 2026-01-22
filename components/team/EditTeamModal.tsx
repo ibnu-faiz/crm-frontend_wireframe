@@ -55,7 +55,7 @@ export default function EditTeamModal({ open, onOpenChange, member, onTeamUpdate
     };
 
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const res = await fetch(`${API_URL}/team/${member.id}`, {
         method: 'PATCH',
         headers: {
