@@ -35,7 +35,7 @@ export default function LeadsChart({ year }: LeadsChartProps) {
     const fetchData = async () => {
       try {
         setLoading(true); // Reset loading saat filter ganti
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         if (!token) return;
 
         // 3. Masukkan parameter year ke URL

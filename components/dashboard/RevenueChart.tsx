@@ -37,7 +37,7 @@ export default function RevenueChart({ year }: RevenueChartProps) {
     const fetchData = async () => {
       try {
         setLoading(true); // Reset loading saat ganti tahun
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         if (!token) return;
 
         // 3. Masukkan parameter year ke URL

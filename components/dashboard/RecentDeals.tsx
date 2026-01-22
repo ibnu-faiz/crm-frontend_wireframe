@@ -36,7 +36,7 @@ export default function RecentDeals({
     const fetchDeals = async () => {
       try {
         setLoading(true);
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         if (!token) return;
 
         // 2. Logic URL Pintar

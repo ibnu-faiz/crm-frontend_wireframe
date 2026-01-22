@@ -31,7 +31,7 @@ export default function PipelineOverview({ month, year, isAllTime }: PipelineOve
     const fetchPipeline = async () => {
       try {
         setLoading(true);
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         if (!token) return;
 
         const queryParams = isAllTime 

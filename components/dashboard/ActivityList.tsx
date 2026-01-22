@@ -100,7 +100,7 @@ export default function ActivityList() {
 
   useEffect(() => {
     // 👇 Ganti "user_data" menjadi "user"
-    const rawData = localStorage.getItem("user");
+    const rawData = sessionStorage.getItem("user");
 
     if (rawData) {
       try {

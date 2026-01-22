@@ -50,7 +50,7 @@ export default function LeadSourceChart({
     const fetchData = async () => {
       try {
         setLoading(true);
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         if (!token) return;
 
         // 2. Logic URL Pintar

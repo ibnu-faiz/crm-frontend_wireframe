@@ -10,12 +10,11 @@ import { fetcher } from "@/lib/fetcher";
 import { Lead } from "@/lib/types";
 import { DashboardStatsSkeleton } from "@/components/dashboard/DashboardSkeletons";
 
-// 1. Tambah prop 'stripIsAllTime' di interface
 interface DashboardStatsProps {
   month: number;
   year: number;
-  isAllTime: boolean; // Untuk 3 Kartu Atas (Financial)
-  stripIsAllTime: boolean; // Untuk Metrics Strip Bawah (Operational)
+  isAllTime: boolean;
+  stripIsAllTime: boolean;
 }
 
 interface StatItem {
@@ -38,7 +37,6 @@ interface LeadsApiResponse {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-// 2. Destructure prop baru
 export default function DashboardStats({
   month,
   year,
@@ -48,6 +46,7 @@ export default function DashboardStats({
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // useSWR sudah aman karena fetcher.ts sudah kita update ke sessionStorage
   const { data: leadsData, isLoading: isLeadsLoading } =
     useSWR<LeadsApiResponse>(`${API_URL}/leads`, fetcher);
 
@@ -55,10 +54,12 @@ export default function DashboardStats({
     const initData = async () => {
       try {
         setLoading(true);
-        const token = localStorage.getItem("token");
+        
+        // 👇 PERBAIKAN DISINI: Ganti sessionStorage jadi sessionStorage
+        const token = sessionStorage.getItem("token");
+        
         if (!token) return;
 
-        // Logika fetch stats card TETAP menggunakan 'isAllTime' (Default: Bulan Ini)
         const queryParams = isAllTime
           ? `?range=all`
           : `?month=${month}&year=${year}`;
@@ -94,7 +95,6 @@ export default function DashboardStats({
 
   return (
     <div className="space-y-3">
-      {/* 3 Kartu Atas: Menggunakan data dari API yang dipengaruhi 'isAllTime' (Financial View) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <StatsCard
           title="Total Opportunity Value"

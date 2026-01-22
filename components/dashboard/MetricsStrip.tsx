@@ -25,7 +25,7 @@ export default function MetricsStrip({ leads = [], month, year, isAllTime }: Met
   const [currentUser, setCurrentUser] = useState<{ id: string; role: string } | null>(null);
 
   useEffect(() => {
-    const rawData = localStorage.getItem("user");
+    const rawData = sessionStorage.getItem("user");
     if (rawData) {
       try {
         setCurrentUser(JSON.parse(rawData));
