@@ -55,7 +55,7 @@ export default function AccountTabContent() {
 
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await fetch(`${API_URL}/auth/change-password`, {
         method: "POST",
         headers: {

@@ -28,7 +28,7 @@ interface UserData {
 export default function NotificationTabContent() {
   // 2. Fetcher Khusus dengan Token (Agar tidak ditolak Backend)
   const fetcherWithToken = async (url: string) => {
-    const token = localStorage.getItem("token"); // Ambil token
+    const token = sessionStorage.getItem("token"); // Ambil token
 
     // console.log("🚀 [DEBUG] Fetching:", url);
 
@@ -84,7 +84,7 @@ export default function NotificationTabContent() {
     setPrefs((prev) => ({ ...prev, [key]: value })); // Optimistic Update
 
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await fetch(`${API_URL}/profile/notifications`, {
         method: "PATCH",
         headers: {

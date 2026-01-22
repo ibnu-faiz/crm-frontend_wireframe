@@ -76,7 +76,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
     e.preventDefault();
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const res = await fetch(`${API_URL}/auth/profile`, {
         method: "PATCH",
         headers: {

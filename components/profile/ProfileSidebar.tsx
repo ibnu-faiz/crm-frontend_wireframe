@@ -89,7 +89,7 @@ export default function ProfileSidebar({ user, mutate }: ProfileSidebarProps) {
     const formData = new FormData();
     formData.append("avatar", selectedFile);
 
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     const toastId = toast.loading("Uploading photo...");
 
     try {
@@ -131,7 +131,7 @@ export default function ProfileSidebar({ user, mutate }: ProfileSidebarProps) {
     setIsDeleting(true);
     // Modal jangan ditutup dulu biar loading terlihat di tombol dialognya
 
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     const toastId = toast.loading("Deleting photo...");
 
     try {
