@@ -10,12 +10,16 @@ export const apiClient = axios.create({
   },
 });
 
-// Request interceptor untuk menambahkan token
+// Request interceptor: GANTI KE SESSION STORAGE
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // 👇 PERBAIKAN DISINI
+    // Cek window agar aman dari error SSR (Server Side Rendering)
+    if (typeof window !== 'undefined') {
+        const token = sessionStorage.getItem('token');
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
     }
     return config;
   },
@@ -24,14 +28,16 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Response interceptor untuk handle errors
+// Response interceptor: GANTI KE SESSION STORAGE
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expired atau invalid
-      localStorage.removeItem('token');
-      window.location.href = '/login';
+      // 👇 PERBAIKAN DISINI: Bersihkan session
+      if (typeof window !== 'undefined') {
+          sessionStorage.clear(); // Hapus token & user
+          window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
