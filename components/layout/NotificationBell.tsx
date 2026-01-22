@@ -41,7 +41,7 @@ export default function NotificationBell() {
     setIsOpen(open);
     if (open && unreadCount > 0) {
       try {
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         // Panggil API mark as read
         await fetch(`${API_URL}/notifications/read`, {
           method: "PATCH",

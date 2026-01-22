@@ -80,9 +80,9 @@ export default function Navbar({
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("user");
     
-    // (Opsional) Bersihkan localStorage juga untuk jaga-jaga kalau ada sisa sampah lama
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    // (Opsional) Bersihkan sessionStorage juga untuk jaga-jaga kalau ada sisa sampah lama
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
 
     // 2. TUTUP DIALOG
     setIsLogoutDialogOpen(false);

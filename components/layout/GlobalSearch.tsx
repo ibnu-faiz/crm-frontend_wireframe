@@ -42,7 +42,7 @@ export default function GlobalSearch() {
         setIsLoading(true);
         setIsOpen(true);
         try {
-          const token = localStorage.getItem("token");
+          const token = sessionStorage.getItem("token");
           const res = await fetch(`${API_URL}/global-search?q=${query}`, {
             headers: {
               Authorization: `Bearer ${token}`,
