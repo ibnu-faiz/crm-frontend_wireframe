@@ -245,7 +245,7 @@ export default function AddInvoiceModal({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     const combinedBilledBy = `${byCompany}\n${byAddress}\n${byEmail}`;
     const combinedBilledTo = `${toCompany}\n${toAddress}\n${toEmail}`;

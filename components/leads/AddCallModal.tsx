@@ -138,7 +138,7 @@ export default function AddCallModal({
     setLoading(true);
     setError("");
 
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     // Kalkulasi Waktu
     const finalScheduledAt = combineDateAndTime(callDate, callTime);

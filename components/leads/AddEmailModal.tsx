@@ -56,7 +56,7 @@ export default function AddEmailModal({
   // 1. Decode Token
   useEffect(() => {
     if (open) {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       if (token) {
         try {
           const base64Url = token.split(".")[1];
@@ -150,7 +150,7 @@ export default function AddEmailModal({
   const handleAction = async (action: "SEND" | "DRAFT") => {
     setLoading(true);
     setError("");
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     try {
       let url = isEditMode

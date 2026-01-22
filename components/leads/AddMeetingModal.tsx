@@ -168,7 +168,7 @@ export default function AddMeetingModal({
     setLoading(true);
     setError("");
 
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     // Kalkulasi Waktu
     const finalStartTime = combineDateTime(date, startTime);

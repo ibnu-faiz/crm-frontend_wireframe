@@ -90,7 +90,7 @@ export default function AddNoteModal({
     setLoading(true);
     setError("");
 
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
     const url = isEditMode
       ? `${API_URL}/leads/${leadId}/notes/${noteId}`
       : `${API_URL}/leads/${leadId}/notes`;
