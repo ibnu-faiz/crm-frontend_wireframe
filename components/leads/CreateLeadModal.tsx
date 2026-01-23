@@ -159,6 +159,7 @@ export default function CreateLeadModal({
               value={formData.title || ""}
               onChange={(e) => handleChange("title", e.target.value)}
               required
+              autoComplete="off"
             />
           </div>
 
@@ -171,6 +172,7 @@ export default function CreateLeadModal({
                 placeholder="Company Name"
                 value={formData.company || ""}
                 onChange={(e) => handleChange("company", e.target.value)}
+                autoComplete="off"
               />
             </div>
             <div className="grid gap-1.5">
@@ -181,6 +183,7 @@ export default function CreateLeadModal({
                 placeholder="email@example.com"
                 value={formData.email || ""}
                 onChange={(e) => handleChange("email", e.target.value)}
+                autoComplete="off"
               />
             </div>
           </div>
@@ -194,6 +197,7 @@ export default function CreateLeadModal({
                 placeholder="08123456789"
                 value={formData.phone || ""}
                 onChange={(e) => handleChange("phone", e.target.value)}
+                autoComplete="off"
               />
             </div>
             <div className="grid gap-1.5">
@@ -203,6 +207,7 @@ export default function CreateLeadModal({
                 placeholder="Contact Name"
                 value={formData.contacts || ""}
                 onChange={(e) => handleChange("contacts", e.target.value)}
+                autoComplete="off"
               />
             </div>
           </div>
