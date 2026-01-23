@@ -70,12 +70,28 @@ export default function LeadsPage() {
   const [selectedTimeFilters, setSelectedTimeFilters] = useState<string[]>([]); // Array untuk multi-select
   const [showUnassignedOnly, setShowUnassignedOnly] = useState(false);
 
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    // Ambil data user dari sessionStorage
+    const userStr = sessionStorage.getItem("user");
+    if (userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        // Cek apakah role-nya ADMIN
+        setIsAdmin(user.role === "ADMIN");
+      } catch (e) {
+        console.error("Error reading user role", e);
+      }
+    }
+  }, []);
+
   const toggleTimeFilter = (value: string) => {
     setSelectedTimeFilters(
       (prev) =>
         prev.includes(value)
           ? prev.filter((item) => item !== value) // Hapus (Uncheck)
-          : [...prev, value] // Tambah (Check)
+          : [...prev, value], // Tambah (Check)
     );
   };
 
@@ -154,24 +170,23 @@ export default function LeadsPage() {
   const hasActiveFilters = selectedTimeFilters.length > 0;
 
   const handleArchiveLead = async (id: string) => {
-  try {
-    await updateLead(id, { isArchived: !showArchived } as any);
-    
-    // 👇 CONTOH LARGE (Ada Description)
-    // Ini akan pakai warna HIJAU (Success) sesuai config layout
-    toast.success(showArchived ? "Lead Restored" : "Lead Archived", {
-      description: showArchived 
-        ? "Lead has been moved back to active list." 
-        : "Lead has been moved to archive safely."
-    });
+    try {
+      await updateLead(id, { isArchived: !showArchived } as any);
 
-  } catch (error) {
-    console.error(error);
-    toast.error("Action failed", {
-      description: "Please check your connection and try again."
-    });
-  }
-};
+      // 👇 CONTOH LARGE (Ada Description)
+      // Ini akan pakai warna HIJAU (Success) sesuai config layout
+      toast.success(showArchived ? "Lead Restored" : "Lead Archived", {
+        description: showArchived
+          ? "Lead has been moved back to active list."
+          : "Lead has been moved to archive safely.",
+      });
+    } catch (error) {
+      console.error(error);
+      toast.error("Action failed", {
+        description: "Please check your connection and try again.",
+      });
+    }
+  };
 
   // --- Logic Drag Drop Handlers (Bubbling) ---
   const handleDragStart = () => {
@@ -209,141 +224,139 @@ export default function LeadsPage() {
   };
 
   // --- Backend Actions ---
- // Di dalam LeadsPage.tsx
+  // Di dalam LeadsPage.tsx
 
-const handleDeleteConfirm = async () => {
-  if (selectedLead) {
+  const handleDeleteConfirm = async () => {
+    if (selectedLead) {
+      try {
+        await deleteLead(selectedLead.id);
+
+        // 👇 GANTI INI: Kita bungkus pakai <span> biar bisa atur Bold/Normal
+        toast.success(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">Lead deleted successfully.</span>
+          </span>,
+        );
+
+        setSelectedLead(null);
+      } catch (error) {
+        // Error juga sama
+        toast.error(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">Failed to delete lead.</span>
+          </span>,
+        );
+      }
+    }
+  };
+
+  const handleCreateSubmit = async (data: any) => {
     try {
-      await deleteLead(selectedLead.id);
-      
-      // 👇 GANTI INI: Kita bungkus pakai <span> biar bisa atur Bold/Normal
+      // 1. Panggil API Create
+      await createLead(data);
+
+      // 2. Tampilkan Notifikasi (Manual Style: Small & Bold)
+      // Gunakan 'toast.success' karena ini berhasil (Hijau)
       toast.success(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
-          <span className="font-normal">Lead deleted successfully.</span>
-        </span>
+          <span className="font-normal">Lead created successfully.</span>
+        </span>,
       );
-      
-      setSelectedLead(null);
+
+      // 3. Tutup Modal
+      setIsCreateModalOpen(false);
     } catch (error) {
-      // Error juga sama
+      // Handle Error
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
-          <span className="font-normal">Failed to delete lead.</span>
-        </span>
+          <span className="font-normal">Failed to create lead.</span>
+        </span>,
       );
     }
-  }
-};
+  };
+  const handleWonConfirm = async () => {
+    if (selectedLead) {
+      await updateLead(selectedLead.id, { status: LeadStatus.WON });
 
-const handleCreateSubmit = async (data: any) => {
-  try {
-    // 1. Panggil API Create
-    await createLead(data);
-
-    // 2. Tampilkan Notifikasi (Manual Style: Small & Bold)
-    // Gunakan 'toast.success' karena ini berhasil (Hijau)
-    toast.success(
-      <span className="text-sm text-gray-600">
-        <span className="font-bold text-gray-950">Notification : </span>
-        <span className="font-normal">Lead created successfully.</span>
-      </span>
-    );
-
-    // 3. Tutup Modal
-    setIsCreateModalOpen(false);
-
-  } catch (error) {
-    // Handle Error
-    toast.error(
-      <span className="text-sm text-gray-600">
-        <span className="font-bold text-gray-950">Notification : </span>
-        <span className="font-normal">Failed to create lead.</span>
-      </span>
-    );
-  }
-};
- const handleWonConfirm = async () => {
-  if (selectedLead) {
-    await updateLead(selectedLead.id, { status: LeadStatus.WON });
-    
-    // 👇 CONTOH LARGE (Success / Info)
-    toast.success("Congratulations!", {
-      description: `Lead "${selectedLead.title}" has been marked as WON.`
-    });
-    
-    setSelectedLead(null);
-  }
-};
-
-  const handleLostConfirm = async () => {
-  if (selectedLead) {
-    try {
-      // 1. Panggil API
-      await updateLead(selectedLead.id, { status: LeadStatus.LOST });
-
-      // 2. Tampilkan Notifikasi (Large)
-      // Kita pakai 'success' (Hijau) karena aksi "Update Data" berhasil dilakukan sistem.
-      toast.success("Lead Marked as Lost", {
-        description: `Lead "${selectedLead.title}" has been moved to Lost category.`
+      // 👇 CONTOH LARGE (Success / Info)
+      toast.success("Congratulations!", {
+        description: `Lead "${selectedLead.title}" has been marked as WON.`,
       });
 
-      // OPSI ALTERNATIF:
-      // Jika Anda ingin warnanya MERAH (biar kerasa "Lost"), ganti jadi:
-      // toast.error("Lead Lost", { description: ... });
-
-    } catch (error) {
-      // 3. Handle Error jika API gagal
-      toast.error("Failed to update status", {
-        description: "Please checks your internet connection."
-      });
-    } finally {
-      // 4. Bersihkan state & Tutup Modal
       setSelectedLead(null);
-      setIsLostDialogOpen(false); // Pastikan modal tertutup
     }
-  }
-};
-
-// Helper untuk mempercantik status
-const formatStatus = (status: string) => {
-  // OPSI 1: Mapping Manual (Paling Rapi & Terkontrol)
-  const statusMap: Record<string, string> = {
-    LEAD_IN: "Lead In",
-    CONTACTED: "Contacted",
-    QUALIFIED: "Qualified",
-    PROPOSAL: "Proposal",
-    NEGOTIATION: "Negotiation",
-    WON: "Won",
-    LOST: "Lost"
   };
 
-  // Jika ada di map, pakai itu. Jika tidak, pakai format otomatis.
-  if (statusMap[status]) return statusMap[status];
+  const handleLostConfirm = async () => {
+    if (selectedLead) {
+      try {
+        // 1. Panggil API
+        await updateLead(selectedLead.id, { status: LeadStatus.LOST });
 
-  // OPSI 2: Format Otomatis (Backup)
-  // Mengubah "SOME_STATUS_TEXT" menjadi "Some Status Text"
-  return status
-    .replace(/_/g, " ")       // Ganti underscore jadi spasi
-    .toLowerCase()            // Kecilkan semua huruf
-    .replace(/\b\w/g, (char) => char.toUpperCase()); // Huruf besar di awal kata
-};
+        // 2. Tampilkan Notifikasi (Large)
+        // Kita pakai 'success' (Hijau) karena aksi "Update Data" berhasil dilakukan sistem.
+        toast.success("Lead Marked as Lost", {
+          description: `Lead "${selectedLead.title}" has been moved to Lost category.`,
+        });
 
-const handleLeadMove = async (id: string, data: any) => {
+        // OPSI ALTERNATIF:
+        // Jika Anda ingin warnanya MERAH (biar kerasa "Lost"), ganti jadi:
+        // toast.error("Lead Lost", { description: ... });
+      } catch (error) {
+        // 3. Handle Error jika API gagal
+        toast.error("Failed to update status", {
+          description: "Please checks your internet connection.",
+        });
+      } finally {
+        // 4. Bersihkan state & Tutup Modal
+        setSelectedLead(null);
+        setIsLostDialogOpen(false); // Pastikan modal tertutup
+      }
+    }
+  };
+
+  // Helper untuk mempercantik status
+  const formatStatus = (status: string) => {
+    // OPSI 1: Mapping Manual (Paling Rapi & Terkontrol)
+    const statusMap: Record<string, string> = {
+      LEAD_IN: "Lead In",
+      CONTACTED: "Contacted",
+      QUALIFIED: "Qualified",
+      PROPOSAL: "Proposal",
+      NEGOTIATION: "Negotiation",
+      WON: "Won",
+      LOST: "Lost",
+    };
+
+    // Jika ada di map, pakai itu. Jika tidak, pakai format otomatis.
+    if (statusMap[status]) return statusMap[status];
+
+    // OPSI 2: Format Otomatis (Backup)
+    // Mengubah "SOME_STATUS_TEXT" menjadi "Some Status Text"
+    return status
+      .replace(/_/g, " ") // Ganti underscore jadi spasi
+      .toLowerCase() // Kecilkan semua huruf
+      .replace(/\b\w/g, (char) => char.toUpperCase()); // Huruf besar di awal kata
+  };
+
+  const handleLeadMove = async (id: string, data: any) => {
     try {
       // 1. Panggil API Inti
       await updateLead(id, data);
-      
+
       // 2. Toast Notifikasi
       if (data.status) {
-         // 👇 PAKAI FORMATTER DISINI
-         const prettyStatus = formatStatus(data.status); 
+        // 👇 PAKAI FORMATTER DISINI
+        const prettyStatus = formatStatus(data.status);
 
-         toast.success("Lead Moved", { 
-           // Hasilnya: "Lead status has been updated to Negotiation."
-           description: `Lead status has been updated to ${prettyStatus}.` 
-         });
+        toast.success("Lead Moved", {
+          // Hasilnya: "Lead status has been updated to Negotiation."
+          description: `Lead status has been updated to ${prettyStatus}.`,
+        });
       }
     } catch (error) {
       toast.error("Failed to move lead");
@@ -396,7 +409,6 @@ const handleLeadMove = async (id: string, data: any) => {
 
   return (
     <div className="h-[calc(100vh-65px)] flex flex-col bg-transparent overflow-hidden relative">
-
       <div className="p-6 pb-0 flex-shrink-0 z-20 bg-transparent">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -407,7 +419,7 @@ const handleLeadMove = async (id: string, data: any) => {
               {loading
                 ? "Loading..."
                 : `${displayedTotalLeads} leads • IDR ${displayedTotalValue.toLocaleString(
-                    "id-ID"
+                    "id-ID",
                   )}`}
               {/* Opsional: Tambahkan indikator visual */}
               {hasActiveFilters && (
@@ -422,6 +434,8 @@ const handleLeadMove = async (id: string, data: any) => {
               variant="brand"
               className="gap-2"
               onClick={() => setIsCreateModalOpen(true)}
+              disabled={!isAdmin} // 👈 Logika Disable: Jika bukan Admin, matikan tombol
+              title={!isAdmin ? "Only Admin can add leads" : ""} // (Opsional) Tooltip saat hover
             >
               <Plus className="w-4 h-4" /> Add Lead
             </Button>
@@ -553,7 +567,7 @@ const handleLeadMove = async (id: string, data: any) => {
                         { value: "3RD_MONTH", label: "2 Months Ago" },
                       ].map((option) => {
                         const isSelected = selectedTimeFilters.includes(
-                          option.value
+                          option.value,
                         );
                         return (
                           <div

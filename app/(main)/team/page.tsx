@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search } from "lucide-react";
@@ -18,13 +18,29 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 export default function TeamPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<UserStatus | "all">(
-    UserStatus.ACTIVE
+    UserStatus.ACTIVE,
   );
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   // Helper boolean untuk cek status aktif
   const isActive = isFocused || searchQuery.length > 0;
+
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    // Ambil data user dari sessionStorage
+    const userStr = sessionStorage.getItem("user");
+    if (userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        // Cek apakah role-nya ADMIN
+        setIsAdmin(user.role === "ADMIN");
+      } catch (e) {
+        console.error("Error reading user role", e);
+      }
+    }
+  }, []);
 
   // Fetch Data
   const {
@@ -125,6 +141,8 @@ export default function TeamPage() {
             variant="brand"
             className="gap-2"
             onClick={() => setIsAddModalOpen(true)}
+            disabled={!isAdmin} // 👈 Logika Disable: Jika bukan Admin, matikan tombol
+            title={!isAdmin ? "Only Admin can add Team" : ""} // (Opsional) Tooltip saat hover
           >
             <Plus className="w-4 h-4" />
             Add Team
