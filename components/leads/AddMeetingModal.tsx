@@ -218,10 +218,39 @@ export default function AddMeetingModal({
         body: JSON.stringify(body),
       });
 
+      if (res.status === 403) {
+        toast.error(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">
+              Permission denied. Only the creator or Admin can edit this.
+            </span>
+          </span>
+        );
+        setLoading(false); // Matikan loading manual karena kita return
+        return; // 🛑 BERHENTI DISINI
+      }
+
+      // 2. Cek Token Basi (401 Unauthorized)
+      if (res.status === 401) {
+        toast.error(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">
+              Session expired. Please login again.
+            </span>
+          </span>
+        );
+        setLoading(false);
+        return; // 🛑 BERHENTI DISINI
+      }
+
+      // 3. Cek Error Lainnya (Baru pakai throw untuk error tak terduga)
       if (!res.ok) {
-        const errData = await res.json();
+        const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || "Failed to save Meeting");
       }
+
       toast.success(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
@@ -235,12 +264,18 @@ export default function AddMeetingModal({
       onMeetingAdded();
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "There is an error");
+     const msg = err instanceof Error ? err.message : "There is an error";
+      
+      setError(msg); // Tampilkan di UI Modal (teks merah)
+      
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
-          <span className="font-normal">There is an error</span>
-        </span>,
+          <span className="font-normal">
+             {/* Tampilkan pesan spesifik disini */}
+             {msg}
+          </span>
+        </span>
       );
     } finally {
       setLoading(false);

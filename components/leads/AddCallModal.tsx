@@ -183,8 +183,20 @@ export default function AddCallModal({
       });
 
       if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.error || "Failed to save Call");
+        const errData = await res.json().catch(() => ({}));
+
+        // Cek Izin (403)
+        if (res.status === 403) {
+          throw new Error("Permission denied. Only creator or Admin can edit this.");
+        }
+        
+        // Cek Login (401)
+        if (res.status === 401) {
+           throw new Error("Session expired. Please login again.");
+        }
+
+        // Error bawaan backend atau default
+        throw new Error(errData.error || errData.message || "Failed to save Call");
       }
 
       toast.success(
@@ -200,11 +212,17 @@ export default function AddCallModal({
       onCallAdded(); // Panggil mutate (refresh list)
       onOpenChange(false); // Tutup modal
     } catch (err) {
-      setError(err instanceof Error ? err.message : "There is an error");
+      const errorMessage = err instanceof Error ? err.message : "There is an error";
+      
+      setError(errorMessage); // Tampilkan di UI modal (text merah di atas tombol biasanya)
+      
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
-          <span className="font-normal">There is an error</span>
+          <span className="font-normal">
+            {/* Tampilkan pesan spesifik: "Permission denied..." */}
+            {errorMessage} 
+          </span>
         </span>,
       );
     } finally {

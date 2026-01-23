@@ -187,10 +187,39 @@ export default function AddEmailModal({
         body: formData,
       });
 
+      // 1. Cek Permission (403 Forbidden)
+      if (res.status === 403) {
+        toast.error(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">
+              Permission denied. Only the creator or Admin can edit this.
+            </span>
+          </span>
+        );
+        setLoading(false); // Matikan loading biar gak muter terus
+        return; // 🛑 BERHENTI DISINI
+      }
+
+      // 2. Cek Token Basi (401 Unauthorized)
+      if (res.status === 401) {
+        toast.error(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">
+              Session expired. Please login again.
+            </span>
+          </span>
+        );
+        setLoading(false);
+        return; // 🛑 BERHENTI DISINI
+      }
+
+      // 3. Cek Error Lainnya (Baru pakai throw untuk error tak terduga)
       if (!res.ok) {
-        const errData = await res.json();
+        const errData = await res.json().catch(() => ({}));
         throw new Error(
-          errData.message || errData.error || "Failed to process email",
+          errData.message || errData.error || "Failed to process email"
         );
       }
 
@@ -205,15 +234,15 @@ export default function AddEmailModal({
       );
       onEmailAdded();
       onOpenChange(false);
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Error processing request";
+   } catch (err: any) {
+      const msg = err instanceof Error ? err.message : "Error processing request";
       setError(msg);
+      
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">{msg}</span>
-        </span>,
+        </span>
       );
     } finally {
       setLoading(false);
