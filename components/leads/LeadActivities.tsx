@@ -263,7 +263,32 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      if (!res.ok) throw new Error("Failed to delete");
+      if (res.status === 403) {
+         // Langsung munculkan toast disini
+         toast.error(
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-950">Notification : </span>
+              <span className="font-normal">
+                Permission denied. Only the creator or Admin can delete this.
+              </span>
+            </span>
+         );
+         refreshAll();
+         return; 
+      }
+
+      // 2. Cek Token Basi (401)
+      if (res.status === 401) {
+         toast.error("Session expired. Please login again.");
+         refreshAll();
+         return; 
+      }
+
+      // 3. Error Lainnya (Baru pakai throw buat error tak terduga)
+      if (!res.ok) {
+         const errorData = await res.json().catch(() => ({}));
+         throw new Error(errorData.error || `Failed to delete ${type.toLowerCase()}`);
+      }
 
       toast.success(
         <span className="text-sm text-gray-600">
@@ -277,15 +302,17 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
 
       // Revalidasi data asli
       refreshAll();
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      const errorMessage = err.message || `Failed to delete ${type.toLowerCase()}.`;
+
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">
-            Failed to delete {type.toLowerCase()}.
+             {errorMessage}
           </span>
-        </span>,
+        </span>
       );
       // Rollback data jika gagal
       refreshAll();
@@ -336,7 +363,31 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         body: JSON.stringify(payload),
       });
 
-      if (!res.ok) throw new Error("Server rejected update");
+      if (res.status === 403) {
+        toast.error(
+            <span className="text-sm text-gray-600">
+              <span className="font-bold text-gray-950">Notification : </span>
+              <span className="font-normal">
+                Permission denied. Only the creator or Admin can edit this.
+              </span>
+            </span>
+        );
+        refreshAll(); // Balikin data lama
+        return; // 🛑 STOP DISINI (Jangan lanjut ke throw)
+      }
+
+      // 2. Cek Token (401) -> LANGSUNG TOAST & RETURN
+      if (res.status === 401) {
+        toast.error("Session expired. Please login again.");
+        refreshAll();
+        return; // 🛑 STOP DISINI
+      }
+
+      // 3. Error Lainnya (Baru pakai throw karena ini error tak terduga)
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.error || "Server rejected update");
+      }
 
       toast.success(
         <span className="text-sm text-gray-600">
@@ -345,12 +396,19 @@ export default function LeadActivities({ leadId }: LeadActivitiesProps) {
         </span>,
       );
       refreshAll();
-    } catch (err) {
-      console.error("Update failed:", err);
+    } catch (err: any) {
+     console.error("Update failed:", err);
+      
+      // Ambil pesan error spesifik yang kita lempar di atas
+      const errorMessage = err.message || "Failed to update call.";
+
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
-          <span className="font-normal">Failed to update call.</span>
+          <span className="font-normal">
+            {/* Tampilkan pesan spesifik di sini */}
+            {errorMessage}
+          </span>
         </span>,
       );
       refreshAll();
