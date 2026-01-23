@@ -192,7 +192,7 @@ export default function LeadCard({
         {/* Bagian Kanan: Avatar */}
         <div className="flex -space-x-2 overflow-hidden pl-2">
           {lead.assignedUsers && lead.assignedUsers.length > 0 ? (
-            lead.assignedUsers.slice(0, 3).map((user) => (
+            lead.assignedUsers.slice(0, 5).map((user) => (
               <Avatar key={user.id} className="w-6 h-6 border border-white">
                 <AvatarImage src={user.avatar || undefined} />
                 <AvatarFallback
@@ -203,15 +203,15 @@ export default function LeadCard({
               </Avatar>
             ))
           ) : (
-            <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white">
-              <span className="text-[10px] text-gray-400">?</span>
+            <div className="w-6 h-6 rounded-full flex items-center justify-center bg-[#5A4FB5]/10 border border-[#5A4FB5]/20 text-[#5A4FB5]">
+              <span className="text-[10px] font-bold">?</span>
             </div>
           )}
 
           {/* Counter + */}
-          {lead.assignedUsers && lead.assignedUsers.length > 3 && (
-            <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center border-2 border-white text-[9px] text-gray-600 font-medium">
-              +{lead.assignedUsers.length - 3}
+          {lead.assignedUsers && lead.assignedUsers.length > 5 && (
+            <div className="w-6 h-6 rounded-full flex items-center justify-center bg-[#5A4FB5]/10 border border-[#5A4FB5]/20 text-[#5A4FB5] text-[9px] font-bold">
+              +{lead.assignedUsers.length - 5}
             </div>
           )}
         </div>
