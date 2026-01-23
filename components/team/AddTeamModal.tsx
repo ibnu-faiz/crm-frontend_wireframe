@@ -68,6 +68,12 @@ export default function AddTeamModal({
     // Validasi password
     if (data.password !== data.confirmPassword) {
       setError("Passwords do not match");
+      toast.warning(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Passwords do not match</span>
+        </span>,
+      );
       setLoading(false);
       return;
     }
@@ -108,12 +114,12 @@ export default function AddTeamModal({
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">Team member added successfully.</span>
-        </span>
+        </span>,
       );
       onTeamAdded(); // Refresh list
       onOpenChange(false);
     } catch (err) {
-     const msg = err instanceof Error ? err.message : "An error occurred";
+      const msg = err instanceof Error ? err.message : "An error occurred";
       setError(msg);
 
       // 👇 FORMAT ERROR (Small Custom)
@@ -121,7 +127,7 @@ export default function AddTeamModal({
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">{msg}</span>
-        </span>
+        </span>,
       );
     } finally {
       setLoading(false);
@@ -149,6 +155,7 @@ export default function AddTeamModal({
           <div className="grid gap-1.5">
             <Label htmlFor="fullname">Full Name*</Label>
             <Input
+            autoComplete="off"
               id="fullname"
               name="fullname"
               placeholder="Input Name Here"
@@ -162,6 +169,7 @@ export default function AddTeamModal({
             <div className="grid gap-1.5">
               <Label htmlFor="email">E-mail*</Label>
               <Input
+              autoComplete="off"
                 id="email"
                 name="email"
                 type="email"
@@ -173,6 +181,7 @@ export default function AddTeamModal({
             <div className="grid gap-1.5">
               <Label htmlFor="phone">Phone*</Label>
               <Input
+              autoComplete="off"
                 id="phone"
                 name="phone"
                 type="tel"
@@ -188,6 +197,7 @@ export default function AddTeamModal({
             <div className="grid gap-1.5">
               <Label htmlFor="password">Password*</Label>
               <Input
+              autoComplete="off"
                 id="password"
                 name="password"
                 type="password"
@@ -199,6 +209,7 @@ export default function AddTeamModal({
             <div className="grid gap-1.5">
               <Label htmlFor="confirmPassword">Confirm Password*</Label>
               <Input
+              autoComplete="off"
                 id="confirmPassword"
                 name="confirmPassword"
                 type="password"
@@ -232,6 +243,7 @@ export default function AddTeamModal({
             <div className="grid gap-1.5">
               <Label htmlFor="department">Department</Label>
               <Input
+              autoComplete="off"
                 id="department"
                 name="department"
                 placeholder="e.g., Sales"
@@ -269,6 +281,7 @@ export default function AddTeamModal({
             <div className="grid gap-2">
               <Label htmlFor="joinedDate">Joined At*</Label>
               <Input
+              autoComplete="off"
                 id="joinedDate"
                 name="joinedDate"
                 type="date"
@@ -282,6 +295,7 @@ export default function AddTeamModal({
             <div className="grid gap-2">
               <Label htmlFor="location">Location</Label>
               <Input
+              autoComplete="off"
                 id="location"
                 name="location"
                 placeholder="Input Location"
@@ -310,6 +324,7 @@ export default function AddTeamModal({
             <Label htmlFor="skills">Skills</Label>
             <div className="space-y-2">
               <Input
+              autoComplete="off"
                 id="skills"
                 placeholder="Input Your Skills Here"
                 value={skillInput}
@@ -350,6 +365,7 @@ export default function AddTeamModal({
           <div className="grid gap-1.5">
             <Label htmlFor="reportsTo">Reports to (User ID)</Label>
             <Input
+            autoComplete="off"
               id="reportsTo"
               name="reportsTo"
               placeholder="Input User ID of manager"
