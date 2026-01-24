@@ -101,23 +101,31 @@ export async function updateLead(id: string, data: Partial<Lead>): Promise<Lead>
   return response.json();
 }
 
-export async function deleteLead(id: string): Promise<void> {
-  // 👇 UBAH DISINI
-  const token = typeof window !== 'undefined' ? sessionStorage.getItem('token') : null;
+export const deleteLead = async (id: string) => {
+  const token = sessionStorage.getItem("token");
 
-  const response = await fetch(`${API_URL}/leads/${id}`, {
-    method: 'DELETE',
+  const res = await fetch(`${API_URL}/leads/${id}`, {
+    method: "DELETE",
     headers: {
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json",
     },
   });
 
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || 'Failed to delete lead');
+  // 🔥 LOGIC BARU: Cek error lebih detail
+  if (!res.ok) {
+    // 1. Coba ambil pesan JSON dari Backend (misal: { error: "Permission denied..." })
+    const errorData = await res.json().catch(() => null);
+    
+    // 2. Jika ada pesan dari backend, pakai itu. Jika tidak, pakai pesan default.
+    const errorMessage = errorData?.error || "Something went wrong";
+    
+    // 3. Lempar error berisi pesan asli tersebut
+    throw new Error(errorMessage);
   }
-}
+
+  return res.json();
+};
 
 export async function getLeadsByStatus(isArchived: boolean = false) {
   // 👇 UBAH DISINI
