@@ -50,10 +50,6 @@ export default function StatsCard({
           <div
             className={cn(
               'flex items-center gap-1 text-sm font-bold',
-              // Logika Warna:
-              // Kalau Zero/Invalid -> Abu-abu
-              // Kalau Positif -> Hijau
-              // Kalau Negatif -> Merah
               isZero 
                 ? 'text-gray-500' 
                 : isPositive 
