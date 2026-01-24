@@ -6,6 +6,7 @@ import LeadListItem from "./LeadListItem";
 import { Plus, ChevronLeft, ChevronRight } from "lucide-react";
 import { Lead, LeadStatus } from "@/lib/types";
 import { UpdateLeadData } from "@/lib/api/leads";
+import { Button } from "@/components/ui/button";
 
 interface LeadsKanbanProps {
   grouped: Record<string, Lead[]>;
@@ -194,14 +195,16 @@ export default function LeadsKanban({
                 {isCompletedStage ? (
                   !hasActiveFilters ? (
                     <div className="flex items-center gap-1">
-                      <button
+                      <Button
                         type="button"
-                        className="flex items-center justify-center h-5 w-5 rounded-full border  bg-white text-gray-600 transition-all hover:bg-gray-50 hover:border-gray-200 hover:text-gray-900"
+                        variant="brandInverse" // Menggunakan varian brand (Ungu Solid)
+                        size="icon" // Penting: Supaya button jadi kotak/bulat presisi untuk icon
+                        className="h-5 w-5 rounded-full p-0" // Override ukuran agar tetap kecil (20px) & bulat
                         onClick={() => changeMonth(-1)}
                       >
                         <ChevronLeft className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="text-[10px] font-bold text-gray-700 w-15 text-center select-none">
+                      </Button>
+                      <span className="text-[10px] font-bold text-[#5A4FB5] w-15 text-center select-none">
                         {isCurrentMonth
                           ? "This Month"
                           : historyDate.toLocaleDateString("en-US", {
@@ -209,14 +212,15 @@ export default function LeadsKanban({
                               year: "numeric",
                             })}
                       </span>
-                      <button
+                      <Button
                         type="button"
-                        className="flex items-center justify-center h-5 w-5 rounded-full border  bg-white text-gray-600 transition-all hover:bg-gray-50 hover:border-gray-200 hover:text-gray-900 disabled:cursor-not-allowed"
+                        variant="brandInverse" // Menggunakan varian brand (Ungu Solid)
+                        className="h-5 w-5 rounded-full p-0"
                         onClick={() => changeMonth(1)}
                         disabled={historyDate > new Date()}
                       >
                         <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     <div className="px-3 py-1 bg-[#5A4FB5]/10 text-[#5A4FB5] text-[10px] font-bold uppercase tracking-wider rounded-full border border-[#5A4FB5]/20">
@@ -359,14 +363,16 @@ export default function LeadsKanban({
                   !hasActiveFilters ? (
                     /* A. GLOBAL FILTER OFF */
                     <div className="flex items-center gap-1">
-                      <button
+                      <Button
                         type="button"
-                        className="flex items-center justify-center h-5 w-5 rounded-full border  bg-white text-gray-600 transition-all hover:bg-gray-50 hover:border-gray-200 hover:text-gray-900"
+                        variant="brandInverse" // Menggunakan varian brand (Ungu Solid)
+                        size="icon" // Penting: Supaya button jadi kotak/bulat presisi untuk icon
+                        className="h-5 w-5 rounded-full p-0" // Override ukuran agar tetap kecil (20px) & bulat
                         onClick={() => changeMonth(-1)}
                       >
                         <ChevronLeft className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="text-[10px] font-bold text-gray-700 w-15 text-center select-none">
+                      </Button>
+                      <span className="text-[10px] font-bold text-[#5A4FB5] w-15 text-center select-none">
                         {isCurrentMonth
                           ? "This Month"
                           : historyDate.toLocaleDateString("en-US", {
@@ -374,14 +380,15 @@ export default function LeadsKanban({
                               year: "numeric",
                             })}
                       </span>
-                      <button
+                      <Button
                         type="button"
-                        className="flex items-center justify-center h-5 w-5 rounded-full border  bg-white text-gray-600 transition-all hover:bg-gray-50 hover:border-gray-200 hover:text-gray-900 disabled:cursor-not-allowed"
+                        variant="brandInverse" // Menggunakan varian brand (Ungu Solid)
+                        className="h-5 w-5 rounded-full p-0"
                         onClick={() => changeMonth(1)}
                         disabled={historyDate > new Date()}
                       >
                         <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
                   ) : (
                     /* B. GLOBAL FILTER ON */
