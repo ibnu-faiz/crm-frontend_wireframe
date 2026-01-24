@@ -2,12 +2,13 @@
 import { useState, use } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ChevronLeft, Check, ChevronDown } from "lucide-react";
 import {
-  ChevronLeft,
-  Check,
-  ChevronDown,
-} from "lucide-react";
-import { GlobeAltIcon, UserIcon, UsersIcon, TrashIcon } from "@heroicons/react/24/solid";
+  GlobeAltIcon,
+  UserIcon,
+  UsersIcon,
+  TrashIcon,
+} from "@heroicons/react/24/solid";
 import LeadSummary from "@/components/leads/LeadSummary";
 import LeadActivities from "@/components/leads/LeadActivities";
 import DeleteLeadDialog from "@/components/leads/DeleteLeadDialog";
@@ -66,6 +67,25 @@ export default function LeadDetailPage({
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isEditSummaryOpen, setIsEditSummaryOpen] = useState(false);
 
+  const labelColors: Record<string, string> = {
+    cold: "text-blue-600 bg-blue-50",
+    hot: "text-red-600 bg-red-50",
+    pitching: "text-[#5A4FB5] bg-[#5A4FB5]/10",
+    deal: "text-green-600 bg-green-50",
+  };
+
+  const getStatusColor = (status: string) => {
+    const s = status.toUpperCase();
+
+    if (s === "WON") {
+      return "text-green-600 bg-green-50 hover:bg-green-100 hover:text-green-700";
+    }
+    if (s === "LOST") {
+      return " text-red-600 bg-red-50 hover:bg-red-100 hover:text-red-700";
+    }
+    return " text-[#5A4FB5] bg-[#5A4FB5]/10 hover:bg-[#5A4FB5]/20 hover:text-[#483F90] ";
+  };
+
   // 2. FIX: Define fetchLead to call SWR's mutate function
   const fetchLead = async () => {
     await mutate();
@@ -76,46 +96,48 @@ export default function LeadDetailPage({
   };
 
   const handleDelete = async () => {
-  try {
-    await deleteLead(leadId);
-    toast.success(
-      <span className="text-sm text-gray-600">
-        <span className="font-bold text-gray-950">Notification : </span>
-        <span className="font-normal">Lead deleted successfully.</span>
-      </span>
-    );
-    
-    router.push("/leads");
-  } catch (error: any) {
-    toast.error(
-      <span className="text-sm text-gray-600">
-        <span className="font-bold text-gray-950">Notification : </span>
-        <span className="font-normal">Failed to delete lead.</span>
-      </span>
-    );
-  }
-};
+    try {
+      await deleteLead(leadId);
+      toast.success(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Lead deleted successfully.</span>
+        </span>,
+      );
+
+      router.push("/leads");
+    } catch (error: any) {
+      toast.error(
+        <span className="text-sm text-gray-600">
+          <span className="font-bold text-gray-950">Notification : </span>
+          <span className="font-normal">Failed to delete lead.</span>
+        </span>,
+      );
+    }
+  };
 
   const handleStatusChange = async (newStatus: LeadStatus) => {
     if (!lead) return;
     try {
       await updateLead(lead.id, { status: newStatus });
-      
+
       // 👇 UPDATE INI (Pakai Format Large & Helper formatStatus)
       const prettyStatus = formatStatus(newStatus); // Pakai helper yang sudah ada di file ini
-      
+
       toast.success("Status Updated", {
-        description: `Lead status has been changed to ${prettyStatus}.`
+        description: `Lead status has been changed to ${prettyStatus}.`,
       });
 
-      mutate(); 
+      mutate();
     } catch (error) {
       // Error pakai Small (Bold Title) biar simple
       toast.error(
         <span className="text-sm">
           <span className="font-bold text-gray-950">Error : </span>
-          <span className="font-normal text-gray-600">Failed to update status.</span>
-        </span>
+          <span className="font-normal text-gray-600">
+            Failed to update status.
+          </span>
+        </span>,
       );
     }
   };
@@ -128,7 +150,9 @@ export default function LeadDetailPage({
     return (
       <div className="flex flex-col items-center justify-center h-screen">
         <p className="text-gray-500 mb-4">Lead not found</p>
-        <Button variant="brand" onClick={handleBack}>Back to Leads</Button>
+        <Button variant="brand" onClick={handleBack}>
+          Back to Leads
+        </Button>
       </div>
     );
   }
@@ -164,7 +188,9 @@ export default function LeadDetailPage({
                   {lead.title || "No Title"}
                 </h1>
                 {lead.company && (
-                  <p className="text-sm text-gray-900 font-medium ">{lead.company}</p>
+                  <p className="text-sm text-gray-900 font-medium ">
+                    {lead.company}
+                  </p>
                 )}
               </div>
             </div>
@@ -175,10 +201,12 @@ export default function LeadDetailPage({
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     {/* UBAH STYLE DI SINI: Menggunakan variant="outline" agar sama dengan tombol Delete */}
-                    <Button variant="brandInverse" className="gap-2 capitalize">
-                      <Check className="w-4 h-4" />
+                    <Button
+                      variant="outline"
+                      className={`capitalize font-semibold border shadow-sm py-2 px-3 ${getStatusColor(lead.status)}`}
+                    >
                       <span>{formatStatus(lead.status)}</span>
-                      <ChevronDown className="w-4 h-4 ml-1 opacity-50" />
+                      <ChevronDown className="w-4 h-4 ml-2 opacity-70" />
                     </Button>
                   </DropdownMenuTrigger>
 
@@ -204,8 +232,10 @@ export default function LeadDetailPage({
               {lead.label && (
                 <div>
                   <Button
-                    variant="brandInverse"
-                    className="capitalize py-2 px-3 text-sm"
+                    variant="outline"
+                    className={`capitalize py-2 px-3 text-sm border shadow-sm font-semibold pointer-events-none ${
+                      labelColors[lead.label.toLowerCase()] || "text-gray-700"
+                    }`}
                   >
                     {lead.label}
                   </Button>
@@ -214,11 +244,12 @@ export default function LeadDetailPage({
 
               {/* Tombol Delete */}
               <Button
-                variant="brandInverse"
+                variant="outline"
                 size="icon"
                 onClick={() => setIsDeleteDialogOpen(true)}
+                className="text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100"
               >
-                <TrashIcon className="w-4 h-4" />{" "}
+                <TrashIcon className="w-5 h-5" />
                 {/* Adjusted icon size to standard */}
               </Button>
             </div>

@@ -223,29 +223,36 @@ export default function LeadsPage() {
     }
   };
 
-  // --- Backend Actions ---
-  // Di dalam LeadsPage.tsx
-
   const handleDeleteConfirm = async () => {
     if (selectedLead) {
       try {
         await deleteLead(selectedLead.id);
 
-        // 👇 GANTI INI: Kita bungkus pakai <span> biar bisa atur Bold/Normal
+        // ✅ SUKSES
         toast.success(
           <span className="text-sm text-gray-600">
             <span className="font-bold text-gray-950">Notification : </span>
             <span className="font-normal">Lead deleted successfully.</span>
           </span>,
         );
-
         setSelectedLead(null);
-      } catch (error) {
-        // Error juga sama
+      } catch (error: any) {
+        const rawMsg = error.message || "";
+        const isPermissionError =
+          rawMsg.includes("403") || rawMsg.includes("Request failed");
+
+        const title = isPermissionError
+          ? "Access Denied : "
+          : "Notification : ";
+
+        const message = isPermissionError
+          ? "You don't have permission to delete this lead. Only the Creator or Admin can delete it."
+          : rawMsg;
+
         toast.error(
           <span className="text-sm text-gray-600">
-            <span className="font-bold text-gray-950">Notification : </span>
-            <span className="font-normal">Failed to delete lead.</span>
+            <span className="font-bold text-gray-950">{title}</span>
+            <span className="font-normal">{message}</span>
           </span>,
         );
       }
