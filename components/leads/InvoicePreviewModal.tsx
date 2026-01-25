@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Download, Printer, Loader2, Eye, Edit } from "lucide-react";
+import { Download, Loader2, Eye, Edit } from "lucide-react";
 import useSWR from "swr";
 import { fetcher } from "@/lib/fetcher";
 import { LeadActivity, InvoiceItem } from "@/lib/types";
@@ -67,9 +67,14 @@ export default function InvoicePreviewModal({
   const billedBy = meta.billedBy || "cmlabs";
   const billedTo = meta.billedTo || "(Client Name)";
 
-  const subtotal = meta.subtotal || 0;
-  const tax = meta.tax || 0;
-  const totalAmount = meta.totalAmount || 0;
+  // Pastikan angka, fallback ke 0 biar aman dari error NaN
+  const subtotal = Number(meta.subtotal) || 0;
+  const tax = Number(meta.tax) || 0;
+  const totalAmount = Number(meta.totalAmount) || 0;
+
+  // 🔥 PERBAIKAN: Hitung Persentase Pajak Disini
+  // Rumus: (Pajak / Subtotal) * 100. Jika subtotal 0, set 0.
+  const taxPercentage = subtotal > 0 ? (tax / subtotal) * 100 : 0;
 
   // --- FUNGSI DOWNLOAD ---
   const handleDownloadPdf = async () => {
@@ -90,39 +95,47 @@ export default function InvoicePreviewModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[95vh] flex flex-col overflow-hidden bg-[#F8F7FC] p-0">
-  
-  {/* Header: Background Putih bersih + Shadow halus */}
-  <DialogHeader className="flex flex-row items-center justify-between px-6 py-4 bg-white border-b border-gray-100 shadow-sm z-10">
-    <DialogTitle className="flex items-center gap-2 text-slate-800">
-      <div className="p-1.5 bg-brand/10 rounded-md">
-        <Eye className="w-5 h-5 text-brand" />
-      </div>
-      <span className="text-lg font-semibold">Preview</span>
-    </DialogTitle>
+        {/* Header: Background Putih bersih + Shadow halus */}
+        <DialogHeader className="flex flex-row items-center justify-between px-6 py-4 bg-white border-b border-gray-100 shadow-sm z-10">
+          <DialogTitle className="flex items-center gap-2 text-slate-800">
+            <div className="p-1.5 bg-brand/10 rounded-md">
+              <Eye className="w-5 h-5 text-brand" />
+            </div>
+            <span className="text-lg font-semibold">Preview</span>
+          </DialogTitle>
 
-    <div className="flex items-center gap-3">
-      {/* Tombol EDIT: Brand Inverse (Ungu muda text ungu tua) */}
-      <Button 
-        variant="brandInverse" 
-        size="sm" 
-        className="gap-2 h-9 px-5 font-medium border border-brand/20 transition-all hover:border-brand" 
-        onClick={() => { if (invoiceId) { onOpenChange(false); onEditInvoice(invoiceId); } }}
-      >
-        <Edit className="w-4 h-4" /> Edit
-      </Button>
+          <div className="flex items-center gap-3">
+            {/* Tombol EDIT */}
+            <Button
+              variant="brandInverse"
+              size="sm"
+              className="gap-2 h-9 px-5 font-medium border border-brand/20 transition-all hover:border-brand"
+              onClick={() => {
+                if (invoiceId) {
+                  onOpenChange(false);
+                  onEditInvoice(invoiceId);
+                }
+              }}
+            >
+              <Edit className="w-4 h-4" /> Edit
+            </Button>
 
-      {/* Tombol DOWNLOAD: Brand Solid */}
-      <Button 
-        variant="brand" 
-        size="icon" 
-        className="h-9 w-9" 
-        onClick={handleDownloadPdf} 
-        disabled={isDownloading || isLoading}
-      >
-         {isDownloading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-      </Button>
-    </div>
-  </DialogHeader>
+            {/* Tombol DOWNLOAD */}
+            <Button
+              variant="brand"
+              size="icon"
+              className="h-9 w-9"
+              onClick={handleDownloadPdf}
+              disabled={isDownloading || isLoading}
+            >
+              {isDownloading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Download className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
+        </DialogHeader>
 
         {/* Scrollable Container */}
         <div className="overflow-y-auto overflow-x-hidden max-h-[calc(95vh-80px)] px-2 pb-4">
@@ -145,8 +158,6 @@ export default function InvoicePreviewModal({
                     Invoice
                   </h1>
                   <p className="text-sm text-[#6b7280] font-medium tracking-wide break-all">
-                    {/* --- PERBAIKAN DISINI --- */}
-                    {/* Gunakan title (format baru) atau content (format lama) */}
                     {invoice.title || invoice.content || "(No Number)"}
                   </p>
                 </div>
@@ -261,7 +272,6 @@ export default function InvoicePreviewModal({
 
               {/* 5. Total Calculation */}
               <div className="space-y-4 pt-2">
-                {/* Totals */}
                 <div className="bg-[#f9fafb] p-4 rounded-lg border border-[#f3f4f6]">
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-4 text-sm">
@@ -272,9 +282,11 @@ export default function InvoicePreviewModal({
                         {formatCurrency(subtotal)}
                       </span>
                     </div>
+
+                    {/* 🔥 PERBAIKAN DISINI: Tax sudah dinamis */}
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <span className="font-semibold text-[#111827] text-left">
-                        Tax (10%)
+                        Tax ({taxPercentage.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%)
                       </span>
                       <span className="font-semibold text-[#111827] text-right">
                         {formatCurrency(tax)}
@@ -307,7 +319,6 @@ export default function InvoicePreviewModal({
                 )}
               </div>
 
-              {/* Spacer untuk mendorong footer ke bawah */}
               <div className="flex-1"></div>
 
               {/* 7. Footer */}
