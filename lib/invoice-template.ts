@@ -5,6 +5,19 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
   const items = meta.items || [];
   const invoiceNumber = invoice.title || invoice.content || '-';
   
+  // --- 🔥 PERBAIKAN 1: Pastikan data berupa Angka ---
+  const subtotal = Number(meta.subtotal) || 0;
+  const tax = Number(meta.tax) || 0;
+  const totalAmount = Number(meta.totalAmount) || 0;
+
+  // --- 🔥 PERBAIKAN 2: Hitung Persentase Pajak ---
+  // Rumus: (Nilai Pajak / Subtotal) * 100
+  // Jika subtotal 0, kita set 0 biar ga error division by zero
+  const taxPercentage = subtotal > 0 ? (tax / subtotal) * 100 : 0;
+  
+  // Buat Label Dinamis: "Tax (11%)", "Tax (10%)", dll
+  const taxLabel = `Tax (${taxPercentage.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%)`;
+
   // Helpers
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('id-ID', {
@@ -24,7 +37,7 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
     return text.replace(/\n/g, '<br/>');
   };
 
-  // --- HTML TEMPLATE (Disesuaikan agar MIRIP dengan Preview React) ---
+  // --- HTML TEMPLATE ---
   return `
     <!DOCTYPE html>
     <html>
@@ -81,13 +94,12 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
           justify-content: space-between;
           align-items: flex-start;
           gap: 16px;
-          margin-bottom: 16px; /* Jarak ke garis pemisah */
+          margin-bottom: 16px; 
         }
         .header h1 { margin: 0 0 4px; font-size: 24px; line-height: 1; }
         .header p { margin: 0; font-size: 14px; }
         .header h2 { margin: 0; font-size: 20px; }
 
-        /* HR Separator (UPDATED: border-gray-300 / #d1d5db) */
         .separator-hr { 
           border-top: 1px solid #d1d5db; 
           margin-bottom: 24px; 
@@ -142,7 +154,7 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
 
         /* 5. SEPARATOR LINE */
         .divider-line {
-          border-top: 1px solid #d1d5db; /* border-gray-300 */
+          border-top: 1px solid #d1d5db; 
           margin: 8px 0; 
         }
 
@@ -177,7 +189,7 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
         .footer {
           margin-top: auto;
           padding-top: 32px;
-          border-top: 1px solid #d1d5db; /* border-gray-300 */
+          border-top: 1px solid #d1d5db;
           text-align: center;
           color: #9ca3af;
           font-size: 12px;
@@ -190,7 +202,6 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
     <body>
       <div class="page">
         
-        <!-- 1. HEADER -->
         <div class="header">
           <div>
             <h1 class="font-bold text-[#000000]">Invoice</h1>
@@ -201,10 +212,8 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
           </div>
         </div>
 
-        <!-- GARIS PEMISAH HEADER (Updated) -->
         <div class="separator-hr"></div>
 
-        <!-- 2. ADDRESSES -->
         <div class="addresses">
           <div class="address-box">
             <h4 class="font-semibold text-[#111827]">Billed By:</h4>
@@ -222,7 +231,6 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
           </div>
         </div>
 
-        <!-- 3. DATES -->
         <div class="dates">
           <div class="date-item">
             <h4 class="font-semibold text-[#111827]">Date Invoice:</h4>
@@ -234,7 +242,6 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
           </div>
         </div>
 
-        <!-- 4. TABLE -->
         <div class="table-container">
           <table>
             <thead>
@@ -258,32 +265,28 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
           </table>
         </div>
 
-        <!-- LINE SEPARATOR (Garis Tegas) -->
         <div class="divider-line"></div>
 
-        <!-- 5. TOTALS & NOTES -->
         <div class="summary-container">
           
-          <!-- Totals Box -->
           <div class="totals-box">
             <div class="total-row">
               <span class="font-semibold text-[#111827]">Subtotal</span>
-              <span class="font-semibold text-[#111827]">${formatCurrency(meta.subtotal || 0)}</span>
+              <span class="font-semibold text-[#111827]">${formatCurrency(subtotal)}</span>
             </div>
             <div class="total-row">
-              <span class="font-semibold text-[#111827]">Tax (10%)</span>
-              <span class="font-semibold text-[#111827]">${formatCurrency(meta.tax || 0)}</span>
+              <span class="font-semibold text-[#111827]">${taxLabel}</span>
+              <span class="font-semibold text-[#111827]">${formatCurrency(tax)}</span>
             </div>
             
             <div class="total-line"></div>
             
             <div class="total-final">
               <span>Total Amount</span>
-              <span>${formatCurrency(meta.totalAmount || 0)}</span>
+              <span>${formatCurrency(totalAmount)}</span>
             </div>
           </div>
 
-          <!-- Notes Box -->
           ${meta.notes ? `
             <div class="notes-box">
               <h4>Notes</h4>
@@ -292,7 +295,6 @@ export const generateInvoiceHTML = (invoice: LeadActivity) => {
           ` : ''}
         </div>
 
-        <!-- 7. FOOTER -->
         <div class="footer">
           <p>THANK YOU FOR YOUR BUSINESS!</p>
           <div class="footer-links">
