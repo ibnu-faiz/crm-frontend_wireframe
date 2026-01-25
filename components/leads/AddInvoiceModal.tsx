@@ -26,10 +26,7 @@ import { LeadActivity } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const DEF_BY_COMPANY = "cmlabs";
-const DEF_BY_ADDRESS =
-  "Jl. Seruni No.9, Lowokwaru, Kec.\nLowokwaru, Kota Malang, Jawa Timur";
-const DEF_BY_EMAIL = "marketing@cmlabs.co";
+// ❌ KONSTANTA LAMA DIHAPUS (Sudah diganti logic Fetch Settings)
 
 interface InvoiceItem {
   name: string;
@@ -96,9 +93,16 @@ export default function AddInvoiceModal({
 }: AddInvoiceModalProps) {
   const isEditMode = invoiceId !== null && invoiceId !== undefined;
 
+  // 1. FETCH DATA LEAD
   const { data: fetchedLead } = useSWR(
     open && leadId && !lead ? `${API_URL}/leads/${leadId}` : null,
     fetcher,
+  );
+
+  // 2. 🔥 FETCH SETTINGS DARI BACKEND (Untuk Auto-fill Pajak & Alamat)
+  const { data: settings } = useSWR(
+    open ? `${API_URL}/settings/invoice` : null,
+    fetcher
   );
 
   const rawData = lead || fetchedLead;
@@ -110,9 +114,10 @@ export default function AddInvoiceModal({
   const [invoiceDate, setInvoiceDate] = useState("");
   const [dueDate, setDueDate] = useState("");
 
-  const [byCompany, setByCompany] = useState(DEF_BY_COMPANY);
-  const [byAddress, setByAddress] = useState(DEF_BY_ADDRESS);
-  const [byEmail, setByEmail] = useState(DEF_BY_EMAIL);
+  // Default kosong dulu, nanti diisi useEffect dari settings
+  const [byCompany, setByCompany] = useState("");
+  const [byAddress, setByAddress] = useState("");
+  const [byEmail, setByEmail] = useState("");
 
   const [toCompany, setToCompany] = useState("");
   const [toAddress, setToAddress] = useState("");
@@ -125,8 +130,12 @@ export default function AddInvoiceModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // 3. 🔥 STATE PAJAK DINAMIS (Default 10 sebagai fallback)
+  const [taxRate, setTaxRate] = useState(10);
+
+  // 4. 🔥 LOGIC HITUNG PAJAK (Pakai taxRate)
   const subtotal = items.reduce((sum, item) => sum + item.total, 0);
-  const tax = subtotal * 0.1;
+  const tax = subtotal * (taxRate / 100); 
   const totalAmount = subtotal + tax;
 
   const addItem = () =>
@@ -151,7 +160,7 @@ export default function AddInvoiceModal({
   // --- EFFECT 1: RESET & AUTO-FILL (CREATE MODE) ---
   useEffect(() => {
     if (open && !isEditMode) {
-      setInvoiceNo(""); // Reset jadi string kosong, JANGAN null/undefined
+      setInvoiceNo(""); 
       setStatus("draft");
       setInvoiceDate(new Date().toISOString().split("T")[0]);
       setDueDate("");
@@ -159,9 +168,19 @@ export default function AddInvoiceModal({
       setNotes("");
       setError("");
 
-      setByCompany(DEF_BY_COMPANY);
-      setByAddress(DEF_BY_ADDRESS);
-      setByEmail(DEF_BY_EMAIL);
+      // 🔥 AUTO-FILL DARI SETTINGS (Jika ada)
+      if (settings) {
+        setByCompany(settings.companyName || "");
+        setByAddress(settings.companyAddress || "");
+        setByEmail(settings.companyEmail || "");
+        setTaxRate(settings.defaultTax ?? 10);
+      } else {
+        // Fallback jika settings belum load / error
+        setByCompany("");
+        setByAddress("");
+        setByEmail("");
+        setTaxRate(10);
+      }
 
       if (activeLead) {
         const name = activeLead.company || activeLead.contacts || "";
@@ -176,7 +195,7 @@ export default function AddInvoiceModal({
         setToAddress("");
       }
     }
-  }, [open, isEditMode, activeLead]);
+  }, [open, isEditMode, activeLead, settings]); // Settings masuk dependency
 
   // --- EFFECT 2: FETCH DATA (EDIT MODE) ---
   useEffect(() => {
@@ -190,10 +209,7 @@ export default function AddInvoiceModal({
 
           const meta = data.meta || {};
 
-          // --- FIX UTAMA: Mencegah Undefined ---
-          // Ambil dari data.title (format baru), fallback ke content, fallback ke ""
           setInvoiceNo(data.title || data.content || "");
-
           setStatus(meta.status || "draft");
           setInvoiceDate(formatToDate(meta.invoiceDate || data.createdAt));
           setDueDate(formatToDate(meta.dueDate));
@@ -226,6 +242,13 @@ export default function AddInvoiceModal({
             meta.items || [{ name: "", qty: 0, unitPrice: 0, total: 0 }],
           );
           setNotes(meta.notes || "");
+          
+          // Saat Edit, kita bisa pakai settingan global saat ini untuk Tax Rate
+          // Atau logic tambahan jika ingin menyimpan rate lama (tapi DB belum support)
+          if(settings) {
+             setTaxRate(settings.defaultTax ?? 10);
+          }
+
         } catch (err) {
           toast.error(
             <span className="text-sm text-gray-600">
@@ -239,7 +262,7 @@ export default function AddInvoiceModal({
       };
       fetchInvoice();
     }
-  }, [open, isEditMode, invoiceId, leadId]);
+  }, [open, isEditMode, invoiceId, leadId, settings]);
 
   // --- SUBMIT HANDLER ---
   const handleSubmit = async (e: FormEvent) => {
@@ -250,43 +273,29 @@ export default function AddInvoiceModal({
     const combinedBilledBy = `${byCompany}\n${byAddress}\n${byEmail}`;
     const combinedBilledTo = `${toCompany}\n${toAddress}\n${toEmail}`;
 
-    // --- STRUKTUR DATA BARU (Sesuai Controller) ---
     const payload = {
       type: "INVOICE",
-
-      // Kirim Invoice No ke 'title'.
-      // Jika CREATE dan kosong, Backend akan auto-generate.
-      // Jika EDIT, kita kirim invoiceNo yang ada.
       title: invoiceNo || "",
-      content: invoiceNo || "", // Fallback untuk safety
-
+      content: invoiceNo || "", 
       description: `Invoice for ${toCompany}`,
-
-      // Semua detail masuk ke META
       meta: {
         status,
-
         invoiceDate: invoiceDate
           ? new Date(invoiceDate).toISOString()
           : new Date().toISOString(),
         dueDate: dueDate ? new Date(dueDate).toISOString() : null,
-
-        // Simpan field terpisah agar mudah diedit lagi
         byCompany,
         byAddress,
         byEmail,
         toCompany,
         toAddress,
         toEmail,
-
-        // Simpan gabungan string (legacy support / display)
         billedBy: combinedBilledBy,
         billedTo: combinedBilledTo,
-
         items,
         notes,
         subtotal,
-        tax,
+        tax, // Nilai tax hasil hitungan dinamis
         totalAmount,
       },
     };
@@ -325,10 +334,9 @@ export default function AddInvoiceModal({
       onOpenChange(false);
     } catch (err: any) {
       console.error(err);
-      const msg = err.message || "Failed to save invoice"; // Disarankan Inggris biar seragam
+      const msg = err.message || "Failed to save invoice"; 
       setError(msg);
 
-      // 👇 FORMAT ERROR (Small Custom)
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
@@ -354,8 +362,6 @@ export default function AddInvoiceModal({
               <Label htmlFor="invoiceNumber">Invoice Number</Label>
               <Input
                 id="invoiceNumber"
-                // --- FIX Controlled/Uncontrolled ---
-                // Pastikan selalu string, jangan undefined
                 value={invoiceNo || ""}
                 placeholder={isEditMode ? "" : "(Auto Generated by System)"}
                 readOnly
@@ -388,7 +394,7 @@ export default function AddInvoiceModal({
               <Label>Invoice Date</Label>
               <Input
                 type="date"
-                value={invoiceDate || ""} // Safety check
+                value={invoiceDate || ""} 
                 onChange={(e) => setInvoiceDate(e.target.value)}
                 disabled={loading}
                 className="w-fit"
@@ -399,7 +405,7 @@ export default function AddInvoiceModal({
               <Label>Due Date</Label>
               <Input
                 type="date"
-                value={dueDate || ""} // Safety check
+                value={dueDate || ""} 
                 onChange={(e) => setDueDate(e.target.value)}
                 disabled={loading}
                 className="w-fit"
@@ -407,8 +413,6 @@ export default function AddInvoiceModal({
             </div>
           </div>
 
-          {/* ... SISA FORM TAMPILAN SAMA ... */}
-          {/* Bagian Billed By & To aman karena state string diinisialisasi di atas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-3 bg-gray-50 p-4 rounded-lg border">
               <h3 className="font-semibold text-gray-700 border-b pb-2">
@@ -420,6 +424,7 @@ export default function AddInvoiceModal({
                   value={byCompany}
                   onChange={(e) => setByCompany(e.target.value)}
                   className="bg-white"
+                  placeholder="Loading company settings..."
                 />
               </div>
               <div className="grid gap-1.5">
@@ -515,7 +520,6 @@ export default function AddInvoiceModal({
                           onChange={(e) =>
                             updateItem(index, "qty", e.target.value)
                           }
-                          // Tambahkan class ajaib di sini
                           className="text-center border border-gray-300 focus-visible:ring-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         />
                       </td>
@@ -526,7 +530,6 @@ export default function AddInvoiceModal({
                           onChange={(e) =>
                             updateItem(index, "unitPrice", e.target.value)
                           }
-                          // Tambahkan class ajaib di sini juga
                           className="text-center border border-gray-300 focus-visible:ring-1 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         />
                       </td>
@@ -579,7 +582,8 @@ export default function AddInvoiceModal({
                 </span>
               </div>
               <div className="flex justify-between border-b py-2">
-                <span className="text-sm text-gray-600">Tax (10%)</span>
+                {/* 🔥 Label Dinamis Sesuai Rate */}
+                <span className="text-sm text-gray-600">Tax ({taxRate}%)</span>
                 <span className="font-medium">
                   IDR {tax.toLocaleString("id-ID")}
                 </span>
