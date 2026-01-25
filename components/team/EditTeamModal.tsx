@@ -86,7 +86,7 @@ export default function EditTeamModal({ open, onOpenChange, member, onTeamUpdate
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
-          <span className="font-normal">{msg}</span>
+          <span className="font-normal">Access Denied. You do not have permission to access this resource.</span>
         </span>
       );
     } finally {
