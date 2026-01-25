@@ -139,6 +139,7 @@ export default function TeamDetailPage({
 
   const handleDelete = async () => {
     try {
+
       const token = sessionStorage.getItem("token");
       const res = await fetch(`${API_URL}/team/${id}`, {
         method: "DELETE",

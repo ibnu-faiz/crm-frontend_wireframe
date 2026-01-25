@@ -75,10 +75,8 @@ export default function TeamPage() {
   if (error)
     return <div className="p-6 text-red-500">Failed to load team data</div>;
 
-  // 👇👇 LOADER DISINI (EARLY RETURN SKELETON) 👇👇
   if (isLoading) return <TeamPageSkeleton />;
 
-  // 👇👇 KONTEN UTAMA (Hanya dirender jika tidak loading) 👇👇
   return (
     <div className="p-6">
       {/* Header */}
