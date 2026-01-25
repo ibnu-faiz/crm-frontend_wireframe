@@ -242,11 +242,11 @@ export default function LeadsPage() {
           rawMsg.includes("403") || rawMsg.includes("Request failed");
 
         const title = isPermissionError
-          ? "Access Denied : "
+          ? "Notification : "
           : "Notification : ";
 
         const message = isPermissionError
-          ? "You don't have permission to delete this lead. Only the Creator or Admin can delete it."
+          ? "Access Denied. You don't have permission to delete this lead. Only the Creator or Admin can delete it."
           : rawMsg;
 
         toast.error(
