@@ -39,8 +39,26 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
-    const role = sessionStorage.getItem("role"); // Asumsi role disimpan di sini
-    setIsAdmin(role === "ADMIN");
+    
+    let role = sessionStorage.getItem("role");
+
+    if (!role) {
+      const userString = sessionStorage.getItem("user"); 
+      if (userString) {
+        try {
+          const userObj = JSON.parse(userString);
+          role = userObj.role; 
+        } catch (error) {
+          console.error("Gagal parsing user data:", error);
+        }
+      }
+    }
+
+    if (role && role.toUpperCase() === "ADMIN") {
+      setIsAdmin(true);
+    } else {
+      setIsAdmin(false);
+    }
   }, []);
 
   // 1. FETCH DATA
