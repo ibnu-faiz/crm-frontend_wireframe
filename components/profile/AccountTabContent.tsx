@@ -161,7 +161,7 @@ export default function AccountTabContent() {
                 setNewPassword("");
                 setConfirmPassword("");
               }}
-              variant="brand"
+              variant="brandInverse"
               size="sm"
             >
               Cancel

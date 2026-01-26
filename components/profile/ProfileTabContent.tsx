@@ -1,4 +1,3 @@
-// components/profile/ProfileTabContent.tsx
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
@@ -20,19 +19,18 @@ import {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-// Helper date
 const formatToDate = (isoString?: string | null) => {
   if (!isoString) return "";
   return new Date(isoString).toLocaleDateString("en-UK", {
     year: "numeric",
-    month: "long", // Ini kuncinya (long = Oktober, short = Oct, numeric = 10)
+    month: "long",
     day: "numeric",
   });
 };
 
 interface Props {
   user: TeamMember;
-  mutate: () => void; // Fungsi buat refresh data di parent
+  mutate: () => void;
 }
 
 export default function ProfileTabContent({ user, mutate }: Props) {
@@ -48,11 +46,21 @@ export default function ProfileTabContent({ user, mutate }: Props) {
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState("");
 
-  const inputStyle =
-    "text-gray-900 disabled:opacity-100 disabled:cursor-default disabled:bg-gray-50";
+  // --- STYLE CONFIGURATION ---
 
-  // Sinkronisasi data awal saat user berubah
-  useEffect(() => {
+  // 1. Style untuk field BISA DIEDIT (Nama, HP, dll)
+  // View: Putih, gak bisa diklik. Edit: Putih, bisa diketik.
+  const activeStyle = !isEditing 
+    ? "bg-white text-gray-900 border-gray-200 pointer-events-none" 
+    : "bg-white text-gray-900 border-gray-200";
+
+  // 2. Style untuk field SYSTEM (Email, Role, Date)
+  // View: Putih (Clean). Edit: Abu-abu (Disabled look).
+  const systemStyle = !isEditing
+    ? "bg-white text-gray-900 border-gray-200 pointer-events-none" // Pas Idle: Sama kaya field biasa
+    : "bg-gray-100 text-gray-500 border-gray-200 pointer-events-none"; // Pas Edit: Jadi Abu (Tanda dikunci)
+
+  const resetForm = () => {
     setName(user.name || "");
     setPhone(user.phone || "");
     setLocation(user.location || "");
@@ -70,7 +78,17 @@ export default function ProfileTabContent({ user, mutate }: Props) {
       skillsArray = user.skills;
     }
     setSkills(skillsArray);
+  };
+
+  useEffect(() => {
+    resetForm();
   }, [user]);
+
+  const handleCancel = () => {
+    resetForm();
+    setIsEditing(false);
+    setSkillInput("");
+  };
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
@@ -101,7 +119,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           <span className="font-normal">Profile updated successfully.</span>
         </span>
       );
-      mutate(); // Refresh data parent!
+      mutate();
       setIsEditing(false);
     } catch (err) {
       toast.error(
@@ -125,20 +143,17 @@ export default function ProfileTabContent({ user, mutate }: Props) {
   const removeSkill = (s: string) => setSkills(skills.filter((i) => i !== s));
 
   const formatLeadStatus = (status: string) => {
-    // Kamus terjemahan: Kiri (Database) -> Kanan (Tampilan Layar)
     const statusMap: Record<string, string> = {
-      LEAD_IN: "New Lead", // Lebih profesional daripada "Lead In"
+      LEAD_IN: "New Lead",
       CONTACT_MADE: "Contact Made",
-      NEED_IDENTIFIED: "Needs Identified", // Pakai "Needs" (jamak) lebih umum
+      NEED_IDENTIFIED: "Needs Identified",
       PROPOSAL_MADE: "Proposal Sent",
       NEGOTIATION: "Negotiation",
-      CONTRACT_SEND: "Contract Sent", // Perbaiki grammar (Send -> Sent)
+      CONTRACT_SEND: "Contract Sent",
       WON: "Closed Won",
       LOST: "Closed Lost",
     };
 
-    // Kembalikan hasil terjemahan.
-    // Jika tidak ada di kamus, ganti underscore jadi spasi dan rapikan hurufnya.
     return (
       statusMap[status] ||
       status
@@ -172,8 +187,8 @@ export default function ProfileTabContent({ user, mutate }: Props) {
             </Button>
           ) : (
             <Button
-              onClick={() => setIsEditing(false)}
-              variant="brand"
+              onClick={handleCancel}
+              variant="brandInverse"
               size="sm"
             >
               Cancel
@@ -196,22 +211,18 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  disabled={!isEditing}
-                  // Tambahkan className ini:
-                  className={inputStyle}
+                  readOnly={!isEditing}
+                  className={activeStyle}
                 />
               </div>
 
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Email</Label>
-
+                {/* System Field: Putih pas View, Abu pas Edit */}
                 <Input
                   value={user.email}
-                  disabled
-                  className={`
-                  ${inputStyle} 
-                  ${isEditing ? "!text-gray-400 !bg-gray-200" : ""}
-                 `}
+                  readOnly
+                  className={systemStyle}
                 />
               </div>
 
@@ -220,8 +231,8 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                 <Input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  disabled={!isEditing}
-                  className={inputStyle}
+                  readOnly={!isEditing}
+                  className={activeStyle}
                 />
               </div>
 
@@ -230,8 +241,8 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                 <Input
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  disabled={!isEditing}
-                  className={inputStyle}
+                  readOnly={!isEditing}
+                  className={activeStyle}
                 />
               </div>
 
@@ -240,9 +251,9 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                 <Textarea
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  disabled={!isEditing}
+                  readOnly={!isEditing}
                   rows={4}
-                  className={`resize-none ${inputStyle}`}
+                  className={`resize-none ${activeStyle}`}
                 />
               </div>
             </div>
@@ -255,65 +266,56 @@ export default function ProfileTabContent({ user, mutate }: Props) {
               <h4 className="font-semibold text-gray-900">Work Details</h4>
             </div>
             <div className="space-y-4">
-              {/* Department */}
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Department</Label>
                 <Input
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  disabled={!isEditing}
-                  className={inputStyle}
+                  readOnly={!isEditing}
+                  className={activeStyle}
                 />
               </div>
 
-              {/* Role (Permanen Disabled) */}
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Role</Label>
+                {/* System Field: Putih pas View, Abu pas Edit */}
                 <Input
                   value={user.role}
-                  disabled
-                  className={`
-                  ${inputStyle} 
-                  ${isEditing ? "!text-gray-400 !bg-gray-200" : ""}
-                  `}
+                  readOnly
+                  className={systemStyle}
                 />
               </div>
 
-              {/* Joined Date (Permanen Disabled) */}
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Joined Date</Label>
+                {/* System Field: Putih pas View, Abu pas Edit */}
                 <Input
                   type="text"
                   value={formatToDate(user.joinedAt || user.createdAt)}
-                  disabled
-                  className={`
-                  ${inputStyle} 
-                  ${isEditing ? "!text-gray-400 !bg-gray-200" : ""}
-                 `}
+                  readOnly
+                  className={systemStyle}
                 />
               </div>
 
-              {/* Skills (Div Kustom) */}
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Skills</Label>
                 <div
                   className={`
-                min-h-[42px] p-2 border rounded-md flex flex-wrap gap-2 transition-colors
-                ${
-                  !isEditing ? "bg-gray-50" : "bg-white"
-                } // Manual ganti background
-            `}
+                    min-h-[42px] p-2 border rounded-md flex flex-wrap gap-2 transition-colors
+                    bg-white border-gray-200
+                    ${!isEditing ? "pointer-events-none" : ""} 
+                  `}
                 >
                   {skills.map((s) => (
                     <Badge
                       key={s}
-                      variant="secondary"
-                      className="px-2 py-1 bg-gray-200 text-gray-900 hover:bg-gray-300"
+                      variant="brandBlack"
+                      className="font-medium"
                     >
                       {s}{" "}
                       {isEditing && (
                         <X
-                          className="w-3 h-3 ml-1 cursor-pointer"
+                          className="w-3 h-3 ml-1 cursor-pointer pointer-events-auto"
                           onClick={() => removeSkill(s)}
                         />
                       )}
@@ -341,12 +343,10 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                 )}
               </div>
 
-              {/* HANYA TAMPIL JIKA ROLE = SALES */}
               {user.role === "SALES" && (
                 <div className="grid gap-1.5">
                   <Label className="text-gray-900">Assigned Leads</Label>
-
-                  <div className="min-h-[42px] p-2 border rounded-md bg-gray-100 flex flex-wrap gap-2 items-center">
+                  <div className="min-h-[42px] p-2 border border-gray-200 rounded-md bg-white flex flex-wrap gap-2 items-center pointer-events-auto">
                     {user.assignedLeads && user.assignedLeads.length > 0 ? (
                       <TooltipProvider delayDuration={100}>
                         {user.assignedLeads.map((lead: any) => (
@@ -358,14 +358,11 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                                 </span>
                               </div>
                             </TooltipTrigger>
-
                             <TooltipContent className="bg-gray-900 text-white text-xs border-none p-3 shadow-xl">
                               <div className="text-center space-y-1">
                                 <p className="font-bold text-sm">
                                   {lead.company || "Unknown Company"}
                                 </p>
-
-                                {/* 2. PANGGIL FUNGSI FORMATTER DI SINI */}
                                 <div className="flex items-center justify-center gap-1.5 opacity-90">
                                   <span className="text-gray-300">Status:</span>
                                   <span
@@ -373,8 +370,8 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                                       lead.status === "WON"
                                         ? "text-green-400"
                                         : lead.status === "LOST"
-                                          ? "text-red-400"
-                                          : "text-blue-300"
+                                        ? "text-red-400"
+                                        : "text-blue-300"
                                     }`}
                                   >
                                     {formatLeadStatus(lead.status)}
@@ -398,6 +395,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
         </div>
 
         {isEditing && (
+          // Tombol Cancel sudah dihapus dari sini, sisa Save saja
           <div className="flex justify-end pt-6 mt-8 border-t border-gray-100">
             <Button variant="brand" type="submit" disabled={loading}>
               {loading ? (
