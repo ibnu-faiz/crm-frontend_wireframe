@@ -64,10 +64,6 @@ export default function AIChatWidget({ isOpen, onClose }: AIChatWidgetProps) {
     const leads = getArrayFromData(leadsData);
     const team = getArrayFromData(teamData);
 
-    // Debugging: Cek di Console Browser (F12) untuk memastikan data masuk
-    console.log("DEBUG AI - Leads Array:", leads);
-    console.log("DEBUG AI - Team Array:", team);
-
     if (leads.length === 0 && team.length === 0) {
       return "Data CRM saat ini masih kosong atau gagal dimuat. Beritahu user bahwa kamu belum bisa melihat data.";
     }
