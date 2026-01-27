@@ -227,8 +227,6 @@ export default function LeadsPage() {
     if (selectedLead) {
       try {
         await deleteLead(selectedLead.id);
-
-        // ✅ SUKSES
         toast.success(
           <span className="text-sm text-gray-600">
             <span className="font-bold text-gray-950">Notification : </span>

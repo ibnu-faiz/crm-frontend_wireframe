@@ -102,17 +102,35 @@ export default function LeadDetailPage({
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">Lead deleted successfully.</span>
-        </span>,
+        </span>
       );
 
       router.push("/leads");
     } catch (error: any) {
-      toast.error(
-        <span className="text-sm text-gray-600">
-          <span className="font-bold text-gray-950">Notification : </span>
-          <span className="font-normal">Failed to delete lead.</span>
-        </span>,
-      );
+      
+      const errMsg = error?.message || "";
+     
+      if (
+        errMsg.toLowerCase().includes("forbidden") || 
+        errMsg.toLowerCase().includes("permission")
+      ) {
+        toast.error(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">
+              Access Denied. You don't have permission to delete leads.
+            </span>
+          </span>
+        );
+      } else {
+        
+        toast.error(
+          <span className="text-sm text-gray-600">
+            <span className="font-bold text-gray-950">Notification : </span>
+            <span className="font-normal">Failed to delete lead.</span>
+          </span>
+        );
+      }
     }
   };
 
