@@ -14,10 +14,6 @@ export function useToast() {
     const newToast = { title, description, variant }
     setToasts((prev) => [...prev, newToast])
 
-    // Simple console log for now - you can replace with a proper toast UI
-    console.log(`[${variant.toUpperCase()}] ${title}: ${description}`)
-
-    // Auto remove after 3 seconds
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t !== newToast))
     }, 3000)
