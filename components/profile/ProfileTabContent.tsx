@@ -10,12 +10,6 @@ import { Edit2, Save, Loader2, Plus, X } from "lucide-react";
 import { UserIcon, BuildingOfficeIcon } from "@heroicons/react/24/outline";
 import { toast } from "sonner";
 import { TeamMember } from "@/lib/types";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -46,16 +40,10 @@ export default function ProfileTabContent({ user, mutate }: Props) {
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState("");
 
-  // --- STYLE CONFIGURATION ---
-
-  // 1. Style untuk field BISA DIEDIT (Nama, HP, dll)
-  // View: Putih, gak bisa diklik. Edit: Putih, bisa diketik.
-  const activeStyle = !isEditing 
-    ? "bg-white text-gray-900 border-gray-200 pointer-events-none" 
+  const activeStyle = !isEditing
+    ? "bg-white text-gray-900 border-gray-200 pointer-events-none"
     : "bg-white text-gray-900 border-gray-200";
 
-  // 2. Style untuk field SYSTEM (Email, Role, Date)
-  // View: Putih (Clean). Edit: Abu-abu (Disabled look).
   const systemStyle = !isEditing
     ? "bg-white text-gray-900 border-gray-200 pointer-events-none" // Pas Idle: Sama kaya field biasa
     : "bg-gray-100 text-gray-500 border-gray-200 pointer-events-none"; // Pas Edit: Jadi Abu (Tanda dikunci)
@@ -117,7 +105,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">Profile updated successfully.</span>
-        </span>
+        </span>,
       );
       mutate();
       setIsEditing(false);
@@ -126,7 +114,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">Failed to update profile.</span>
-        </span>
+        </span>,
       );
     } finally {
       setLoading(false);
@@ -186,11 +174,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
               <Edit2 className="w-3 h-3" /> Edit
             </Button>
           ) : (
-            <Button
-              onClick={handleCancel}
-              variant="brandInverse"
-              size="sm"
-            >
+            <Button onClick={handleCancel} variant="brandInverse" size="sm">
               Cancel
             </Button>
           )}
@@ -202,7 +186,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           {/* Basic Info */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-300">
-              <UserIcon className="w-4 h-4 text-[#5A4FB5] stroke-[2px]" />
+              <UserIcon className="w-5 h-5 text-gray-900" />
               <h4 className="font-semibold text-gray-900">Basic Details</h4>
             </div>
             <div className="space-y-4">
@@ -219,11 +203,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Email</Label>
                 {/* System Field: Putih pas View, Abu pas Edit */}
-                <Input
-                  value={user.email}
-                  readOnly
-                  className={systemStyle}
-                />
+                <Input value={user.email} readOnly className={systemStyle} />
               </div>
 
               <div className="grid gap-1.5">
@@ -262,7 +242,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
           {/* Work Info */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-300">
-              <BuildingOfficeIcon className="w-4 h-4 text-[#5A4FB5] stroke-[2px]" />
+              <BuildingOfficeIcon className="w-5 h-5 text-gray-900" />
               <h4 className="font-semibold text-gray-900">Work Details</h4>
             </div>
             <div className="space-y-4">
@@ -279,11 +259,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
               <div className="grid gap-1.5">
                 <Label className="text-gray-900">Role</Label>
                 {/* System Field: Putih pas View, Abu pas Edit */}
-                <Input
-                  value={user.role}
-                  readOnly
-                  className={systemStyle}
-                />
+                <Input value={user.role} readOnly className={systemStyle} />
               </div>
 
               <div className="grid gap-1.5">
@@ -307,11 +283,7 @@ export default function ProfileTabContent({ user, mutate }: Props) {
                   `}
                 >
                   {skills.map((s) => (
-                    <Badge
-                      key={s}
-                      variant="brandBlack"
-                      className="font-medium"
-                    >
+                    <Badge key={s} variant="brandBlack" className="font-medium">
                       {s}{" "}
                       {isEditing && (
                         <X
@@ -344,48 +316,76 @@ export default function ProfileTabContent({ user, mutate }: Props) {
               </div>
 
               {user.role === "SALES" && (
-                <div className="grid gap-1.5">
+                <div className="grid gap-2">
                   <Label className="text-gray-900">Assigned Leads</Label>
-                  <div className="min-h-[42px] p-2 border border-gray-200 rounded-md bg-white flex flex-wrap gap-2 items-center pointer-events-auto">
+                  <div className="flex flex-col gap-2 p-2 border border-gray-200 rounded-md bg-white w-full overflow-y-auto max-h-[180px]">
                     {user.assignedLeads && user.assignedLeads.length > 0 ? (
-                      <TooltipProvider delayDuration={100}>
-                        {user.assignedLeads.map((lead: any) => (
-                          <Tooltip key={lead.id}>
-                            <TooltipTrigger asChild>
-                              <div className="px-3 py-1 bg-white border border-gray-200 rounded-full text-xs text-gray-700 shadow-sm cursor-help select-none hover:border-gray-400 transition-colors h-auto">
-                                <span className="font-medium">
-                                  {lead.title}
-                                </span>
-                              </div>
-                            </TooltipTrigger>
-                            <TooltipContent className="bg-gray-900 text-white text-xs border-none p-3 shadow-xl">
-                              <div className="text-center space-y-1">
-                                <p className="font-bold text-sm">
-                                  {lead.company || "Unknown Company"}
-                                </p>
-                                <div className="flex items-center justify-center gap-1.5 opacity-90">
-                                  <span className="text-gray-300">Status:</span>
-                                  <span
-                                    className={`font-semibold ${
-                                      lead.status === "WON"
-                                        ? "text-green-400"
-                                        : lead.status === "LOST"
-                                        ? "text-red-400"
-                                        : "text-blue-300"
-                                    }`}
-                                  >
-                                    {formatLeadStatus(lead.status)}
-                                  </span>
-                                </div>
-                              </div>
-                            </TooltipContent>
-                          </Tooltip>
-                        ))}
-                      </TooltipProvider>
+                      user.assignedLeads.map((lead: any) => (
+                        // MINI CARD
+                        <div
+                          key={lead.id}
+                          className="group bg-white border border-gray-200 rounded-lg shadow-sm hover:border-gray-300 transition-all p-2.5 w-full shrink-0"
+                        >
+                          {/* BARIS 1: Judul Lead (Kiri) & Value (Kanan) */}
+                          <div className="flex items-center justify-between gap-3 mb-1.5">
+                            {/* KIRI: Judul */}
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className="text-sm font-medium text-gray-900 truncate"
+                                title={lead.title}
+                              >
+                                {lead.title}
+                              </p>
+                            </div>
+
+                            {/* KANAN: Value */}
+                            <div className="shrink-0">
+                              <span className="text-xs font-medium text-gray-600 whitespace-nowrap">
+                                {new Intl.NumberFormat("id-ID", {
+                                  style: "currency",
+                                  currency: "IDR",
+                                  maximumFractionDigits: 0,
+                                }).format(lead.value || 0)}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* BARIS 2: Company (Kiri) & Status (Kanan) */}
+                          <div className="flex items-center justify-between gap-3">
+                            {/* KIRI: Company Name */}
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className="text-xs text-gray-500 truncate"
+                                title={lead.company}
+                              >
+                                {lead.company || "No Company"}
+                              </p>
+                            </div>
+
+                            {/* KANAN: Badge Status */}
+                            <div className="shrink-0">
+                              <Badge
+                                variant="secondary"
+                                className={`text-[10px] px-1.5 h-5 font-normal border-0 whitespace-nowrap ${
+                                  lead.status === "WON"
+                                    ? "bg-green-100 text-green-700"
+                                    : lead.status === "LOST"
+                                      ? "bg-red-100 text-red-700"
+                                      : "bg-blue-50 text-blue-700"
+                                }`}
+                              >
+                                {formatLeadStatus(lead.status)}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      ))
                     ) : (
-                      <span className="text-sm text-gray-400 italic px-1">
-                        - Empty -
-                      </span>
+                      <div className="flex items-center justify-center h-10">
+                        <span className="text-sm text-gray-400 italic">
+                          - Empty -
+                        </span>
+                      </div>
                     )}
                   </div>
                 </div>

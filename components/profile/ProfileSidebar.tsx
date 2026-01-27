@@ -331,7 +331,7 @@ export default function ProfileSidebar({ user, mutate }: ProfileSidebarProps) {
           {/* PHONE */}
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-md bg-transparant shrink-0">
-              <Phone className="w-5 h-5 text-[#5A4FB5]" />
+              <Phone className="w-5 h-5 text-gray-900" />
             </div>
             <div className="flex flex-col overflow-hidden">
               <span className="text-sm font-medium text-gray-900 truncate">
@@ -343,7 +343,7 @@ export default function ProfileSidebar({ user, mutate }: ProfileSidebarProps) {
           {/* LOCATION */}
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-md bg-transparant shrink-0">
-              <MapPin className="w-5 h-5 text-[#5A4FB5]" />
+              <MapPin className="w-5 h-5 text-gray-900" />
             </div>
             <div className="flex flex-col overflow-hidden">
               <span className="text-sm font-medium text-gray-900 truncate">
@@ -355,7 +355,7 @@ export default function ProfileSidebar({ user, mutate }: ProfileSidebarProps) {
           {/* EMAIL */}
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-md bg-transparant shrink-0">
-              <Mail className="w-5 h-5 text-[#5A4FB5]" />
+              <Mail className="w-5 h-5 text-gray-900" />
             </div>
             <div className="flex flex-col overflow-hidden">
               <span

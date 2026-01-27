@@ -171,7 +171,7 @@ export default function AccountTabContent() {
       </div>
 
       <form onSubmit={handleSubmit}>
-        <div className="space-y-6 bg-gray-50 p-6 rounded-xl border border-gray-100">
+        <div className="space-y-6 bg-[#CAA9FF]/10 p-6 rounded-xl border">
           {renderPasswordInput(
             "Current Password",
             currentPassword,

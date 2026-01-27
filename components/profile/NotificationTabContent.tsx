@@ -30,8 +30,6 @@ export default function NotificationTabContent() {
   const fetcherWithToken = async (url: string) => {
     const token = sessionStorage.getItem("token"); // Ambil token
 
-    // console.log("🚀 [DEBUG] Fetching:", url);
-
     const res = await fetch(url, {
       headers: {
         "Content-Type": "application/json",
@@ -183,10 +181,10 @@ export default function NotificationTabContent() {
         {/* GROUP 1: LEADS & WORKFLOW */}
         <div>
           <h4 className="font-semibold mb-4 text-gray-900 flex items-center gap-2">
-            <BriefcaseIcon className="w-4 h-4 stroke-[2px] text-[#5A4FB5]" />{" "}
+            <BriefcaseIcon className="w-5 h-5 text-gray-900" />{" "}
             Leads & Workflow
           </h4>
-          <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
+          <div className="space-y-4 bg-[#CAA9FF]/10 border border-gray-200 rounded-lg p-4">
             {/* Sales Only */}
             {isSales && (
               <div className="flex items-center justify-between py-2">
@@ -255,10 +253,10 @@ export default function NotificationTabContent() {
         {/* GROUP 2: FINANCE */}
         <div>
           <h4 className="font-semibold mb-4 text-gray-900 flex items-center gap-2">
-            <DocumentCurrencyDollarIcon className="w-4 h-4 stroke-[2px] text-[#5A4FB5]" />{" "}
+            <DocumentCurrencyDollarIcon className="w-5 h-5 text-gray-900" />{" "}
             Finance
           </h4>
-          <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
+          <div className="space-y-4 bg-[#CAA9FF]/10 border border-gray-200 rounded-lg p-4">
             <div className="flex items-center justify-between py-2">
               <div>
                 <p className="font-medium text-sm text-gray-900">Invoices</p>
@@ -279,10 +277,10 @@ export default function NotificationTabContent() {
         {isSales && (
           <div>
             <h4 className="font-semibold mb-4 text-gray-900 flex items-center gap-2">
-              <DocumentDuplicateIcon className="w-4 h-4 stroke-[2px] text-[#5A4FB5]" />{" "}
+              <DocumentDuplicateIcon className="w-5 h-5 text-gray-900" />{" "}
               Productivity
             </h4>
-            <div className="space-y-4 bg-white border border-gray-100 rounded-lg p-4">
+            <div className="space-y-4 bg-[#CAA9FF]/10 border border-gray-200 rounded-lg p-4">
               <div className="flex items-center justify-between py-2">
                 <div>
                   <p className="font-medium text-sm text-gray-900">
