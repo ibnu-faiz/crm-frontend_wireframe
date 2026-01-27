@@ -21,8 +21,7 @@ export default function LoginPage() {
       setError("");
       try {
         const response = await authAPI.googleLogin(tokenResponse.access_token);
-        console.log("Google Login Success Data:", response);
-
+        
         if (response.token) {
           sessionStorage.setItem("token", response.token);
         }
@@ -124,6 +123,7 @@ export default function LoginPage() {
               className="w-full px-6 py-3 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-[#CAA9FF] transition-all"
               required
               disabled={loading}
+              autoComplete="off"
             />
 
             <div className="relative">

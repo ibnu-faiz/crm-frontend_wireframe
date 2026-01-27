@@ -170,6 +170,7 @@ export default function RegisterPage() {
               onChange={handleInputChange}
               className="w-full px-6 py-3 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-[#CAA9FF]"
               required
+              autoComplete="off"
             />
 
             <input
@@ -194,6 +195,7 @@ export default function RegisterPage() {
                 onChange={handleInputChange}
                 className="w-full px-6 py-3 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-[#CAA9FF]"
                 required
+                autoComplete="off"
               />
 
               <select
