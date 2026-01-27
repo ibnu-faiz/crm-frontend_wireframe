@@ -139,7 +139,6 @@ export default function TeamDetailPage({
 
   const handleDelete = async () => {
     try {
-
       const token = sessionStorage.getItem("token");
       const res = await fetch(`${API_URL}/team/${id}`, {
         method: "DELETE",
@@ -153,19 +152,20 @@ export default function TeamDetailPage({
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">Team member deleted successfully.</span>
-        </span>
+        </span>,
       );
       setIsDeleteDialogOpen(false);
       router.push("/team");
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Failed to delete member";
+      const msg =
+        err instanceof Error ? err.message : "Failed to delete member";
 
       // 👇 FORMAT ERROR (Small Custom)
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">{msg}</span>
-        </span>
+        </span>,
       );
     }
   };
@@ -228,7 +228,7 @@ export default function TeamDetailPage({
               <h3 className="font-bold text-gray-900">{member.name}</h3>
               <p className="text-sm text-gray-800 mb-3">{member.role}</p>
               <div className="flex items-center gap-2 mb-6">
-                <Badge className="font-medium w-fit px-2 flex items-center bg-[#5A4FB5] text-[#ffffff]">
+                <Badge className="font-medium w-fit px-2 flex items-center" variant="brand" >
                   {member.department || "N/A"}
                 </Badge>
                 <Badge
@@ -328,7 +328,7 @@ export default function TeamDetailPage({
                             skillsArray.map((skill: string) => (
                               <Badge
                                 key={skill}
-                                variant="secondary"
+                                variant="brandBlack"
                                 className="px-3 py-1"
                               >
                                 {skill}
@@ -366,13 +366,13 @@ export default function TeamDetailPage({
                     </h2>
                     {/* Badge khusus untuk Admin/Non-Sales agar tahu ini riwayat input */}
                     {!isSales && (
-                      <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                      <Badge variant="brandBlack">
                         Input History
-                      </span>
+                      </Badge>
                     )}
                   </div>
 
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 max-h-[400px] overflow-y-auto">
+                  <div className="bg-[#CAA9FF]/10 border border-gray-200 rounded-lg p-4 max-h-[400px] overflow-y-auto">
                     {leadsToDisplay.length > 0 ? (
                       <ul className="space-y-3">
                         {leadsToDisplay.map((lead: any) => (
@@ -552,7 +552,7 @@ export default function TeamDetailPage({
                       return dataPoint;
                     });
 
-                    const ValueTooltip = ({ active, payload, label }: any) => {
+                    const VolumeTooltip = ({ active, payload, label }: any) => {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-white p-3 border border-gray-100 shadow-lg rounded-lg text-xs z-50">
@@ -572,6 +572,42 @@ export default function TeamDetailPage({
                                   {entry.name}:
                                 </span>
                                 <span className="font-semibold">
+                                  {/* HAPUS formatIDR DISINI */}
+                                  {entry.value} Leads
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      }
+                      return null;
+                    };
+
+                    const RevenueTooltip = ({
+                      active,
+                      payload,
+                      label,
+                    }: any) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-white p-3 border border-gray-100 shadow-lg rounded-lg text-xs z-50">
+                            <p className="font-bold text-gray-700 mb-2">
+                              {label}
+                            </p>
+                            {payload.map((entry: any, index: number) => (
+                              <div
+                                key={index}
+                                className="flex items-center gap-2 mb-1"
+                              >
+                                <div
+                                  className="w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: entry.color }}
+                                />
+                                <span className="text-gray-500 w-24">
+                                  {entry.name}:
+                                </span>
+                                <span className="font-semibold">
+                                  {/* PAKAI formatIDR DISINI */}
                                   {formatIDR(entry.value)}
                                 </span>
                               </div>
@@ -645,7 +681,7 @@ export default function TeamDetailPage({
                                   tick={{ fontSize: 12, fill: "#9ca3af" }}
                                   allowDecimals={false}
                                 />
-                                <RechartsTooltip content={<ValueTooltip />} />
+                                <RechartsTooltip content={<VolumeTooltip />} />
                                 <Legend
                                   iconType="circle"
                                   wrapperStyle={{ paddingTop: "20px" }}
@@ -737,7 +773,7 @@ export default function TeamDetailPage({
                                   tick={{ fontSize: 12, fill: "#9ca3af" }}
                                   tickFormatter={formatAxisIDR}
                                 />
-                                <RechartsTooltip content={<ValueTooltip />} />
+                                <RechartsTooltip content={<RevenueTooltip />} />
                                 <Legend
                                   iconType="circle"
                                   wrapperStyle={{ paddingTop: "20px" }}
