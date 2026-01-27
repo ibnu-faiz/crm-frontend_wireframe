@@ -24,7 +24,6 @@ export default function DeleteLeadDialog({
   onConfirm 
 }: DeleteLeadDialogProps) {
   const handleConfirm = () => {
-    console.log('Lead deleted');
     onConfirm?.();
     onOpenChange(false);
   };

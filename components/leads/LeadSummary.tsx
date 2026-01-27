@@ -154,7 +154,7 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
 
             {/* Created At (Tanggal Dibuat) */}
             <div className="flex items-center gap-2 text-gray-500">
-              <Calendar className="w-4 h-4 text-[#5A4FB5]" />
+              <Calendar className="w-4 h-4" />
               <span>{formatDate(lead.createdAt)}</span>
             </div>
 
@@ -163,7 +163,7 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
               <div className="flex items-center gap-2 text-gray-500">
                 {" "}
                 {/* Opsional: warna beda untuk due date */}
-                <CalendarClock className="w-4 h-4 text-[#5A4FB5]" />
+                <CalendarClock className="w-4 h-4" />
                 <span>{formatDate(lead.dueDate)}</span>
               </div>
             )}
@@ -273,21 +273,21 @@ export default function LeadSummary({ lead, onEdit }: LeadSummaryProps) {
           <CardContent className="text-sm space-y-3">
             {lead.contacts && (
               <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-[#5A4FB5]" />
+                <User className="w-4 h-4" />
                 <span>{lead.contacts}</span>
               </div>
             )}
 
             {lead.phone && (
               <div className="flex items-center gap-2">
-                <Phone className="w-4 h-4 text-[#5A4FB5]" />
+                <Phone className="w-4 h-4" />
                 <span>{lead.phone}</span>
               </div>
             )}
 
             {lead.email && (
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#5A4FB5]" />
+                <Mail className="w-4 h-4" />
                 <span className="truncate">{lead.email}</span>
                 <Badge variant="brandSecondary" className="text-xs">
                   MAIN

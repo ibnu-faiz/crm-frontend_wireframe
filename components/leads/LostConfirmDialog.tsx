@@ -25,7 +25,6 @@ export default function LostConfirmDialog({
   onConfirm 
 }: LostConfirmDialogProps) {
   const handleConfirm = () => {
-    console.log('Lead marked as lost');
     onConfirm?.();
     onOpenChange(false);
   };

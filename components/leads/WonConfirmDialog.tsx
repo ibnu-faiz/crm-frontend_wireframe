@@ -23,7 +23,6 @@ export default function WonConfirmDialog({
   onConfirm
 }: WonConfirmDialogProps) {
   const handleConfirm = () => {
-    console.log('Lead marked as won');
     onConfirm?.();
     onOpenChange(false);
   };
