@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {  usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import useSWR from "swr";
 import { ChevronDown } from "lucide-react";
@@ -76,13 +76,14 @@ export default function Navbar({
   const user = data?.user;
 
   const handleLogoutConfirm = () => {
-    // 1. HAPUS DARI SESSION STORAGE (Wajib)
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    // 2. Bersihkan SESSION STORAGE (Wajib, karena kamu pake ini sekarang)
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("user");
-    
-    // (Opsional) Bersihkan sessionStorage juga untuk jaga-jaga kalau ada sisa sampah lama
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("user");
+
+    sessionStorage.removeItem("chat_history");
 
     // 2. TUTUP DIALOG
     setIsLogoutDialogOpen(false);
@@ -90,10 +91,10 @@ export default function Navbar({
     // 3. FORCE REDIRECT
     // Gunakan window.location agar state aplikasi bersih total
     window.location.href = "/login";
-    
+
     // Kalau mau tetap pakai router.push juga boleh:
     // router.push("/login");
-};
+  };
 
   return (
     <header className="bg-transparent sticky top-0 z-10 transition-all duration-300 backdrop-blur-sm">
@@ -251,7 +252,6 @@ export default function Navbar({
                   e.preventDefault();
                   setIsLogoutDialogOpen(true);
                 }}
-                
                 className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer flex items-center"
               >
                 <PowerIcon className="w-4 h-4 mr-2" />
