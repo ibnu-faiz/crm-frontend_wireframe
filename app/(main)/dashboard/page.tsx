@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LeadsChart from '@/components/dashboard/LeadsChart';
 import RevenueChart from '@/components/dashboard/RevenueChart';
 import ActivityList from '@/components/dashboard/ActivityList';
@@ -59,6 +59,11 @@ export default function DashboardPage() {
   // - All Time: ALL TIME
   // Jadi: Operational All Time aktif jika Global All Time Aktif ATAU Default View Aktif
   const operationalIsAllTime = isGlobalAllTime || isDefaultView;
+
+  useEffect(() => {
+      document.title = "Dashboard | CRM CMLABS";
+    }, []);
+  
 
 
   // 3. HANDLERS

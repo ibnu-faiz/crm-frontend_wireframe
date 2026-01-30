@@ -21,6 +21,7 @@ import ProfileTabContent from "@/components/profile/ProfileTabContent";
 import AccountTabContent from "@/components/profile/AccountTabContent";
 import NotificationTabContent from "@/components/profile/NotificationTabContent";
 import ProfileSkeleton from "@/components/profile/ProfileSkeleton";
+import { useEffect } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -62,6 +63,10 @@ export default function ProfilePage() {
     fetcher,
   );
   const user = data?.user;
+
+  useEffect(() => {
+        document.title = "Profile | CRM CMLABS";
+      }, []);
 
   // Loading State
   if (isLoading) {

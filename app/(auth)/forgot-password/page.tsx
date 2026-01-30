@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authAPI } from "@/lib/api";
@@ -20,6 +20,11 @@ export default function ForgotPasswordPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+      document.title = "Forgot | CRM CMLABS";
+    }, []);
+  
 
   // --- STEP 1: KIRIM OTP ---
   const handleRequestOtp = async (e: React.FormEvent) => {

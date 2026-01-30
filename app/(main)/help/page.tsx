@@ -7,6 +7,12 @@ import {
 } from "@/components/ui/accordion";
 import { Mail, MessageCircle } from "lucide-react";
 import Link from "next/link";
+import { Metadata } from "next"; 
+
+export const metadata: Metadata = {
+  title: "Help Center | CRM CMLABS",
+  description: "Find answers to common questions and contact support.",
+};
 
 export default function HelpPage() {
   return (

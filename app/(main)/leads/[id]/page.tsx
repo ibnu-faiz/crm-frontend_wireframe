@@ -1,5 +1,5 @@
 "use client";
-import { useState, use } from "react";
+import { useState, use, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, Check, ChevronDown } from "lucide-react";
@@ -66,6 +66,10 @@ export default function LeadDetailPage({
 
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isEditSummaryOpen, setIsEditSummaryOpen] = useState(false);
+
+  useEffect(() => {
+        document.title = "Leads | CRM CMLABS";
+      }, []);
 
   const labelColors: Record<string, string> = {
     cold: "text-blue-600 bg-blue-50",

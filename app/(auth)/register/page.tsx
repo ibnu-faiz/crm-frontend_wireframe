@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authAPI } from "@/lib/api";
@@ -23,6 +23,11 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+
+  useEffect(() => {
+      document.title = "Register | CRM CMLABS";
+    }, []);
+  
 
   const handleGoogleRegister = useGoogleLogin({
     onSuccess: async (tokenResponse) => {

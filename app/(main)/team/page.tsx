@@ -29,6 +29,10 @@ export default function TeamPage() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
+      document.title = "Team | CRM CMLABS";
+    }, []);
+
+  useEffect(() => {
     // Ambil data user dari sessionStorage
     const userStr = sessionStorage.getItem("user");
     if (userStr) {

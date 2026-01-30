@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, use, JSX } from "react";
+import { useState, use, JSX, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -136,6 +136,10 @@ export default function TeamDetailPage({
   const handleBack = () => {
     router.push("/team");
   };
+
+  useEffect(() => {
+        document.title = "Team | CRM CMLABS";
+      }, []);
 
   const handleDelete = async () => {
     try {

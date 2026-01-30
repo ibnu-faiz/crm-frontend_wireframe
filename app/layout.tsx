@@ -13,7 +13,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: "CRM CMLABS",
-  description: "App Description",
+  description: "Web application for managing customer relationships.",
 };
 
 export default function RootLayout({

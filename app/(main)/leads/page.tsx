@@ -73,6 +73,11 @@ export default function LeadsPage() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
+      document.title = "Leads | CRM CMLABS";
+    }, []);
+  
+
+  useEffect(() => {
     // Ambil data user dari sessionStorage
     const userStr = sessionStorage.getItem("user");
     if (userStr) {

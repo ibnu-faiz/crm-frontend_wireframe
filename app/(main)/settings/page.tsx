@@ -39,6 +39,10 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
+      document.title = "Settings | CRM CMLABS";
+    }, []);
+
+  useEffect(() => {
     
     let role = sessionStorage.getItem("role");
 
