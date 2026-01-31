@@ -185,7 +185,7 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
                 {new Date(
                   member.joinedAt || member.createdAt,
                 ).toLocaleDateString(
-                  "en-GB", // Saran: Gunakan "en-GB" karena "en-UK" bukan standar resmi, atau "id-ID" untuk format Indo
+                  "en-GB", 
                   { dateStyle: "medium" },
                 )}
               </span>
@@ -198,7 +198,7 @@ export default function TeamCard({ member, onTeamUpdated }: TeamCardProps) {
             </button>
           </div>
         </CardContent>
-      </Card>
+      </Card> 
 
       {/* Modal-modal ditaruh di sini (di luar CardContent agar rapi, tapi di dalam komponen) */}
 
