@@ -4,36 +4,32 @@ import * as React from "react"
 import * as AvatarPrimitive from "@radix-ui/react-avatar"
 import { cva, type VariantProps } from "class-variance-authority"
 
-import { cn } from "@/lib/utils"
+// 👇 Import getFullImageUrl yang baru kita buat
+import { cn, getFullImageUrl } from "@/lib/utils"
 
-// --- AVATAR IMAGE (LOGIC ANDA - AMAN) ---
 const AvatarImage = React.forwardRef<
   React.ElementRef<typeof AvatarPrimitive.Image>,
   React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Image>
 >(({ className, src, ...props }, ref) => {
   
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-  
-  let finalSrc = src;
-
-  if (typeof src === "string") {
-    if (src.startsWith("/public") || src.startsWith("/uploads")) {
-      finalSrc = `${apiUrl}${src}`;
-    }
-  }
+  // ✅ PERBAIKAN DI SINI (Baris 19-an)
+  // Cek dulu: "Apakah src ini text (string)?"
+  // Kalau ya -> Proses pakai getFullImageUrl
+  // Kalau bukan (Blob/Undefined) -> Biarkan undefined
+  const finalSrc = typeof src === "string" ? getFullImageUrl(src) : undefined;
 
   return (
     <AvatarPrimitive.Image
       ref={ref}
       src={finalSrc}
-      className={cn("aspect-square h-full w-full", className)}
+      className={cn("aspect-square h-full w-full object-cover", className)}
       {...props}
     />
   )
 })
 AvatarImage.displayName = AvatarPrimitive.Image.displayName
 
-// --- AVATAR ROOT ---
+// --- AVATAR ROOT (TETAP SAMA) ---
 function Avatar({
   className,
   ...props
@@ -50,9 +46,9 @@ function Avatar({
   )
 }
 
-// --- VARIANT STYLES ---
+// --- VARIANT STYLES (TETAP SAMA - SUDAH BAGUS) ---
 const avatarFallbackVariants = cva(
-  "flex size-full items-center justify-center rounded-full font-bold", // Tambah font-bold biar inisial tebal
+  "flex size-full items-center justify-center rounded-full font-bold",
   {
     variants: {
       variant: {
@@ -69,33 +65,28 @@ const avatarFallbackVariants = cva(
   }
 )
 
-// --- INTERFACE PROPS BARU ---
-// Kita tambahkan prop optional 'name' bertipe string
 interface AvatarFallbackProps
   extends React.ComponentPropsWithoutRef<typeof AvatarPrimitive.Fallback>,
     VariantProps<typeof avatarFallbackVariants> {
-  name?: string | null; // Prop Tambahan untuk Auto Inisial
+  name?: string | null;
 }
 
-// --- AVATAR FALLBACK (DENGAN LOGIC OTOMATIS) ---
+// --- AVATAR FALLBACK (TETAP SAMA - SUDAH BAGUS) ---
 function AvatarFallback({
   className,
   variant,
-  name,      // Ambil prop name
-  children,  // Ambil children (isi manual)
+  name,
+  children,
   ...props
 }: AvatarFallbackProps) {
 
-  // LOGIC: Generate Inisial
-  // 1. Jika ada prop 'name', kita proses.
-  // 2. Split spasi -> Ambil huruf pertama -> Join -> Uppercase
   const initials = name
     ? name
         .split(" ")
         .map((n) => n[0])
         .join("")
         .toUpperCase()
-        .substring(0, 2) // OPSI: Batasi maks 2 huruf (misal "M I F" jadi "MI"). Hapus baris ini kalau mau semua huruf.
+        .substring(0, 2)
     : null;
 
   return (
@@ -104,7 +95,6 @@ function AvatarFallback({
       className={cn(avatarFallbackVariants({ variant }), className)}
       {...props}
     >
-      {/* Prioritas: Jika ada children manual, pakai children. Jika tidak, pakai inisial dari name. */}
       {children || initials}
     </AvatarPrimitive.Fallback>
   )

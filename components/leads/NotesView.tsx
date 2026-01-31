@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calendar, Paperclip, MoreHorizontal } from "lucide-react";
+import { Calendar, Paperclip, MoreHorizontal, ExternalLink } from "lucide-react";
 import { DocumentIcon } from "@heroicons/react/24/solid";
 import { LeadActivity } from "@/lib/types";
 import {
@@ -12,12 +12,28 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import Image from "next/image";
+import { getFullImageUrl } from "@/lib/utils";
 
-const isImage = (url: string) => {
-  if (!url) return false;
-  return /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
+// --- FUNGSI FIXER (Cukup buang localhost saja) ---
+const fixAttachmentUrl = (url: string | null | undefined) => {
+  if (!url) return undefined;
+  
+  const strUrl = String(url).trim();
+
+  // Potong localhost jika ada URL Cloudinary
+  if (strUrl.includes("res.cloudinary.com")) {
+    const httpsIndex = strUrl.indexOf("https://res.cloudinary.com");
+    if (httpsIndex !== -1) {
+      return strUrl.substring(httpsIndex);
+    }
+  }
+
+  return getFullImageUrl(strUrl);
 };
+
+// --- LOGIKA TIPE FILE ---
+const isImage = (url: string) => /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
+const isPdf = (url: string) => /\.(pdf)$/i.test(url);
 
 const getFileName = (url: string) => {
   if (!url) return "attachment";
@@ -67,12 +83,31 @@ export default function NotesView({
       <div className="space-y-3">
         {notes && notes.length > 0 ? (
           notes.map((note) => {
-            const attachmentUrl = note.meta?.attachmentUrl;
+            const rawAttachmentUrl = note.meta?.attachmentUrl;
             const noteText = note.description || note.content || "";
-
-            // 1. Ambil Title Dinamis
-            // Prioritas: note.title (root) -> note.meta.title -> Default 'Note'
             const noteTitle = note.title || note.meta?.title || "Note";
+
+            // 1. Bersihkan URL
+            const fullAttachmentUrl = fixAttachmentUrl(rawAttachmentUrl);
+            
+            // 2. Encode URI (Standar)
+            // Backend sudah kasih URL benar, kita cuma perlu encode spasi kalau backend masih kotor
+            const safeLink = fullAttachmentUrl ? encodeURI(fullAttachmentUrl) : "#";
+
+            // 3. Logic Preview Thumbnail
+            let previewSrc = safeLink; 
+            let showPreview = false;
+
+            if (fullAttachmentUrl) {
+               if (isImage(fullAttachmentUrl)) {
+                 showPreview = true;
+               } else if (isPdf(fullAttachmentUrl) && fullAttachmentUrl.includes("cloudinary")) {
+                 // PDF -> JPG Thumbnail
+                 const thumbUrl = fullAttachmentUrl.replace(/\.pdf$/i, ".jpg");
+                 previewSrc = encodeURI(thumbUrl);
+                 showPreview = true;
+               }
+            }
 
             return (
               <Card
@@ -89,7 +124,6 @@ export default function NotesView({
                         </AvatarFallback>
                       </Avatar>
                       <div>
-                        {/* 2. Tampilkan Title Dinamis */}
                         <h4 className="font-semibold text-gray-900">
                           {noteTitle}
                         </h4>
@@ -121,8 +155,8 @@ export default function NotesView({
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={(e) => {
-                              e.stopPropagation(); // 1. Mencegah event bubbling (opsional tapi disarankan)
-                              onDeleteNote(note.id); // 2. Panggil props dari Bapaknya
+                              e.stopPropagation();
+                              onDeleteNote(note.id);
                             }}
                             className="text-red-500 focus:text-red-600 focus:bg-red-50"
                           >
@@ -138,36 +172,83 @@ export default function NotesView({
                     {noteText}
                   </p>
 
-                  {/* Attachment */}
-                  {attachmentUrl && (
-                    <div className="mt-4 rounded-lg border overflow-hidden">
-                      {isImage(attachmentUrl) ? (
-                        <a
-                          href={attachmentUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <Image
-                            src={attachmentUrl}
-                            alt="Attachment"
-                            width={800}
-                            height={400}
-                            className="w-full h-auto object-cover max-h-96"
-                            unoptimized
+                  {/* Attachment Area */}
+                  {fullAttachmentUrl && (
+                    <div className="mt-4 rounded-lg border border-gray-200 overflow-hidden bg-white">
+                      {showPreview ? (
+                        <div className="relative group">
+                          {/* Label PDF */}
+                          {isPdf(fullAttachmentUrl) && (
+                            <div className="absolute top-2 left-2 bg-red-600 text-white text-[10px] px-2 py-0.5 rounded shadow z-10 font-bold uppercase tracking-wider">
+                              PDF Document
+                            </div>
+                          )}
+
+                          {/* Tombol Open */}
+                          <a
+                            href={safeLink}
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100 z-20 cursor-pointer"
+                            title="Open File"
+                          >
+                            <div className="bg-white text-gray-900 px-4 py-2 rounded-full shadow-lg font-medium flex items-center gap-2 transform translate-y-2 group-hover:translate-y-0 transition-all">
+                              <ExternalLink className="w-4 h-4" /> Open File
+                            </div>
+                          </a>
+                          
+                          {/* Gambar Preview */}
+                          <img
+                            src={previewSrc}
+                            alt="Attachment Preview"
+                            className="w-full h-auto object-cover max-h-80 bg-gray-100"
+                            onError={(e) => {
+                                (e.target as HTMLImageElement).style.display = 'none';
+                            }}
                           />
-                        </a>
+                        </div>
                       ) : (
-                        <a
-                          href={attachmentUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 p-3 bg-gray-50 hover:bg-gray-100 transition-colors"
-                        >
-                          <Paperclip className="w-4 h-4 text-gray-600 flex-shrink-0" />
-                          <span className="text-sm font-medium text-blue-600 hover:underline truncate">
-                            {getFileName(attachmentUrl)}
-                          </span>
-                        </a>
+                        // Tampilan File Non-Preview
+                        <div className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors group">
+                           <a
+                            href={safeLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-3 overflow-hidden"
+                          >
+                            <div className="p-2 bg-white rounded border border-gray-200">
+                                <Paperclip className="w-4 h-4 text-gray-600" />
+                            </div>
+                            <span className="text-sm font-medium text-gray-700 truncate group-hover:text-[#5A4FB5] transition-colors">
+                              {getFileName(rawAttachmentUrl || "")}
+                            </span>
+                          </a>
+
+                          <a 
+                             href={safeLink}
+                             target="_blank"
+                             rel="noopener noreferrer"
+                             className="p-2 text-gray-400 hover:text-[#5A4FB5] hover:bg-white rounded-full transition-all"
+                             title="Open File"
+                          >
+                             <ExternalLink className="w-4 h-4" />
+                          </a>
+                        </div>
+                      )}
+                      
+                      {/* Footer kecil */}
+                      {showPreview && (
+                         <div className="px-3 py-2 bg-gray-50 border-t flex justify-between items-center text-xs text-gray-500">
+                            <span className="truncate max-w-[200px]">{getFileName(rawAttachmentUrl || "")}</span>
+                            <a 
+                              href={safeLink} 
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-1 hover:text-[#5A4FB5] font-medium"
+                            >
+                               <ExternalLink className="w-3 h-3" /> Open
+                            </a>
+                         </div>
                       )}
                     </div>
                   )}
