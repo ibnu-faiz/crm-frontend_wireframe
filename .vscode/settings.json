@@ -16,6 +16,9 @@
         "email",
         "dashboard",
         "json",
-        "login"
+            "login",
+        "auth",
+        "lib",
+        "setting"
     ]
 }
