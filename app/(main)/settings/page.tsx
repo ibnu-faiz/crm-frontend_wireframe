@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { fetcher } from "@/lib/fetcher";
+import { SettingsSkeleton } from "@/components/settings/SettingsSkeletons";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -39,19 +40,18 @@ export default function SettingsPage() {
   });
 
   useEffect(() => {
-      document.title = "Settings | CRM CMLABS";
-    }, []);
+    document.title = "Settings | CRM CMLABS";
+  }, []);
 
   useEffect(() => {
-    
     let role = sessionStorage.getItem("role");
 
     if (!role) {
-      const userString = sessionStorage.getItem("user"); 
+      const userString = sessionStorage.getItem("user");
       if (userString) {
         try {
           const userObj = JSON.parse(userString);
-          role = userObj.role; 
+          role = userObj.role;
         } catch (error) {
           console.error("Gagal parsing user data:", error);
         }
@@ -94,8 +94,10 @@ export default function SettingsPage() {
       toast.error(
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950"> Notification : </span>
-          <span className="font-normal">Access Denied. You don't have permission to edit settings.</span>
-        </span>
+          <span className="font-normal">
+            Access Denied. You don't have permission to edit settings.
+          </span>
+        </span>,
       );
       return; // Stop, jangan masuk mode edit
     }
@@ -129,7 +131,7 @@ export default function SettingsPage() {
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">Settings saved successfully.</span>
-        </span>
+        </span>,
       );
       mutate();
       setIsEditing(false);
@@ -139,7 +141,7 @@ export default function SettingsPage() {
         <span className="text-sm text-gray-600">
           <span className="font-bold text-gray-950">Notification : </span>
           <span className="font-normal">Failed to save settings.</span>
-        </span>
+        </span>,
       );
     } finally {
       setIsSaving(false);
@@ -147,11 +149,7 @@ export default function SettingsPage() {
   };
 
   if (isLoading && !data) {
-    return (
-      <div className="flex h-[50vh] w-full items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
-      </div>
-    );
+    return <SettingsSkeleton />;
   }
 
   return (
@@ -303,7 +301,9 @@ export default function SettingsPage() {
 
                 <div className="space-y-6">
                   <div className="grid gap-2 max-w-[240px]">
-                    <Label className="text-gray-700">Default Tax Rate (%)</Label>
+                    <Label className="text-gray-700">
+                      Default Tax Rate (%)
+                    </Label>
                     <div className="relative">
                       <Input
                         type="number"
