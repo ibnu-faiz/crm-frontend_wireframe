@@ -62,7 +62,13 @@ export async function GET(
     }
 
     const browser = await puppeteer.launch({
-      args: [...chromiumAny.args, "--no-sandbox", "--disable-setuid-sandbox"],
+      args: [
+        ...chromiumAny.args,
+        "--no-sandbox",
+        "--disable-setuid-sandbox",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+      ],
       defaultViewport: chromiumAny.defaultViewport || {
         width: 1920,
         height: 1080,
