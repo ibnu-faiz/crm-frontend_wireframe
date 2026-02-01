@@ -1,31 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
-import puppeteer from 'puppeteer';
-// Pastikan path import ini sesuai dengan lokasi file Anda
+import puppeteer from 'puppeteer-core';
+import chromium from '@sparticuz/chromium';
 import { generateInvoiceHTML } from '@/lib/invoice-template'; 
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET(
   req: NextRequest,
-  // 👇 PERUBAHAN 1: Definisikan params sebagai Promise
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // 👇 PERUBAHAN 2: Wajib await params sebelum dipakai
     const resolvedParams = await params;
     const invoiceId = resolvedParams.id;
     
-    // Ambil leadId dan token dari URL Query Params
+    // Ambil Token & Lead ID dari URL
     const { searchParams } = new URL(req.url);
     const leadId = searchParams.get('leadId');
     const token = searchParams.get('token');
 
-    // Validasi input
     if (!leadId || !token) {
       return NextResponse.json({ error: 'Lead ID and Token required' }, { status: 400 });
     }
 
-    // 1. Fetch Data Invoice dari Backend (Server-to-Server)
+    // 1. Ambil Data dari Backend
     const res = await fetch(`${API_URL}/leads/${leadId}/invoices/${invoiceId}`, {
       method: 'GET',
       headers: {
@@ -35,26 +32,34 @@ export async function GET(
     });
 
     if (!res.ok) {
-      console.error("Backend Error:", await res.text());
-      return NextResponse.json({ error: 'Failed to fetch invoice data from backend' }, { status: 404 });
+      return NextResponse.json({ error: 'Failed to fetch invoice data' }, { status: 404 });
     }
 
     const invoiceData = await res.json();
-
-    // 2. Generate HTML dari Template
     const htmlContent = generateInvoiceHTML(invoiceData);
 
-    // 3. Jalankan Puppeteer (Chrome Headless)
-    const browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
-    });
-    const page = await browser.newPage();
+    // 2. SETTING BROWSER (ANTI TYPESCRIPT ERROR)
+    
+    const chromiumAny = chromium as any;
 
-    // Set konten HTML ke halaman browser virtual
+    let executablePath = await chromium.executablePath();
+    
+    // Logic Localhost vs Vercel
+    if (process.env.NODE_ENV !== 'production') {
+       executablePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+    }
+
+    const browser = await puppeteer.launch({
+      args: chromiumAny.args,
+      defaultViewport: chromiumAny.defaultViewport || { width: 1920, height: 1080 },
+      executablePath: executablePath,
+      headless: chromiumAny.headless,
+      ignoreHTTPSErrors: true,
+    } as any);
+
+    const page = await browser.newPage();
     await page.setContent(htmlContent, { waitUntil: 'networkidle0' });
 
-    // Cetak ke PDF
     const pdfBuffer = await page.pdf({
       format: 'A4',
       printBackground: true,
@@ -63,10 +68,8 @@ export async function GET(
 
     await browser.close();
 
-    // 4. Return PDF Stream ke Browser User
-    // Gunakan nama file dari invoiceData (misal: INV-2025-001) atau fallback ke ID
-    const filename = `Invoice-${invoiceData.title || invoiceData.content || invoiceId}.pdf`;
-
+    // 3. Kirim PDF
+    const filename = `Invoice-${invoiceData.title || invoiceId}.pdf`;
     return new NextResponse(pdfBuffer as any, {
       headers: {
         'Content-Type': 'application/pdf',
@@ -75,9 +78,9 @@ export async function GET(
     });
 
   } catch (error) {
-    console.error('PDF Generation Error:', error);
+    console.error('PDF Error:', error);
     return NextResponse.json(
-      { error: 'Failed to generate PDF. Make sure puppeteer is installed.' }, 
+      { error: 'Failed to generate PDF', details: error instanceof Error ? error.message : String(error) }, 
       { status: 500 }
     );
   }
